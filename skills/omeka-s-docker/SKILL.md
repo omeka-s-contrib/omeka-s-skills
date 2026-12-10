@@ -1,10 +1,11 @@
 ---
 name: omeka-s-docker
-description: Run, build, and troubleshoot Omeka S in containers with Docker and Docker Compose. Use when writing a Dockerfile or compose.yaml for Omeka S, choosing between MySQL/MariaDB services and SQLite for development, mounting modules and themes, persisting files and database volumes, configuring installation through environment variables, automating installs with omeka-s-cli or Blueprints in a container, or using the erseco/alpine-omeka-s image.
-license: MIT
+description: Run, build, and troubleshoot Omeka S in containers with Docker and Docker Compose, including Dockerfiles and compose.yaml for Omeka S, MySQL or MariaDB services, mounting modules and themes, persisting files and database volumes, and the community erseco/alpine-omeka-s image and its environment variables. Use when containerising or debugging an Omeka S development or deployment environment.
+license: MIT (complete terms in LICENSE.txt)
+compatibility: Needs Docker with the Compose plugin; images are pulled over the network.
 metadata:
   author: omeka-s-contrib
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Omeka S in containers

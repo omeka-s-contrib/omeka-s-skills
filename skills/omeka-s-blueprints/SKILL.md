@@ -1,10 +1,11 @@
 ---
 name: omeka-s-blueprints
-description: Author, validate, deploy, export, bundle, and maintain Omeka S Blueprints, the shared declarative JSON format that describes an Omeka S environment (install, modules, themes, files, vocabularies, resource templates, settings, users, sites, item sets, items). Use when writing or reviewing a *.blueprint.json or blueprint.jsonc file, using $schema, $import, x-playground or x-omeka-s-cli, running omeka-s-cli blueprint:validate/deploy/export/bundle, or sharing a reproducible Omeka S setup.
-license: MIT
+description: Author, validate, deploy, export, and bundle Omeka S Blueprints, the community JSON format that declares an Omeka S environment (install, modules, themes, vocabularies, resource templates, users, sites, items). Use when writing or reviewing a *.blueprint.json or blueprint.jsonc, using $schema, $import, x-playground or x-omeka-s-cli, or running omeka-s-cli blueprint:validate or blueprint:deploy for a reproducible setup.
+license: MIT (complete terms in LICENSE.txt)
+compatibility: Schema validation script runs with uv or pipx (isolated jsonschema). Deploying needs the optional third-party Omeka-S-Cli.
 metadata:
   author: omeka-s-contrib
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Omeka S Blueprints
@@ -31,7 +32,7 @@ Top-level keys (anything else is rejected, except keys starting with `x-`): `$sc
 - `files`: `{source, destination, extract}`; `destination` must stay inside the Omeka S root (no absolute paths, no `..`).
 - `users`: identified by `email`; `role` (`global_admin`, `site_admin`, `editor`, `reviewer`, `author`, `researcher`, or a module role). Avoid `password` in blueprints that reach production.
 - `sites`: `title`, `slug`, `theme` (must be in `themes`, `default` always counts), `isPublic`, `setAsDefault`, `permissions: [{user, role: viewer|editor|admin}]`.
-- `itemSets` / `items`: sample content, or `{source: "./x.jsonld"}` portable JSON-LD entries; `onError: fail|skip`. See `omeka-s-linked-data`.
+- `itemSets` / `items`: sample content, or (schema v0.2.0 only) `{source: "./x.jsonld"}` portable JSON-LD entries and `onError: fail|skip`. See `omeka-s-linked-data`.
 - `$import: "path-or-url"` splices another file's entries into a list. Duplicates (same identity: module name, user email, vocabulary namespace URI, site slug, ...) merge into the first entry.
 - Relative paths resolve against the file that declares them and may not escape the blueprint's root; absolute paths and `file:`/`php:` schemes are rejected.
 - `.jsonc` (comments, trailing commas) is read by Omeka-S-Cli and the Playground.
@@ -44,7 +45,7 @@ Details and edge cases: [references/format-notes.md](references/format-notes.md)
 2. Pin versions for reproducibility (`version` or a release ZIP/`#ref`), not branch heads.
 3. Put per-consumer settings in `x-*` blocks; do not invent top-level keys.
 4. Keep secrets out: pass admin passwords at deploy time (`--admin-password "$ADMIN_PASSWORD"`), not in the file.
-5. Mark sample content `"onError": "skip"` so a broken link does not stop a demo.
+5. With schema v0.2.0 consumers, mark sample content `"onError": "skip"` so a broken link does not stop a demo. Omeka-S-Cli up to 0.22.0 rejects `onError` (see the version trap in section 4), so omit it there.
 
 ## 4. Validate (do this before every deploy)
 
@@ -55,14 +56,17 @@ omeka-s-cli blueprint:validate partial.json --as modules          # validate an 
 omeka-s-cli blueprint:validate bundle/blueprint.json --self-contained
 ```
 
-Without the CLI, validate against the vendored schema with any JSON Schema 2020-12 validator, for example:
+**Version trap (verified by running Omeka-S-Cli 0.21.0 and 0.22.0 in a container, and in the 0.22.0 source: `BlueprintValidator::SCHEMA_SOURCE`):** `blueprint:validate` checks against the Blueprint schema **v0.1.0**, not the v0.2.0 copy bundled with this skill. v0.2.0 additions (`onError` on `items` and `itemSets`, `assignNewItems` on sites, and `{source}` entries for portable item and item-set files; a diff of the two published schemas shows only these property additions) are rejected by those CLI versions (`Additional object properties are not allowed: onError`). Decide which target you are writing for: use v0.1.0-compatible keys for Omeka-S-Cli up to 0.22.0, or v0.2.0 for consumers that support it, and say which you validated against. `blueprint:validate` exits non-zero (255) for an invalid file and prints `Blueprint validation failed`; always read its output, and use `--json` in scripts.
+
+Without the CLI, validate against the vendored schema (JSON Schema 2020-12). From this skill's directory:
 
 ```bash
-python3 -m pip install jsonschema    # then
-python3 -c "import json,sys; from jsonschema import Draft202012Validator as V; s=json.load(open('assets/schema/blueprint-schema.json')); [print(e.message) for e in V(s).iter_errors(json.load(open(sys.argv[1])))]" my.blueprint.json
+uv run scripts/validate_schema.py my.blueprint.json          # or: pipx run scripts/validate_schema.py my.blueprint.json
 ```
 
-[scripts/check_blueprint.py](scripts/check_blueprint.py) is a dependency-free pre-check for common mistakes (unknown or legacy keys, bad enums, absolute paths, escaping `destination`). It does not resolve `$import` and misses some schema rules; a clean pre-check is not a pass.
+`uv` (or `pipx`) runs the script in an isolated environment with `jsonschema` pinned in the script header, so nothing is installed into the system Python. Exit codes: 0 valid, 1 schema violations, 2 unreadable input, 3 `jsonschema` unavailable (with plain `python3` and no `jsonschema`). Add `--json` for machine-readable output. If neither tool is available, say so and fall back to the pre-check below, reporting that full validation was not performed.
+
+[scripts/check_blueprint.py](scripts/check_blueprint.py) is a dependency-free pre-check for common mistakes (unknown or legacy keys, bad enums, absolute paths, escaping `destination`). It does not resolve `$import` and misses some schema rules; a clean pre-check is not a pass. Run it with `python3 scripts/check_blueprint.py FILE` (exit 0 clean, 1 problems, 2 unreadable).
 
 ## 5. Deploy, export, bundle (Omeka-S-Cli)
 

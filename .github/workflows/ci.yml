@@ -13,6 +13,10 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  SKILLS_CLI_VERSION: "1.10.1"
+  DISABLE_TELEMETRY: "1"
+
 jobs:
   check:
     name: Validate, test, lint (Python 3.12 + reference validator)
@@ -31,11 +35,16 @@ jobs:
         run: python -m pip install --disable-pip-version-check -r requirements-dev.txt
       - name: make check
         run: make check
-      - name: Reference validator (skills-ref)
+      - name: Reference validator (skills-ref), stops at the first failing skill
         run: |
+          set -euo pipefail
+          count=0
           for dir in skills/*/; do
             skills-ref validate "$dir"
+            count=$((count + 1))
           done
+          test "$count" -ge 1 || { echo "::error::no skills found"; exit 1; }
+          echo "skills-ref validated $count skills"
 
   portability:
     name: Standard-library checks on Python ${{ matrix.python }}
@@ -55,13 +64,39 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: make validate test lint
 
-  install-discovery:
-    name: Skills CLI discovers and installs the skills
+  package:
+    name: Build archives, verify contents and checksums
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      DISABLE_TELEMETRY: "1"
-      SKILLS_CLI_VERSION: "1.10.1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build
+        run: python scripts/package_skills.py --out dist
+      - name: Verify archive contents, licenses and checksums
+        run: |
+          set -euo pipefail
+          python scripts/package_skills.py --verify dist
+          (cd dist && sha256sum --check SHA256SUMS)
+      - name: Build twice, archives must be reproducible
+        run: |
+          set -euo pipefail
+          python scripts/package_skills.py --out dist2
+          diff dist/SHA256SUMS dist2/SHA256SUMS
+
+  install-local:
+    name: Install from checkout (${{ matrix.agent }}, ${{ matrix.scope }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        agent: [claude-code, codex, cursor, github-copilot, gemini-cli]
+        scope: [project, global]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -69,7 +104,10 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
-      - name: List skills
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Skills CLI lists every skill
         run: |
           set -euo pipefail
           npx --yes "skills@$SKILLS_CLI_VERSION" add . --list | tee list.txt
@@ -77,14 +115,65 @@ jobs:
             name=$(basename "$dir")
             grep -q "$name" list.txt || { echo "::error::$name not listed"; exit 1; }
           done
-      - name: Install one skill into a throwaway project and global home
+      - name: Install and verify layout and file contents
+        run: python scripts/check_install.py --source "$PWD" --agent "${{ matrix.agent }}" --scope "${{ matrix.scope }}" --skills-cli-version "$SKILLS_CLI_VERSION"
+
+  install-release:
+    name: Install from the latest published release tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Resolve the latest release tag
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          export HOME="$RUNNER_TEMP/home"; mkdir -p "$HOME" "$RUNNER_TEMP/project"
-          repo="$PWD"
-          cd "$RUNNER_TEMP/project"
-          npx --yes "skills@$SKILLS_CLI_VERSION" add "$repo" --skill omeka-s-router -a claude-code -y
-          test -f .claude/skills/omeka-s-router/SKILL.md
-          npx --yes "skills@$SKILLS_CLI_VERSION" add "$repo" --skill '*' -a codex -y
-          ls .agents/skills | sort
-          test $(ls .agents/skills | wc -l) -eq $(ls "$repo/skills" | wc -l)
+          tag=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Latest release: ${tag:-none}"
+      - name: Install from the tag (project and global) and verify version
+        if: steps.tag.outputs.tag != ''
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          for scope in project global; do
+            python scripts/check_install.py --source "$REPO@$TAG" --agent claude-code --scope "$scope" --expect-version "${TAG#v}" --skills-cli-version "$SKILLS_CLI_VERSION"
+          done
+
+  integration:
+    name: Real Omeka S in Docker (${{ matrix.cli }} Omeka-S-Cli)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        cli: [bundled, latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install uv (isolated runner for the schema validator)
+        run: python -m pip install --disable-pip-version-check uv
+      - name: Integration tests
+        env:
+          OMEKA_INTEGRATION: "1"
+          OMEKA_INTEGRATION_CLI_UPDATE: ${{ matrix.cli == 'latest' && '1' || '0' }}
+        run: python -m unittest tests/integration/test_integration.py -v

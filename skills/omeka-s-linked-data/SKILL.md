@@ -1,15 +1,17 @@
 ---
 name: omeka-s-linked-data
-description: Work with Omeka S metadata as linked data. Use when dealing with RDF vocabularies (Dublin Core, schema.org, SKOS, custom vocabularies), importing vocabularies, resource templates and property/class selection, data types (literal, URI, resource references), JSON-LD output and @context, identifiers, or portable references between Omeka S installations with the o-ref:id and o-ref:ref terms and portable JSON-LD item exports.
-license: MIT
+description: Work with Omeka S metadata as linked data, including RDF vocabularies (Dublin Core, schema.org, SKOS, custom vocabularies), importing vocabularies, resource templates, data types, JSON-LD output and @context, and portable references between installations with the community o-ref:id and o-ref:ref terms. Use when modelling or exchanging Omeka S metadata. Not for generic RDF, SPARQL or triple-store work outside Omeka S.
+license: MIT (complete terms in LICENSE.txt)
 metadata:
   author: omeka-s-contrib
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Omeka S linked data
 
 How Omeka S models descriptive metadata, and how to move records between installations without relying on internal ids.
+
+**Authority.** Vocabularies, resource templates, data types and the JSON-LD API output are official Omeka S behaviour. The `o-ref:id` / `o-ref:ref` terms (<https://github.com/omeka-s-contrib/omeka-s-ref>) are a community convention, not part of Omeka S core; the portable JSON-LD import/export commands belong to the third-party Omeka-S-Cli.
 
 ## When to use
 

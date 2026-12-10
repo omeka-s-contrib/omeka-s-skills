@@ -32,7 +32,7 @@ SOURCE = {
     "id": "x", "title": "X", "kind": "github-repo", "repo": "o/x", "url": "https://github.com/o/x",
     "track": {"release": True, "ref": "main", "files": ["a.md"], "urls": ["https://example.org/p"]},
     "affects": ["omeka-s-cli", "*"],
-    "reviewed": {"release": "v1.0.0", "files": {"a.md": "blob0"}, "urls": {"https://example.org/p": "hash0"}},
+    "reviewed": {"date": __import__("datetime").date.today().isoformat(), "release": "v1.0.0", "files": {"a.md": "blob0"}, "urls": {"https://example.org/p": "hash0"}},
 }
 SKILLS = ["omeka-s-cli", "omeka-s-docker"]
 
@@ -71,6 +71,71 @@ class UpstreamTests(unittest.TestCase):
 
     def test_quiet_report_when_unchanged(self):
         self.assertIn("No tracked upstream changes", up.render_report([self.check(FakeObserver())]))
+
+    def test_fetch_errors_alone_need_attention(self):
+        results = [self.check(FakeObserver(fail=True))]
+        self.assertTrue(up.needs_attention(results))
+        self.assertIn("NOT confirmed unchanged", up.render_report(results))
+
+    def test_nothing_needs_attention_when_clean_and_fresh(self):
+        self.assertFalse(up.needs_attention([self.check(FakeObserver())]))
+
+    def test_stale_reviews_are_reported(self):
+        old = copy.deepcopy(SOURCE)
+        old["reviewed"]["date"] = "2000-01-01"
+        result = self.check(FakeObserver(), old)
+        self.assertTrue(result["stale"])
+        self.assertTrue(up.needs_attention([result]))
+        self.assertIn("Reviews older than", up.render_report([result]))
+        self.assertIsNone(up.review_age_days({"reviewed": {}}))
+        self.assertEqual(up.review_age_days({"reviewed": {"date": "2026-01-01"}}, today=__import__("datetime").date(2026, 1, 31)), 30)
+
+    def test_partial_failure_does_not_hide_other_sources(self):
+        class Mixed(FakeObserver):
+            def github_release(self, repo):
+                if repo == "o/bad":
+                    raise up.FetchError("boom")
+                return "v2.0.0"
+        bad = dict(copy.deepcopy(SOURCE), id="bad", repo="o/bad", title="Bad")
+        results = up.run_check({"sources": [copy.deepcopy(SOURCE), bad]}, Mixed(), SKILLS)
+        self.assertEqual([bool(r["changes"]) for r in results], [True, False])
+        self.assertEqual([bool(r["error"]) for r in results], [False, True])
+
+    def test_http_retries_transient_errors_but_not_client_errors(self):
+        import io
+        import urllib.error
+        calls = []
+
+        def flaky(request, timeout):
+            calls.append(1)
+            if len(calls) < 3:
+                raise urllib.error.HTTPError(request.full_url, 503, "unavailable", {}, io.BytesIO())
+            return io.BytesIO(b"ok")
+
+        original = up.urllib.request.urlopen
+        up.urllib.request.urlopen = flaky
+        try:
+            self.assertEqual(up.http_get("http://x", sleep=lambda s: None), "ok")
+            self.assertEqual(len(calls), 3)
+            calls.clear()
+
+            def missing(request, timeout):
+                calls.append(1)
+                raise urllib.error.HTTPError(request.full_url, 404, "nf", {}, io.BytesIO())
+            up.urllib.request.urlopen = missing
+            with self.assertRaises(up.FetchError):
+                up.http_get("http://x", sleep=lambda s: None)
+            self.assertEqual(len(calls), 1)
+        finally:
+            up.urllib.request.urlopen = original
+
+    def test_workflow_can_only_open_issues_never_change_code(self):
+        text = (helpers.ROOT / ".github/workflows/upstream-check.yml").read_text()
+        self.assertIn("issues: write", text)
+        for forbidden in ("contents: write", "pull-requests: write", "git push", "git commit", "gh pr create", "pull_request_target"):
+            self.assertNotIn(forbidden, text)
+        self.assertEqual(text.count("gh issue create"), 1, "issues are deduplicated through one label and one create path")
+        self.assertIn("--state open", text)
 
     def test_manifest_matches_skills_and_is_reviewed(self):
         manifest = up.load_manifest()

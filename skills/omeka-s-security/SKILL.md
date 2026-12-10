@@ -1,10 +1,10 @@
 ---
 name: omeka-s-security
-description: Review and harden Omeka S modules, themes, and deployments for security. Use when auditing or writing code that touches ACL and permissions, API access, user input, forms and CSRF, XSS escaping in .phtml templates, SQL and Doctrine queries, file uploads and media ingesters, API keys, config/database.ini, file permissions, or when asked for a security review of an Omeka S extension.
-license: MIT
+description: Review and harden Omeka S modules, themes, and deployments, including ACL and permissions, API access, user input, forms and CSRF, XSS escaping in .phtml templates, SQL and Doctrine queries, file uploads and media ingesters, API keys, config/database.ini, and file permissions. Use when auditing or writing Omeka S code that handles users, input or files, or when asked for a security review of an Omeka S extension or install.
+license: MIT (complete terms in LICENSE.txt)
 metadata:
   author: omeka-s-contrib
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Omeka S security

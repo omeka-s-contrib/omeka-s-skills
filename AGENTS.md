@@ -23,19 +23,20 @@ Instructions for coding agents maintaining **Omeka S Agent Skills**: a community
 11. **Preserve backward compatibility** of skill names and script interfaces within a major version; prefer adding to renaming.
 12. **English only** for code, comments, documentation, issues and pull requests.
 13. **Never expose credentials** and never run destructive operations (deploys with `--force`, deleting modules/users/sites, `docker compose down -v`, `core:update`) without explicit authorisation. Examples use placeholders and environment variables.
-14. **Be honest about verification.** Say which commands you ran. Structural validation does not prove technical accuracy.
+14. **Be honest about verification.** Keyword-based tests are proxies, not agent evaluations; real-tool claims (CLI behaviour, versions) are verified by running the tool in a disposable environment when practical. Say which commands you ran. Structural validation does not prove technical accuracy.
 
 ## Workflow
 
 ```bash
 make check      # lint + validate + tests + generated files; run before every pull request
 make generate   # after changing SKILL.md descriptions or docs/sources.json
-make package    # (optional) build release archives into dist/
+make package    # (optional) build release archives into dist/ and verify them
+make integration  # (optional) real Omeka S in Docker; needs Docker and network
 ```
 
 Optional but recommended: `python -m pip install -r requirements-dev.txt` (Python 3.11+) to also run the reference validator (`skills-ref validate skills/<name>`) and Blueprint schema validation.
 
-When adding or changing a skill: update its `references/`, add or adjust an eval scenario in `tests/evals/scenarios/`, update `docs/sources.json` if a new upstream source is used, run `make generate && make check`, and describe the verification in the pull request.
+When adding or changing a skill: update its `references/`, add or adjust an eval scenario in `tests/evals/scenarios/` (deterministic keyword proxy) and, for behaviour that only a real agent can show, a case in `tests/agent_evals/evals.json`, update `docs/sources.json` if a new upstream source is used, run `make generate && make check`, and describe the verification in the pull request.
 
 ## Releases
 

@@ -4,6 +4,43 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-10 - Compliance, portability and evaluation
+
+Patch release: review against the Agent Skills specification and best practices, hardened helper scripts, better distribution and verification.
+
+### Fixed
+
+- `omeka-s-blueprints`: the schema-validation example printed errors but exited 0 for invalid files. It is now `scripts/validate_schema.py`, run in an isolated environment (`uv run` or `pipx run`, `jsonschema` pinned in the script header, nothing installed into system Python), with documented exit codes (0 valid, 1 invalid, 2 bad input, 3 dependency missing) and regression tests.
+- `omeka-s-blueprints`: Omeka-S-Cli 0.21.0 and 0.22.0 validate against Blueprint schema **v0.1.0**, which rejects v0.2.0 additions such as `onError` on items. Found by running the CLI against a real Omeka S 4.2.1; documented as a version trap and the bundled example no longer uses `onError`.
+- `check_blueprint.py` crashed on structurally wrong input and had no `--help`; `make_playground_url.py` now validates `--base` and warns when a blueprint embeds a password.
+- `validate_skills.py` raised a traceback when a skill's frontmatter was invalid.
+- README: the global install directories listed for Cursor, GitHub Copilot and Gemini CLI were wrong (all use `~/.agents/skills` with Skills CLI 1.10.1).
+
+### Changed
+
+- All skill descriptions rewritten for activation accuracy: shorter, less overlap (CLI vs Blueprints vs Docker, Testing vs Playground), explicit "not for" scope, and Omeka S distinguished from Omeka Classic.
+- `omeka-s-router` is narrowed to project classification and ambiguous or cross-subsystem tasks; it detects Omeka Classic and says these skills do not apply.
+- `compatibility` frontmatter added only where there are real environment requirements (REST API helper, testing, CLI, Blueprints, Playground, CLI extension, Docker).
+- `omeka-s-rest-api` helper hardened: URL and credential-pair validation, HTTPS required for authenticated requests (loopback-only `--allow-insecure-http` for development), no redirects for authenticated requests and same-origin only otherwise, bounds on `--per-page`/`--max-pages`, response type checks, response size cap, and explicit truncation (exit code 3, `--envelope` metadata).
+- Every skill now ships `LICENSE.txt` (complete MIT notice); the bundled Blueprint schema keeps upstream attribution (`THIRD_PARTY_NOTICES.txt`, upstream license text). Release archives and the full bundle include them; `package_skills.py --verify` checks contents and checksums.
+- README separates tested from specified compatibility (agents, Python, offline use), documents non-interactive installation and `npx skills use`, and states that the skills.sh directory did not list this repository, so there is no badge.
+- Upstream monitoring: retries for transient errors, fetch failures and reviews older than 120 days now raise the maintenance issue, the issue closes itself when everything is clear, the run fails when a source could not be checked, and the workflow can only open issues, never change code. The Omeka-S-Cli Blueprint validator is now a tracked source.
+- CI: project-local and global (`-g`) installation per agent (Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI), installation from the latest published release tag, package content and checksum verification, a reproducibility check, a strict `skills-ref` loop, and a real Omeka S integration job. Permissions stay minimal and actions SHA-pinned. The release workflow verifies the published assets and installs from the new tag.
+- The deterministic keyword tests are documented as proxies, not agent evaluations.
+
+### Added
+
+- Optional real-agent evaluation harness (`tests/agent_evals/`): 16 cases (positive, context-only, multilingual, near-miss, missing-information, safety), fixtures, machine-checkable assertions, with/without-skill and previous-release comparison, benchmark output. No paid dependency; not run in regular CI.
+- Opt-in integration tests (`make integration`) against a disposable Omeka S 4.2 in Docker with Omeka-S-Cli: Blueprint validation agreement, dry-run and deploy, REST helper pagination and truncation, documented CLI commands exist.
+- Tests for standalone installation of every skill, packaging, the REST helper (local HTTP server), the schema validator, evaluation harness and upstream monitoring (now 118 tests).
+- `scripts/check_install.py`, `scripts/package_skills.py --verify`.
+
+### Known limitations
+
+- The agent evaluation harness has been tested with a fake agent only; no real-agent pass rates are published.
+- Omeka-S-Cli behaviour was verified on 0.21.0 and 0.22.0; Blueprint features newer than schema v0.1.0 could not be deployed with them.
+- Python 3.8 is the stated minimum for scripts; CI covers 3.9, 3.12 and 3.13.
+
 ## [0.1.0] - 2026-12-10 - Initial release
 
 First public, early community release.
@@ -26,5 +63,6 @@ First public, early community release.
 - Activation behaviour depends on each agent; the eval scenarios are a keyword proxy, not a measurement of agent performance.
 - `omeka-s-i18n`, `omeka-s-module-release` and `omeka-s-performance` are not included yet (see the roadmap).
 
-[Unreleased]: https://github.com/omeka-s-contrib/omeka-s-skills/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/omeka-s-contrib/omeka-s-skills/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/omeka-s-contrib/omeka-s-skills/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/omeka-s-contrib/omeka-s-skills/releases/tag/v0.1.0

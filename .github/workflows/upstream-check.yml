@@ -37,26 +37,31 @@ jobs:
             report.md
             report.json
           retention-days: 30
-      - name: Open or update the maintenance issue
+      - name: Open, update or close the single maintenance issue
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          changed=$(python -c "import json; print(sum(1 for r in json.load(open('report.json')) if r['changes']))")
-          if [ "$changed" -eq 0 ]; then
-            echo "No upstream changes since the last review."
-            exit 0
-          fi
           label="upstream-change"
           gh label create "$label" --color "5319e7" --description "Upstream change to review" 2>/dev/null || true
-          title="Upstream changes to review"
+          attention=$(python -c "import json; r=json.load(open('report.json')); print(sum(1 for x in r if x['changes'] or x['error'] or x.get('stale')))")
+          existing=$(gh issue list --label "$label" --state open --json number --jq '.[0].number // empty')
+          if [ "$attention" -eq 0 ]; then
+            echo "Nothing needs attention."
+            if [ -n "$existing" ]; then
+              gh issue comment "$existing" --body "The latest upstream check found no changes, no failures and no stale reviews. Closing; it will reopen as a new issue if something changes."
+              gh issue close "$existing"
+            fi
+            exit 0
+          fi
           # GitHub caps issue bodies at 65536 characters.
           { head -c 60000 report.md; echo; echo "_Updated by the Upstream check workflow: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}_"; } > body.md
-          existing=$(gh issue list --label "$label" --state open --json number --jq '.[0].number // empty')
           if [ -n "$existing" ]; then
             gh issue edit "$existing" --body-file body.md
             echo "Updated issue #$existing"
           else
-            gh issue create --title "$title" --label "$label" --body-file body.md
+            gh issue create --title "Upstream changes to review" --label "$label" --body-file body.md
           fi
+      - name: Fail the run when a source could not be checked
+        run: python -c "import json,sys; bad=[r['id'] for r in json.load(open('report.json')) if r['error']]; print('could not check:', bad) if bad else None; sys.exit(1 if bad else 0)"

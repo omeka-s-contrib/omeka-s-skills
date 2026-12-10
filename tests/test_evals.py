@@ -1,3 +1,4 @@
+"""Deterministic keyword PROXIES for skill descriptions. They are not agent evaluations; see tests/evals/README.md."""
 import json
 import math
 import re
@@ -43,10 +44,10 @@ def scores(prompt):
             df[w] = df.get(w, 0) + 1
     count = len(sets)
     prompt_tokens = tokens(prompt) | {stem(p) for p in re.findall(r"[a-z0-9]+", prompt.lower()) if p not in STOP}
-    # Domain gate: words shared by at least half of the skills ("omeka", ...) mark a prompt as in scope.
-    # Without one, none of the Omeka S skills should be considered.
-    domain = {w for w, n in df.items() if n >= count / 2}
-    if not prompt_tokens & domain:
+    # Domain gate: this proxy only scores prompts that name Omeka explicitly. Whether an agent also activates
+    # a skill from project context alone (no keyword) or declines a near miss cannot be judged by keyword
+    # overlap; that is covered by the optional real-agent evaluations in tests/agent_evals/.
+    if not any(token.startswith("omeka") for token in re.findall(r"[a-z0-9]+", prompt.lower())):
         return {name: 0.0 for name in sets}
     result = {}
     for name, words in sets.items():

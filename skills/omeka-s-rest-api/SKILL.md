@@ -1,10 +1,11 @@
 ---
 name: omeka-s-rest-api
-description: Query and manipulate Omeka S content through its REST API and JSON-LD output. Use when calling /api/items, /api/item_sets, /api/media, /api/sites or other resources, authenticating with key_identity and key_credential, searching by property, paginating, creating or updating resources with POST/PUT/PATCH/DELETE, uploading media, or reading JSON-LD (@context, o:id, property values), or when writing scripts and integrations that harvest or sync Omeka S data.
-license: MIT
+description: Query and change Omeka S content over its REST API and JSON-LD output, including /api/items, /api/item_sets, /api/media, authenticating with key_identity and key_credential, property searches, pagination, creating or updating records, uploading media, reading JSON-LD. Use when writing scripts, harvesters or integrations that call an Omeka S instance over HTTP. Not for PHP code inside a module (use the API manager) or Omeka Classic.
+license: MIT (complete terms in LICENSE.txt)
+compatibility: Python 3.8+ (standard library) for the optional read-only helper script; network access to the Omeka S instance.
 metadata:
   author: omeka-s-contrib
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Omeka S REST API
@@ -84,7 +85,14 @@ DELETE /api/items/123
 - Media upload: `multipart/form-data` POST to `/api/items`. The `data` form field holds the item JSON with `"o:media": [{"o:ingester": "upload", "file_index": "0"}]`, and the file is sent as `file[0]` (core `ApiController::processPostData` and `Media\Ingester\Upload`). Other ingesters take a URL, HTML, etc.; list them with `omeka-s-cli media:ingesters`.
 - Test writes against a disposable instance first. Deletes are permanent.
 
-[scripts/omeka_api.py](scripts/omeka_api.py) is a small, dependency-free client (Python 3.8+) for paginated reads: `python3 scripts/omeka_api.py items --per-page 50 --max-pages 2` reading `OMEKA_URL`, `OMEKA_KEY_IDENTITY`, `OMEKA_KEY_CREDENTIAL` from the environment. It only issues GET requests.
+[scripts/omeka_api.py](scripts/omeka_api.py) is a small, dependency-free, read-only client (Python 3.8+). From this skill's directory:
+
+```bash
+export OMEKA_URL=https://example.org/omeka-s OMEKA_KEY_IDENTITY=... OMEKA_KEY_CREDENTIAL=...   # keys optional, both or neither
+python3 scripts/omeka_api.py items --per-page 50 --max-pages 20 --envelope
+```
+
+It only issues GET requests, validates the URL and arguments, refuses to send credentials over plain `http://` (a loopback dev server needs `--allow-insecure-http`), never follows redirects for authenticated requests, and never prints credentials. Exit codes: 0 complete, 1 request or response error, 2 invalid arguments or environment, **3 truncated**: more pages exist than `--max-pages` allowed, and the partial result was printed. Never treat exit 3 as a complete export; with `--envelope` the output carries `truncated`, `pages_fetched` and `total_results`.
 
 ## Common mistakes
 

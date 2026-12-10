@@ -1,10 +1,11 @@
 ---
 name: omeka-s-testing
-description: Plan, write, and run tests for Omeka S modules, themes, and instances. Use when setting up PHPUnit for a module, using Omeka\Test\DbTestCase or AbstractHttpControllerTestCase, stubbing Omeka and Laminas classes for fast unit tests, configuring the application/test database.ini, adding GitHub Actions CI for PHP, running PHP lint and coding standards, creating fixtures, or doing browser-based checks with Playwright or the Omeka S Playground.
-license: MIT
+description: Plan, write, and run tests for Omeka S modules and themes, including PHPUnit with Omeka\Test\DbTestCase or AbstractHttpControllerTestCase, stubbing Omeka and Laminas classes, the application/test database.ini, fixtures, PHP lint and coding standards, GitHub Actions for PHP, and Playwright browser checks. Use when adding, fixing or running tests for Omeka S code. Not for load testing or for testing non-Omeka PHP projects.
+license: MIT (complete terms in LICENSE.txt)
+compatibility: Needs PHP 8.1+ and Composer; integration tests need a dedicated MySQL or MariaDB database (the test bootstrap drops its tables).
 metadata:
   author: omeka-s-contrib
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Omeka S testing

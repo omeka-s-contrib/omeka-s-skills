@@ -1,0 +1,29 @@
+# Disposable Omeka S for integration tests (community image, see skills/omeka-s-docker).
+# All credentials are throwaway test values; the ports bind to loopback only.
+services:
+  db:
+    image: mariadb:lts
+    environment:
+      MYSQL_ROOT_PASSWORD: test-root-only
+      MYSQL_DATABASE: omeka_s
+      MYSQL_USER: omeka_s
+      MYSQL_PASSWORD: test-only-db
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  omeka:
+    image: ${OMEKA_IMAGE:-erseco/alpine-omeka-s:4.2}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["127.0.0.1:${OMEKA_TEST_PORT:-18080}:8080"]
+    environment:
+      OMEKA_ADMIN_EMAIL: admin@example.org
+      OMEKA_ADMIN_PASSWORD: test-only-admin-pass
+      OMEKA_SITE_TITLE: Integration test
+      DB_HOST: db
+      DB_NAME: omeka_s
+      DB_USER: omeka_s
+      DB_PASSWORD: test-only-db
