@@ -43,7 +43,10 @@ and `iteration-N/benchmark.json` with pass rates and the delta against each base
 
 ## Reading the results honestly
 
-- Activation is detected by skill names appearing in the transcript. Use an agent mode that prints tool use, or the check under-reports.
+- A separate working directory is not a security sandbox. The agent keeps your user, environment, network and filesystem access, so run it only with an agent and permissions you trust.
+- `run` refuses to start while omeka-s skills are installed globally (`~/.claude/skills`, `~/.agents/skills`, ...), because they would contaminate the `without_skill` and `old_skill` baselines. Remove them for the run, or pass `--allow-global-skills` and accept contaminated baselines.
+- Activation needs evidence that the skill was loaded: a read of `<skill>/SKILL.md` or a `Skill(<skill>)` / `"skill": "<skill>"` invocation line in the transcript. A bare mention of the name is recorded as `mentioned` and is not counted. Use an agent mode that prints tool use, or the check under-reports; the patterns are best-effort and agent-specific.
+- A non-zero agent exit code or a timeout fails the case (`agent_run` assertion).
 - Run each case several times; single runs are noisy. Assertions that pass in every configuration say nothing about the skills.
 - Review `manual` assertions and a sample of transcripts yourself.
 - The harness itself is tested with a fake agent (`tests/test_agent_evals.py`); no real agent has been run against these cases in this repository yet, so no pass rates are published.

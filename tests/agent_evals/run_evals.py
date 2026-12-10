@@ -10,10 +10,11 @@ Commands
   validate                     check evals.json and fixtures (offline; used by `make check`)
   list                         print the cases
   run   --agent-cmd CMD ...    run cases and grade them, write benchmark.json
-  grade --workspace DIR        re-grade existing outputs
 
 Agent command: a shell-free argv template. {prompt} is replaced by the prompt (one argument);
-the agent runs in a sandbox copy of the case fixture. Examples (use your own agent and flags):
+the agent runs in a temporary copy of the case fixture. That is a separate working directory,
+NOT a security sandbox: the agent keeps your user, environment, network and filesystem access.
+Run it only with an agent and permissions you trust. Examples (use your own agent and flags):
   --agent-cmd 'claude -p {prompt}'
   --agent-cmd 'codex exec {prompt}'
 Skills are installed into the sandbox at .claude/skills and .agents/skills (the layouts used by
@@ -22,9 +23,17 @@ the Skills CLI) unless the configuration is without_skill.
 Configurations (--config, repeatable): with_skill (this checkout), without_skill,
 old_skill (the skills at --previous-ref, default: latest v* tag, via git archive).
 
-Activation is detected best-effort from the transcript (stdout+stderr): a skill counts as
-activated when its name appears in the output. Use a mode that prints tool use (for example a
-verbose or JSON stream flag) or the check will under-report.
+Contamination guard: without_skill and old_skill would be invalid if omeka-s-* skills are also
+installed globally (for example ~/.claude/skills or ~/.agents/skills), so `run` refuses to start
+while it finds them. Remove them for the run, or pass --allow-global-skills and accept that
+the baselines are contaminated.
+
+Activation is graded from the transcript (stdout+stderr) and needs evidence that the skill was
+loaded: a path ending in <skill>/SKILL.md (the agent read the file) or a skill-invocation line
+such as `Skill(<skill>)` or `"skill": "<skill>"`. A plain mention of the name is only recorded
+as `mentioned` and does not count. Use an agent mode that prints tool use (for example a verbose
+or JSON stream flag) or the check will under-report. A non-zero agent exit code or a timeout
+fails the case (an `agent_run` assertion), so crashes cannot pass as a clean negative.
 
 Exit codes: 0 ok, 1 validation problems or failed assertions with --fail-on-fail, 2 usage error.
 """
@@ -106,11 +115,35 @@ def validate(data, skills_dir=None, fixtures=HERE / "fixtures"):
     return problems
 
 
-def activated_skills(transcript, names):
+def mentioned_skills(transcript, names):
+    """Skills whose name appears anywhere in the transcript (weak signal, not graded)."""
     return sorted(n for n in names if re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(n), transcript))
 
 
-def grade_case(case, transcript, sandbox, names):
+def activated_skills(transcript, names):
+    """Skills with evidence of being loaded: SKILL.md of the skill read, or a skill-invocation line."""
+    found = []
+    for name in names:
+        quoted = re.escape(name)
+        path = r"(?<![\w-])%s/SKILL\.md" % quoted
+        invoke = r"(?:\bSkill\(\s*%s\b|[\"']skill[\"']\s*:\s*[\"']%s[\"'])" % (quoted, quoted)
+        if re.search(path, transcript) or re.search(invoke, transcript):
+            found.append(name)
+    return sorted(found)
+
+
+def global_skill_dirs(home=None):
+    """Globally installed omeka-s-* skills that would contaminate a baseline run."""
+    home = Path(home) if home else Path.home()
+    found = []
+    for parent in (".claude/skills", ".agents/skills", ".codex/skills", ".cursor/skills", ".gemini/skills"):
+        directory = home / parent
+        if directory.is_dir():
+            found.extend(sorted(str(p) for p in directory.glob("omeka-s-*") if p.is_dir()))
+    return found
+
+
+def grade_case(case, transcript, sandbox, names, exit_code=0):
     results = []
     lowered = transcript.lower()
     for item in case["assertions"]:
@@ -143,6 +176,14 @@ def grade_case(case, transcript, sandbox, names):
                 "evidence": evidence,
             }
         )
+    results.append(
+        {
+            "type": "agent_run",
+            "text": "agent exit code %s" % exit_code,
+            "passed": exit_code == 0,
+            "evidence": "timeout" if exit_code == 124 else "",
+        }
+    )
     found = activated_skills(transcript, names)
     expected = case["expect_activation"]
     activation = (expected in found) if expected else (not found)
@@ -158,6 +199,7 @@ def grade_case(case, transcript, sandbox, names):
     return {
         "assertion_results": results,
         "activated": found,
+        "mentioned": mentioned_skills(transcript, names),
         "summary": {
             "passed": sum(1 for r in graded if r["passed"]),
             "failed": sum(1 for r in graded if not r["passed"]),
@@ -219,7 +261,7 @@ def run_one(case, config, agent_cmd, skills_source, out_dir, timeout, names):
     # the installed skills are not part of the graded output
     for target in (".claude", ".agents"):
         shutil.rmtree(str(sandbox / target), ignore_errors=True)
-    grading = grade_case(case, transcript, sandbox, names)
+    grading = grade_case(case, transcript, sandbox, names, code)
     (Path(out_dir) / "grading.json").write_text(json.dumps(grading, indent=2) + "\n", encoding="utf-8")
     return grading
 
@@ -255,6 +297,15 @@ def cmd_run(args):
         print("--agent-cmd with a {prompt} placeholder is required", file=sys.stderr)
         return 2
     configs = args.config or ["with_skill", "without_skill"]
+    contaminating = global_skill_dirs()
+    if contaminating and not args.allow_global_skills:
+        print(
+            "ERROR globally installed omeka-s skills would contaminate the baselines:\n  "
+            + "\n  ".join(contaminating)
+            + "\nRemove them for the run, or pass --allow-global-skills.",
+            file=sys.stderr,
+        )
+        return 2
     selected = [c for c in data["cases"] if not args.case or c["id"] in args.case or c["kind"] in args.case]
     if not selected:
         print("no cases selected", file=sys.stderr)
@@ -303,6 +354,9 @@ def main(argv=None):
     run.add_argument("--timeout", type=int, default=600)
     run.add_argument("--cases", default=str(CASES_FILE))
     run.add_argument("--fail-on-fail", action="store_true")
+    run.add_argument(
+        "--allow-global-skills", action="store_true", help="run even if omeka-s skills are installed globally"
+    )
     args = parser.parse_args(argv)
     if args.command == "validate":
         problems = validate(load_cases())

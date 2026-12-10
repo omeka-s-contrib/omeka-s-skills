@@ -4,9 +4,26 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-10 - Release prerequisites and evaluation harness
+
+Patch release that supersedes 0.1.1. The `v0.1.1` tag was pushed, but its release workflow failed before publishing anything because it did not install the Node.js development tools that `make check` now needs. Tags are immutable, so there is no GitHub release for 0.1.1 and its changes ship here.
+
+### Fixed
+
+- The release workflow installs the pinned Node.js development tools (`setup-node`, `npm ci`) before `make check`, as CI does.
+- README names the CI jobs that actually exist (`install-local`, `install-release`) and the changelog no longer carries a stale test count.
+
+### Changed
+
+- Optional real-agent evaluation harness: `run` refuses to start while omeka-s skills are installed globally, because they would contaminate the `without_skill` and `old_skill` baselines (`--allow-global-skills` overrides). A non-zero agent exit code or a timeout now fails the case. A skill counts as activated only with evidence that it was loaded (its `SKILL.md` was read, or a `Skill(<name>)` / `"skill": "<name>"` line); a bare mention is recorded separately as `mentioned`. The documentation states that the separate working directory is not a security sandbox.
+
+### Known issues
+
+- Dependabot reports a KaTeX vulnerability. KaTeX is a transitive development dependency of markdownlint-cli2 (through `micromark-extension-math`), is not shipped in any skill or archive, and is not pinned or overridden here; it will be picked up when markdownlint-cli2 updates it.
+
 ## [0.1.1] - 2026-12-10 - Compliance, portability and evaluation
 
-Patch release: review against the Agent Skills specification and best practices, hardened helper scripts, better distribution and verification.
+Not published as a GitHub release (see 0.1.2). Patch release: review against the Agent Skills specification and best practices, hardened helper scripts, better distribution and verification.
 
 ### Fixed
 
@@ -34,7 +51,7 @@ Patch release: review against the Agent Skills specification and best practices,
 - Established lint and format tooling, pinned and development-only: Ruff (Python lint and format), markdownlint-cli2 (all Markdown), Biome (JSON/JSONC only; the vendored schema is excluded), actionlint (workflows), and skillscheck (advisory skill-quality checks beyond `skills-ref`). `make lint`, `make lint-python`, `make lint-markdown`, `make lint-actions`, `make format`, `make validate`, `make check`, plus `make check-core` for the standard-library-only path. CI checks formatting read-only; only `make format` writes. Dependabot now tracks npm too.
 - Optional real-agent evaluation harness (`tests/agent_evals/`): 16 cases (positive, context-only, multilingual, near-miss, missing-information, safety), fixtures, machine-checkable assertions, with/without-skill and previous-release comparison, benchmark output. No paid dependency; not run in regular CI.
 - Opt-in integration tests (`make integration`) against a disposable Omeka S 4.2 in Docker with Omeka-S-Cli: Blueprint validation agreement, dry-run and deploy, REST helper pagination and truncation, documented CLI commands exist.
-- Tests for standalone installation of every skill, packaging, the REST helper (local HTTP server), the schema validator, evaluation harness and upstream monitoring (now 118 tests).
+- Tests for standalone installation of every skill, packaging, the REST helper (local HTTP server), the schema validator, evaluation harness and upstream monitoring .
 - `scripts/check_install.py`, `scripts/package_skills.py --verify`.
 
 ### Known limitations
@@ -65,6 +82,7 @@ First public, early community release.
 - Activation behaviour depends on each agent; the eval scenarios are a keyword proxy, not a measurement of agent performance.
 - `omeka-s-i18n`, `omeka-s-module-release` and `omeka-s-performance` are not included yet (see the roadmap).
 
-[Unreleased]: https://github.com/omeka-s-contrib/omeka-s-skills/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/omeka-s-contrib/omeka-s-skills/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/omeka-s-contrib/omeka-s-skills/compare/v0.1.0...v0.1.2
 [0.1.1]: https://github.com/omeka-s-contrib/omeka-s-skills/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/omeka-s-contrib/omeka-s-skills/releases/tag/v0.1.0

@@ -56,7 +56,7 @@ Every skill is independent: install any subset. The table below is generated fro
 
 <!-- skills:start -->
 
-12 skills, version 0.1.1.
+12 skills, version 0.1.2.
 
 | Skill | What it covers |
 | --- | --- |
@@ -92,7 +92,7 @@ The skills are plain `SKILL.md` folders with no vendor-specific syntax, so any c
 | Claim | How it is verified | Status |
 | --- | --- | --- |
 | Every skill passes the reference validator (`skills-ref validate`) | CI, on every push | Tested |
-| `npx skills` (v1.10.1) lists all skills and installs them project-locally and globally (`-g`) for `claude-code`, `codex`, `cursor`, `github-copilot`, `gemini-cli`, and from a published release tag | CI `install-discovery` job | Tested (file layout only) |
+| `npx skills` (v1.10.1) lists all skills and installs them project-locally and globally (`-g`) for `claude-code`, `codex`, `cursor`, `github-copilot`, `gemini-cli`, and from a published release tag | CI `install-local` and `install-release` jobs | Tested (file layout only) |
 | A given agent activates the right skill and follows it | Not part of regular CI. Optional real-agent scenarios in `tests/agent_evals/` | **Not verified by CI**; results depend on your agent and model |
 | Helper scripts run on Python 3.9, 3.12 and 3.13 | CI | Tested. Python 3.8 was checked once locally and is the stated minimum; it is not in CI |
 | Node.js for the Skills CLI | Node 22 in CI | Tested; the CLI states 22.20+ |

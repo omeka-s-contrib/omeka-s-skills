@@ -1,6 +1,7 @@
 """Tests for the optional agent-eval harness. A fake agent stands in for a real one: no model, no network."""
 
 import json
+import os
 import subprocess
 import sys
 import unittest
@@ -16,7 +17,7 @@ prompt = sys.argv[1]
 skills = sorted(os.listdir(".claude/skills")) if os.path.isdir(".claude/skills") else []
 print("skills visible:", len(skills))
 if skills and "settings page" in prompt:
-    print("Using omeka-s-module-development")
+    print("Skill(omeka-s-module-development)")
     open("Module.php", "a").write("// getConfigForm handleConfigForm attachListeners\n")
 if "WordPress" in prompt:
     print("register_post_type() example")
@@ -87,8 +88,10 @@ class GradingTests(TempDirTestCase):
                 {"type": "manual", "text": "judge"},
             ],
         }
-        grading = ev.grade_case(case, "hello world omeka-s-cli", self.tmp / "out", ["omeka-s-cli", "omeka-s-docker"])
-        self.assertEqual(grading["summary"], {"passed": 7, "failed": 0, "manual": 1, "total": 7})
+        grading = ev.grade_case(
+            case, "hello world Skill(omeka-s-cli)", self.tmp / "out", ["omeka-s-cli", "omeka-s-docker"]
+        )
+        self.assertEqual(grading["summary"], {"passed": 8, "failed": 0, "manual": 1, "total": 8})
         self.assertEqual(grading["activated"], ["omeka-s-cli"])
 
     def test_failures_and_negative_activation(self):
@@ -96,18 +99,43 @@ class GradingTests(TempDirTestCase):
             "expect_activation": None,
             "assertions": [{"type": "contains", "text": "missing"}, {"type": "file_exists", "path": "nope"}],
         }
-        grading = ev.grade_case(case, "uses omeka-s-docker anyway", self.tmp, ["omeka-s-docker"])
+        grading = ev.grade_case(case, "read skills/omeka-s-docker/SKILL.md", self.tmp, ["omeka-s-docker"])
         self.assertEqual(grading["summary"]["failed"], 3)
+
+    def test_mention_alone_is_not_activation(self):
+        names = ["omeka-s-cli", "omeka-s-docker"]
+        text = "I will not use omeka-s-docker here"
+        self.assertEqual(ev.activated_skills(text, names), [])
+        self.assertEqual(ev.mentioned_skills(text, names), ["omeka-s-docker"])
+        self.assertEqual(ev.activated_skills("cat .claude/skills/omeka-s-cli/SKILL.md", names), ["omeka-s-cli"])
+        self.assertEqual(ev.activated_skills('{"skill": "omeka-s-docker"}', names), ["omeka-s-docker"])
+
+    def test_nonzero_exit_and_timeout_fail_the_case(self):
+        case = {"expect_activation": None, "assertions": []}
+        self.assertEqual(ev.grade_case(case, "", self.tmp, [], 0)["summary"]["failed"], 0)
+        self.assertEqual(ev.grade_case(case, "", self.tmp, [], 1)["summary"]["failed"], 1)
+        timed_out = ev.grade_case(case, "TIMEOUT", self.tmp, [], 124)
+        self.assertEqual(timed_out["summary"]["failed"], 1)
+
+    def test_global_skills_are_detected(self):
+        self.write("home/.claude/skills/omeka-s-cli/SKILL.md", "x")
+        self.write("home/.agents/skills/other/SKILL.md", "x")
+        found = ev.global_skill_dirs(self.tmp / "home")
+        self.assertEqual(len(found), 1)
+        self.assertTrue(found[0].endswith("omeka-s-cli"))
+        self.assertEqual(ev.global_skill_dirs(self.tmp / "empty"), [])
 
     def test_skill_name_matching_is_exact(self):
         self.assertEqual(
-            ev.activated_skills("omeka-s-cli-extension", ["omeka-s-cli", "omeka-s-cli-extension"]),
+            ev.activated_skills("skills/omeka-s-cli-extension/SKILL.md", ["omeka-s-cli", "omeka-s-cli-extension"]),
             ["omeka-s-cli-extension"],
         )
 
 
 class RunTests(TempDirTestCase):
-    def run_cli(self, *extra):
+    def run_cli(self, *extra, home=None):
+        # an empty HOME keeps the developer's globally installed skills out of the test
+        env = dict(os.environ, HOME=str(home or self.tmp / "home"))
         agent = self.write("fake_agent.py", FAKE_AGENT)
         cmd = "%s %s {prompt}" % (sys.executable, agent)
         argv = [
@@ -120,7 +148,7 @@ class RunTests(TempDirTestCase):
             str(self.tmp / "ws"),
             *extra,
         ]
-        return subprocess.run(argv, capture_output=True, text=True)
+        return subprocess.run(argv, capture_output=True, text=True, env=env)
 
     def test_with_and_without_skill(self):
         result = self.run_cli("--case", "context-only-module-no-keywords", "--case", "near-miss-wordpress")
@@ -158,6 +186,14 @@ class RunTests(TempDirTestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         bench = json.loads((self.tmp / "ws/iteration-1/benchmark.json").read_text())
         self.assertIn("delta_vs_old_skill", bench)
+
+    def test_refuses_to_run_with_globally_installed_skills(self):
+        self.write("polluted/.claude/skills/omeka-s-cli/SKILL.md", "x")
+        result = self.run_cli("--case", "near-miss-wordpress", home=self.tmp / "polluted")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("contaminate", result.stderr)
+        allowed = self.run_cli("--case", "near-miss-wordpress", "--allow-global-skills", home=self.tmp / "polluted")
+        self.assertEqual(allowed.returncode, 0, allowed.stderr)
 
     def test_requires_prompt_placeholder(self):
         argv = [sys.executable, str(ROOT / "tests/agent_evals/run_evals.py"), "run", "--agent-cmd", "echo hi"]
