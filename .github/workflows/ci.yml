@@ -156,10 +156,14 @@ jobs:
         env:
           TAG: ${{ steps.tag.outputs.tag }}
           REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          # Skills that existed at the tag: newer skills on this branch are not expected in an older release.
+          skills=$(gh api "repos/$REPO/git/trees/$TAG:skills" --jq '[.tree[] | select(.type == "tree") | .path] | join(",")')
+          echo "Skills at $TAG: $skills"
           for scope in project global; do
-            python scripts/check_install.py --source "$REPO@$TAG" --agent claude-code --scope "$scope" --expect-version "${TAG#v}" --skills-cli-version "$SKILLS_CLI_VERSION"
+            python scripts/check_install.py --source "$REPO@$TAG" --agent claude-code --scope "$scope" --expect-version "${TAG#v}" --skills "$skills" --skills-cli-version "$SKILLS_CLI_VERSION"
           done
 
   integration:
@@ -184,3 +188,22 @@ jobs:
           OMEKA_INTEGRATION: "1"
           OMEKA_INTEGRATION_CLI_UPDATE: ${{ matrix.cli == 'latest' && '1' || '0' }}
         run: python -m unittest tests/integration/test_integration.py -v
+
+  integration-mutation:
+    name: Real Infection and StrykerJS on disposable fixtures
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Mutation testing integration (Infection with PCOV in Docker, StrykerJS with Vitest)
+        env:
+          MUTATION_INTEGRATION: "1"
+        run: python -m unittest tests/integration/test_mutation_fixtures.py -v

@@ -1,0 +1,16 @@
+{
+  "id": "mutation-testing-stryker",
+  "category": "mutation-testing",
+  "prompt": "Use StrykerJS with Vitest on my Omeka S theme scripts and tell me which mutants survived and what assertions are missing.",
+  "expect_skill": "omeka-s-mutation-testing",
+  "must_mention": [
+    {
+      "skill": "omeka-s-mutation-testing",
+      "text": "--dryRunOnly"
+    },
+    {
+      "skill": "omeka-s-mutation-testing",
+      "text": "Mocha 12.0.3"
+    }
+  ]
+}

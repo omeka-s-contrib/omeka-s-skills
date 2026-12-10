@@ -6,7 +6,7 @@ They are **opt-in**: nothing here runs in regular CI, nothing calls a paid API u
 
 ## What is covered
 
-[`evals.json`](evals.json) holds 16 cases. Each has a prompt, an optional fixture project (`fixtures/`), the skill that
+[`evals.json`](evals.json) holds the cases (the count is whatever `python3 tests/agent_evals/run_evals.py validate` loads). Each has a prompt, an optional fixture project (`fixtures/`), the skill that
 should be used (`expect_activation`, or `null` for none), and assertions.
 
 | Kind | Purpose | Example |

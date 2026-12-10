@@ -1,0 +1,16 @@
+{
+  "id": "mutation-testing-pest-existing",
+  "category": "mutation-testing",
+  "prompt": "My Omeka S module already runs its tests with Pest 3. Use mutation testing to measure whether the permission and upload tests would catch a broken check, without converting or changing anything else.",
+  "expect_skill": "omeka-s-mutation-testing",
+  "must_mention": [
+    {
+      "skill": "omeka-s-mutation-testing",
+      "text": "Never migrate or convert a suite to another framework"
+    },
+    {
+      "skill": "omeka-s-mutation-testing",
+      "text": "pest.md"
+    }
+  ]
+}

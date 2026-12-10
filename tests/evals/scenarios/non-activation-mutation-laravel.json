@@ -1,0 +1,7 @@
+{
+  "id": "non-activation-mutation-laravel",
+  "category": "non-activation",
+  "prompt": "Add Infection mutation testing to my Laravel application and raise the mutation score to 90 percent.",
+  "expect_skill": null,
+  "must_mention": []
+}

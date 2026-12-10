@@ -14,7 +14,7 @@ ACTIONLINT_VERSION ?= 1.7.12
 ACTIONLINT ?= $(shell command -v actionlint 2>/dev/null)
 export PYTHONPATH := scripts:tests
 
-.PHONY: help validate test lint lint-policy lint-python lint-markdown lint-json lint-actions lint-skills \
+.PHONY: help validate test integration-mutation lint lint-policy lint-python lint-markdown lint-json lint-actions lint-skills \
 	format format-python format-markdown format-json generate check check-core package integration agent-evals-validate
 
 help:
@@ -33,6 +33,7 @@ help:
 	@echo "make check-core      stdlib-only subset: lint-policy validate test generated files"
 	@echo "make package         build and verify release archives into dist/"
 	@echo "make integration     real Omeka S in Docker (opt-in, needs Docker + network)"
+	@echo "make integration-mutation  real Infection and StrykerJS on the disposable fixtures (opt-in, Docker, Node.js, network)"
 
 validate:
 	$(PYTHON) scripts/validate_skills.py
@@ -103,3 +104,6 @@ package:
 
 integration:
 	OMEKA_INTEGRATION=1 $(PYTHON) -m unittest tests/integration/test_integration.py -v
+
+integration-mutation:
+	MUTATION_INTEGRATION=1 $(PYTHON) -m unittest tests/integration/test_mutation_fixtures.py -v

@@ -4,6 +4,26 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-10 - Mutation testing skill
+
+First new skill after the initial catalog, so a minor release.
+
+### Added
+
+- `omeka-s-mutation-testing`: measure how good existing tests are with Infection (PHP, PHPUnit) and StrykerJS (JavaScript and TypeScript, Vitest, Jest or Mocha), triage surviving mutants by Omeka S priority (security, data integrity, business logic, event wiring) and strengthen the tests without changing production code. It covers the baseline and harness checks, scope (including why `Module.php` is kept and `.phtml` templates are not mutated), stubbed versus core-integrated suites and database isolation, Docker, resource budgets, equivalent mutants, an opt-in score ratchet, and the exact scoring differences between the two engines. Two read-only helper scripts: `detect_mutation_setup.py` (project facts, blockers and notes, the PHP engine to use, locally installed tools and the command that runs them without any chance of a download) and `summarize_mutation_report.py` (normalises Infection and Stryker JSON reports, keeps native statuses, separates kills by tests from static-analysis kills, adds an assertion-only test-kill score with a stated denominator, checks report integrity and prints an exact original-versus-mutated diff for Stryker).
+- Verified against the real tools (Infection 0.35.15 with PHPUnit 11.5.58 and PCOV on PHP 8.3, StrykerJS 10.1.1 with Vitest 5.1.2, Jest 30.5.2 and Mocha 11.8.0, Pest 3.8.7), including findings the skill documents: Infection creates no mutants for uncovered lines unless `--with-uncovered` is given (the same suite scored MSI 62.07 without it and 52.94 with it, and an improved suite that looked like 96.77 was 88.24 until the one listener it never ran was tested), so before and after runs are compared with the flag on both sides; `npm exec --no-install` downloads a missing package while `npx --no-install` refuses; mutating `Module.php` needs `source.directories` `.` plus a `bootstrap` entry when it extends Omeka classes that only exist as test stubs; the Composer plugin `infection/extension-installer` must be allowed; `@stryker-mutator/mocha-runner` 10.1.1 failed to load with Mocha 12.0.3.
+- Report integrity: pending or unknown mutants, listed mutants that disagree with the engine's counters, counters that do not add up, unusable denominators, stale reports (`--run-started`, `--root`) and partial runs are marked NOT DEFINITIVE and their scores printed as provisional (`--strict` exits 3).
+- `references/pest.md`: optional Pest 3+ built-in mutation testing, only for projects that already use it. Infection stays the default, existing mutation configuration is kept, tests are never converted to Pest, and two PHP engines are never mixed. Commands and pitfalls (the `tests/` directory, scoping, a global-namespace `Module.php` that Pest did not mutate) were reproduced with Pest 3.8.7; Pest 4 (needs PHPUnit 12) and 5 (needs PHP 8.4) were not run, and no Pest report is parsed because none was verified.
+- Local binaries only: mutation commands use `vendor/bin/*` or the project's own runner (`npx --no-install`, `pnpm exec`, `yarn run`, `bun run`), and installing or upgrading a dependency needs approval.
+- Disposable fixtures with known surviving mutants (`tests/fixtures/mutation/`: an Omeka S module and a theme), captured real reports, and unit tests for the scripts (`tests/test_mutation_testing.py`). The fixtures install from committed lockfiles and a Docker image pinned by digest; `MUTATION_COMPAT=1` probes newer dependencies separately.
+- Opt-in end-to-end test of the whole improvement loop with real Infection and StrykerJS (`make integration-mutation`, also a CI job): passing baseline, mutants generated, known survivors, an improved behavioural test that passes on the original code, survivors killed, production source unchanged.
+- Router: suggests the skill when a module or theme already has a test suite; cross-references from `omeka-s-testing` and `omeka-s-security`. Upstream sources `infection` and `stryker-js` in `docs/sources.json`.
+- Keyword-proxy scenarios and six new real-agent evaluation cases (with a fixture module that has weak tests) for activation, near misses, Spanish, context-only, the no-tests stop and the refusal to migrate PHPUnit tests to Pest.
+
+### Changed
+
+- The release-tag install check compares an older tag with the skills that existed at that tag (`check_install.py --skills`), so adding a skill no longer fails it.
+
 ## [0.1.2] - 2026-12-10 - Release prerequisites and evaluation harness
 
 Patch release that supersedes 0.1.1. The `v0.1.1` tag was pushed, but its release workflow failed before publishing anything because it did not install the Node.js development tools that `make check` now needs. Tags are immutable, so there is no GitHub release for 0.1.1 and its changes ship here.
@@ -82,7 +102,8 @@ First public, early community release.
 - Activation behaviour depends on each agent; the eval scenarios are a keyword proxy, not a measurement of agent performance.
 - `omeka-s-i18n`, `omeka-s-module-release` and `omeka-s-performance` are not included yet (see the roadmap).
 
-[Unreleased]: https://github.com/omeka-s-contrib/omeka-s-skills/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/omeka-s-contrib/omeka-s-skills/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/omeka-s-contrib/omeka-s-skills/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/omeka-s-contrib/omeka-s-skills/compare/v0.1.0...v0.1.2
 [0.1.1]: https://github.com/omeka-s-contrib/omeka-s-skills/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/omeka-s-contrib/omeka-s-skills/releases/tag/v0.1.0

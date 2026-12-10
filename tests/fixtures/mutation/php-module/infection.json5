@@ -1,0 +1,19 @@
+{
+    "$schema": "vendor/infection/infection/resources/schema.json",
+    "source": {
+        "directories": ["."],
+        "excludes": ["vendor", "test", "test-improved", "tests", "config", "view", "asset", "language", ".infection", "build"]
+    },
+    "phpUnit": {
+        "configDir": "test"
+    },
+    "logs": {
+        "json": ".infection/infection-log.json",
+        "text": ".infection/infection.log"
+    },
+    "bootstrap": "test/bootstrap.php",
+    "mutators": {
+        "@default": true
+    },
+    "timeout": 10
+}

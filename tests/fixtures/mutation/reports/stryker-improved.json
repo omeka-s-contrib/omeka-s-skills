@@ -1,0 +1,999 @@
+{
+  "files": {
+    "asset/js/pagination.js": {
+      "language": "javascript",
+      "mutants": [
+        {
+          "id": "0",
+          "mutatorName": "BlockStatement",
+          "replacement": "{}",
+          "statusReason": "expected undefined to be 11 // Object.is equality",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 1,
+          "duration": 4.75629200000003,
+          "killedBy": ["0"],
+          "coveredBy": ["0", "1", "2", "3", "4", "15", "16"],
+          "location": {
+            "end": {
+              "column": 2,
+              "line": 7
+            },
+            "start": {
+              "column": 43,
+              "line": 4
+            }
+          }
+        },
+        {
+          "id": "1",
+          "mutatorName": "ConditionalExpression",
+          "replacement": "true",
+          "statusReason": "expected 101 to be 11 // Object.is equality",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 1,
+          "duration": 4.5063749999999345,
+          "killedBy": ["0"],
+          "coveredBy": ["0", "1", "2", "3", "4", "15", "16"],
+          "location": {
+            "end": {
+              "column": 27,
+              "line": 5
+            },
+            "start": {
+              "column": 16,
+              "line": 5
+            }
+          }
+        },
+        {
+          "id": "2",
+          "mutatorName": "ConditionalExpression",
+          "replacement": "false",
+          "statusReason": "expected Infinity to be 7 // Object.is equality",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 2,
+          "duration": 6.73279100000002,
+          "killedBy": ["1"],
+          "coveredBy": ["0", "1", "2", "3", "4", "15", "16"],
+          "location": {
+            "end": {
+              "column": 27,
+              "line": 5
+            },
+            "start": {
+              "column": 16,
+              "line": 5
+            }
+          }
+        },
+        {
+          "id": "3",
+          "mutatorName": "EqualityOperator",
+          "replacement": "perPage <= 1",
+          "status": "Survived",
+          "static": false,
+          "testsCompleted": 7,
+          "duration": 7.287751000000753,
+          "coveredBy": ["0", "1", "2", "3", "4", "15", "16"],
+          "location": {
+            "end": {
+              "column": 27,
+              "line": 5
+            },
+            "start": {
+              "column": 16,
+              "line": 5
+            }
+          }
+        },
+        {
+          "id": "4",
+          "mutatorName": "EqualityOperator",
+          "replacement": "perPage >= 1",
+          "statusReason": "expected 101 to be 11 // Object.is equality",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 1,
+          "duration": 6.4112080000001015,
+          "killedBy": ["0"],
+          "coveredBy": ["0", "1", "2", "3", "4", "15", "16"],
+          "location": {
+            "end": {
+              "column": 27,
+              "line": 5
+            },
+            "start": {
+              "column": 16,
+              "line": 5
+            }
+          }
+        },
+        {
+          "id": "5",
+          "mutatorName": "ArithmeticOperator",
+          "replacement": "total * size",
+          "statusReason": "expected 1010 to be 11 // Object.is equality",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 1,
+          "duration": 4.970416999999998,
+          "killedBy": ["0"],
+          "coveredBy": ["0", "1", "2", "3", "4", "15", "16"],
+          "location": {
+            "end": {
+              "column": 32,
+              "line": 6
+            },
+            "start": {
+              "column": 20,
+              "line": 6
+            }
+          }
+        },
+        {
+          "id": "6",
+          "mutatorName": "BlockStatement",
+          "replacement": "{}",
+          "statusReason": "expected undefined to be 1 // Object.is equality",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 1,
+          "duration": 4.161041999999952,
+          "killedBy": ["2"],
+          "coveredBy": ["2", "3", "4", "16"],
+          "location": {
+            "end": {
+              "column": 2,
+              "line": 19
+            },
+            "start": {
+              "column": 49,
+              "line": 10
+            }
+          }
+        },
+        {
+          "id": "7",
+          "mutatorName": "MethodExpression",
+          "replacement": "Math.min(1, pageCount(total, perPage))",
+          "statusReason": "expected 1 to be 10 // Object.is equality",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 1,
+          "duration": 5.774667000000136,
+          "killedBy": ["2"],
+          "coveredBy": ["2", "3", "4", "16"],
+          "location": {
+            "end": {
+              "column": 54,
+              "line": 11
+            },
+            "start": {
+              "column": 16,
+              "line": 11
+            }
+          }
+        },
+        {
+          "id": "8",
+          "mutatorName": "ConditionalExpression",
+          "replacement": "true",
+          "statusReason": "expected 1 to be 10 // Object.is equality",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 1,
+          "duration": 6.535208999999895,
+          "killedBy": ["2"],
+          "coveredBy": ["2", "3", "4", "16"],
+          "location": {
+            "end": {
+              "column": 15,
+              "line": 12
+            },
+            "start": {
+              "column": 7,
+              "line": 12
+            }
+          }
+        },
+        {
+          "id": "9",
+          "mutatorName": "ConditionalExpression",
+          "replacement": "false",
+          "statusReason": "expected +0 to be 1 // Object.is equality",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 2,
+          "duration": 5.950375000000349,
+          "killedBy": ["3"],
+          "coveredBy": ["2", "3", "4", "16"],
+          "location": {
+            "end": {
+              "column": 15,
+              "line": 12
+            },
+            "start": {
+              "column": 7,
+              "line": 12
+            }
+          }
+        },
+        {
+          "id": "11",
+          "mutatorName": "EqualityOperator",
+          "replacement": "page >= 1",
+          "statusReason": "expected 1 to be 10 // Object.is equality",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 1,
+          "duration": 6.223707999999988,
+          "killedBy": ["2"],
+          "coveredBy": ["2", "3", "4", "16"],
+          "location": {
+            "end": {
+              "column": 15,
+              "line": 12
+            },
+            "start": {
+              "column": 7,
+              "line": 12
+            }
+          }
+        },
+        {
+          "id": "10",
+          "mutatorName": "EqualityOperator",
+          "replacement": "page <= 1",
+          "status": "Survived",
+          "static": false,
+          "testsCompleted": 4,
+          "duration": 3.1184159999997974,
+          "coveredBy": ["2", "3", "4", "16"],
+          "location": {
+            "end": {
+              "column": 15,
+              "line": 12
+            },
+            "start": {
+              "column": 7,
+              "line": 12
+            }
+          }
+        },
+        {
+          "id": "12",
+          "mutatorName": "BlockStatement",
+          "replacement": "{}",
+          "statusReason": "expected +0 to be 1 // Object.is equality",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 1,
+          "duration": 4.896749999999884,
+          "killedBy": ["3"],
+          "coveredBy": ["3"],
+          "location": {
+            "end": {
+              "column": 4,
+              "line": 14
+            },
+            "start": {
+              "column": 17,
+              "line": 12
+            }
+          }
+        },
+        {
+          "id": "13",
+          "mutatorName": "ConditionalExpression",
+          "replacement": "true",
+          "statusReason": "expected 10 to be 1 // Object.is equality",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 1,
+          "duration": 6.688916999999947,
+          "killedBy": ["2"],
+          "coveredBy": ["2", "3", "4", "16"],
+          "location": {
+            "end": {
+              "column": 18,
+              "line": 15
+            },
+            "start": {
+              "column": 7,
+              "line": 15
+            }
+          }
+        },
+        {
+          "id": "14",
+          "mutatorName": "ConditionalExpression",
+          "replacement": "false",
+          "statusReason": "expected 11 to be 10 // Object.is equality",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 2,
+          "duration": 8.645040999999765,
+          "killedBy": ["3"],
+          "coveredBy": ["2", "3", "4", "16"],
+          "location": {
+            "end": {
+              "column": 18,
+              "line": 15
+            },
+            "start": {
+              "column": 7,
+              "line": 15
+            }
+          }
+        },
+        {
+          "id": "16",
+          "mutatorName": "EqualityOperator",
+          "replacement": "page <= last",
+          "statusReason": "expected 10 to be 1 // Object.is equality",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 1,
+          "duration": 9.783709000000272,
+          "killedBy": ["2"],
+          "coveredBy": ["2", "3", "4", "16"],
+          "location": {
+            "end": {
+              "column": 18,
+              "line": 15
+            },
+            "start": {
+              "column": 7,
+              "line": 15
+            }
+          }
+        },
+        {
+          "id": "15",
+          "mutatorName": "EqualityOperator",
+          "replacement": "page >= last",
+          "status": "Survived",
+          "static": false,
+          "testsCompleted": 4,
+          "duration": 4.9515010000000075,
+          "coveredBy": ["2", "3", "4", "16"],
+          "location": {
+            "end": {
+              "column": 18,
+              "line": 15
+            },
+            "start": {
+              "column": 7,
+              "line": 15
+            }
+          }
+        },
+        {
+          "id": "17",
+          "mutatorName": "BlockStatement",
+          "replacement": "{}",
+          "statusReason": "expected 11 to be 10 // Object.is equality",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 1,
+          "duration": 20.200209000000086,
+          "killedBy": ["3"],
+          "coveredBy": ["3", "4"],
+          "location": {
+            "end": {
+              "column": 4,
+              "line": 17
+            },
+            "start": {
+              "column": 20,
+              "line": 15
+            }
+          }
+        },
+        {
+          "id": "18",
+          "mutatorName": "BlockStatement",
+          "replacement": "{}",
+          "statusReason": "expected undefined to be 'http://example.org' // Object.is equality",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 1,
+          "duration": 6.015165999999681,
+          "killedBy": ["5"],
+          "coveredBy": ["5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "17", "18"],
+          "location": {
+            "end": {
+              "column": 2,
+              "line": 31
+            },
+            "start": {
+              "column": 31,
+              "line": 22
+            }
+          }
+        },
+        {
+          "id": "19",
+          "mutatorName": "ConditionalExpression",
+          "replacement": "true",
+          "statusReason": "expected '#' to be 'http://example.org' // Object.is equality",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 1,
+          "duration": 5.88274999999976,
+          "killedBy": ["5"],
+          "coveredBy": ["5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "17", "18"],
+          "location": {
+            "end": {
+              "column": 30,
+              "line": 23
+            },
+            "start": {
+              "column": 7,
+              "line": 23
+            }
+          }
+        },
+        {
+          "id": "20",
+          "mutatorName": "ConditionalExpression",
+          "replacement": "false",
+          "statusReason": "url.trim is not a function",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 10,
+          "duration": 3.8905399999998735,
+          "killedBy": ["14"],
+          "coveredBy": ["5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "17", "18"],
+          "location": {
+            "end": {
+              "column": 30,
+              "line": 23
+            },
+            "start": {
+              "column": 7,
+              "line": 23
+            }
+          }
+        },
+        {
+          "id": "21",
+          "mutatorName": "EqualityOperator",
+          "replacement": "typeof url === 'string'",
+          "statusReason": "expected '#' to be 'http://example.org' // Object.is equality",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 1,
+          "duration": 5.4968339999995806,
+          "killedBy": ["5"],
+          "coveredBy": ["5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "17", "18"],
+          "location": {
+            "end": {
+              "column": 30,
+              "line": 23
+            },
+            "start": {
+              "column": 7,
+              "line": 23
+            }
+          }
+        },
+        {
+          "id": "22",
+          "mutatorName": "StringLiteral",
+          "replacement": "\"\"",
+          "statusReason": "expected '#' to be 'http://example.org' // Object.is equality",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 1,
+          "duration": 5.293374999999742,
+          "killedBy": ["5"],
+          "coveredBy": ["5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "17", "18"],
+          "location": {
+            "end": {
+              "column": 30,
+              "line": 23
+            },
+            "start": {
+              "column": 22,
+              "line": 23
+            }
+          }
+        },
+        {
+          "id": "23",
+          "mutatorName": "BlockStatement",
+          "replacement": "{}",
+          "statusReason": "url.trim is not a function",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 1,
+          "duration": 3.5915420000001177,
+          "killedBy": ["14"],
+          "coveredBy": ["14", "18"],
+          "location": {
+            "end": {
+              "column": 4,
+              "line": 25
+            },
+            "start": {
+              "column": 32,
+              "line": 23
+            }
+          }
+        },
+        {
+          "id": "24",
+          "mutatorName": "StringLiteral",
+          "replacement": "\"\"",
+          "statusReason": "expected '' to be '#' // Object.is equality",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 1,
+          "duration": 6.653374999999869,
+          "killedBy": ["14"],
+          "coveredBy": ["14", "18"],
+          "location": {
+            "end": {
+              "column": 15,
+              "line": 24
+            },
+            "start": {
+              "column": 12,
+              "line": 24
+            }
+          }
+        },
+        {
+          "id": "25",
+          "mutatorName": "MethodExpression",
+          "replacement": "url",
+          "statusReason": "expected '#' to be '/padded' // Object.is equality",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 4,
+          "duration": 7.840291999999863,
+          "killedBy": ["8"],
+          "coveredBy": ["5", "6", "7", "8", "9", "10", "11", "12", "13", "17"],
+          "location": {
+            "end": {
+              "column": 29,
+              "line": 26
+            },
+            "start": {
+              "column": 19,
+              "line": 26
+            }
+          }
+        },
+        {
+          "id": "26",
+          "mutatorName": "ConditionalExpression",
+          "replacement": "true",
+          "statusReason": "expected 'javascript:alert(1)' to be '#' // Object.is equality",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 5,
+          "duration": 6.054000000000087,
+          "killedBy": ["9"],
+          "coveredBy": ["5", "6", "7", "8", "9", "10", "11", "12", "13", "17"],
+          "location": {
+            "end": {
+              "column": 41,
+              "line": 27
+            },
+            "start": {
+              "column": 7,
+              "line": 27
+            }
+          }
+        },
+        {
+          "id": "27",
+          "mutatorName": "ConditionalExpression",
+          "replacement": "false",
+          "statusReason": "expected '#' to be 'http://example.org' // Object.is equality",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 1,
+          "duration": 5.7137919999995574,
+          "killedBy": ["5"],
+          "coveredBy": ["5", "6", "7", "8", "9", "10", "11", "12", "13", "17"],
+          "location": {
+            "end": {
+              "column": 41,
+              "line": 27
+            },
+            "start": {
+              "column": 7,
+              "line": 27
+            }
+          }
+        },
+        {
+          "id": "28",
+          "mutatorName": "Regex",
+          "replacement": "/(https?:\\/\\/|\\/)/i",
+          "statusReason": "expected 'data:text/html,x' to be '#' // Object.is equality",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 7,
+          "duration": 9.030125000000226,
+          "killedBy": ["11"],
+          "coveredBy": ["5", "6", "7", "8", "9", "10", "11", "12", "13", "17"],
+          "location": {
+            "end": {
+              "column": 27,
+              "line": 27
+            },
+            "start": {
+              "column": 7,
+              "line": 27
+            }
+          }
+        },
+        {
+          "id": "29",
+          "mutatorName": "Regex",
+          "replacement": "/^(https:\\/\\/|\\/)/i",
+          "statusReason": "expected '#' to be 'http://example.org' // Object.is equality",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 1,
+          "duration": 5.893458000000464,
+          "killedBy": ["5"],
+          "coveredBy": ["5", "6", "7", "8", "9", "10", "11", "12", "13", "17"],
+          "location": {
+            "end": {
+              "column": 27,
+              "line": 27
+            },
+            "start": {
+              "column": 7,
+              "line": 27
+            }
+          }
+        },
+        {
+          "id": "30",
+          "mutatorName": "BlockStatement",
+          "replacement": "{}",
+          "statusReason": "expected '#' to be 'http://example.org' // Object.is equality",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 1,
+          "duration": 6.083667000000332,
+          "killedBy": ["5"],
+          "coveredBy": ["5", "6", "7", "8", "17"],
+          "location": {
+            "end": {
+              "column": 4,
+              "line": 29
+            },
+            "start": {
+              "column": 43,
+              "line": 27
+            }
+          }
+        },
+        {
+          "id": "31",
+          "mutatorName": "StringLiteral",
+          "replacement": "\"\"",
+          "statusReason": "expected '' to be '#' // Object.is equality",
+          "status": "Killed",
+          "static": false,
+          "testsCompleted": 1,
+          "duration": 4.123541999999361,
+          "killedBy": ["9"],
+          "coveredBy": ["9", "10", "11", "12", "13"],
+          "location": {
+            "end": {
+              "column": 13,
+              "line": 30
+            },
+            "start": {
+              "column": 10,
+              "line": 30
+            }
+          }
+        }
+      ],
+      "source": "/** Pure helpers used by the theme's browse pages. */\n\n/** Number of pages needed for `total` items. A page size below 1 falls back to 1. */\nexport function pageCount(total, perPage) {\n  const size = perPage < 1 ? 1 : perPage;\n  return Math.ceil(total / size);\n}\n\n/** Clamp a requested page into 1..pageCount (at least 1). */\nexport function clampPage(page, total, perPage) {\n  const last = Math.max(1, pageCount(total, perPage));\n  if (page < 1) {\n    return 1;\n  }\n  if (page > last) {\n    return last;\n  }\n  return page;\n}\n\n/** Only http(s) and relative URLs may be used as a link target; everything else is dropped. */\nexport function safeHref(url) {\n  if (typeof url !== 'string') {\n    return '#';\n  }\n  const trimmed = url.trim();\n  if (/^(https?:\\/\\/|\\/)/i.test(trimmed)) {\n    return trimmed;\n  }\n  return '#';\n}\n"
+    }
+  },
+  "schemaVersion": "1.0",
+  "thresholds": {
+    "high": 80,
+    "low": 60,
+    "break": null
+  },
+  "testFiles": {
+    "asset/js/pagination.boundaries.test.js": {
+      "tests": [
+        {
+          "id": "0",
+          "name": "pagination boundaries > rounds a partial last page up",
+          "location": {
+            "start": {
+              "column": 3,
+              "line": 6
+            }
+          }
+        },
+        {
+          "id": "1",
+          "name": "pagination boundaries > treats a page size below 1 as 1",
+          "location": {
+            "start": {
+              "column": 3,
+              "line": 10
+            }
+          }
+        },
+        {
+          "id": "2",
+          "name": "pagination boundaries > keeps page 1 and the last page",
+          "location": {
+            "start": {
+              "column": 3,
+              "line": 15
+            }
+          }
+        },
+        {
+          "id": "3",
+          "name": "pagination boundaries > clamps below 1 and above the last page",
+          "location": {
+            "start": {
+              "column": 3,
+              "line": 20
+            }
+          }
+        },
+        {
+          "id": "4",
+          "name": "pagination boundaries > always has at least one page, even with no items",
+          "location": {
+            "start": {
+              "column": 3,
+              "line": 25
+            }
+          }
+        },
+        {
+          "id": "5",
+          "name": "safeHref > allows http://example.org",
+          "location": {
+            "start": {
+              "column": 5,
+              "line": 36
+            }
+          }
+        },
+        {
+          "id": "6",
+          "name": "safeHref > allows HTTPS://EXAMPLE.ORG",
+          "location": {
+            "start": {
+              "column": 5,
+              "line": 36
+            }
+          }
+        },
+        {
+          "id": "7",
+          "name": "safeHref > allows /relative/path",
+          "location": {
+            "start": {
+              "column": 5,
+              "line": 36
+            }
+          }
+        },
+        {
+          "id": "8",
+          "name": "safeHref > allows   /padded",
+          "location": {
+            "start": {
+              "column": 5,
+              "line": 36
+            }
+          }
+        },
+        {
+          "id": "9",
+          "name": "safeHref > drops \"javascript:alert(1)\"",
+          "location": {
+            "start": {
+              "column": 104,
+              "line": 40
+            }
+          }
+        },
+        {
+          "id": "10",
+          "name": "safeHref > drops \" javascript:alert(1)\"",
+          "location": {
+            "start": {
+              "column": 104,
+              "line": 40
+            }
+          }
+        },
+        {
+          "id": "11",
+          "name": "safeHref > drops \"data:text/html,x\"",
+          "location": {
+            "start": {
+              "column": 104,
+              "line": 40
+            }
+          }
+        },
+        {
+          "id": "12",
+          "name": "safeHref > drops \"ftp://example.org\"",
+          "location": {
+            "start": {
+              "column": 104,
+              "line": 40
+            }
+          }
+        },
+        {
+          "id": "13",
+          "name": "safeHref > drops \"\"",
+          "location": {
+            "start": {
+              "column": 104,
+              "line": 40
+            }
+          }
+        },
+        {
+          "id": "14",
+          "name": "safeHref > drops non-strings",
+          "location": {
+            "start": {
+              "column": 3,
+              "line": 47
+            }
+          }
+        }
+      ],
+      "source": "import { describe, expect, it } from 'vitest';\nimport { clampPage, pageCount, safeHref } from './pagination.js';\n\n// Behaviour taken from the documented rules in pagination.js.\ndescribe('pagination boundaries', () => {\n  it('rounds a partial last page up', () => {\n    expect(pageCount(101, 10)).toBe(11);\n  });\n\n  it('treats a page size below 1 as 1', () => {\n    expect(pageCount(7, 0)).toBe(7);\n    expect(pageCount(7, -5)).toBe(7);\n  });\n\n  it('keeps page 1 and the last page', () => {\n    expect(clampPage(1, 100, 10)).toBe(1);\n    expect(clampPage(10, 100, 10)).toBe(10);\n  });\n\n  it('clamps below 1 and above the last page', () => {\n    expect(clampPage(0, 100, 10)).toBe(1);\n    expect(clampPage(11, 100, 10)).toBe(10);\n  });\n\n  it('always has at least one page, even with no items', () => {\n    expect(clampPage(5, 0, 10)).toBe(1);\n  });\n});\n\ndescribe('safeHref', () => {\n  it.each([\n    ['http://example.org', 'http://example.org'],\n    ['HTTPS://EXAMPLE.ORG', 'HTTPS://EXAMPLE.ORG'],\n    ['/relative/path', '/relative/path'],\n    ['  /padded  ', '/padded'],\n  ])('allows %s', (input, expected) => {\n    expect(safeHref(input)).toBe(expected);\n  });\n\n  it.each(['javascript:alert(1)', ' javascript:alert(1)', 'data:text/html,x', 'ftp://example.org', ''])(\n    'drops %j',\n    (input) => {\n      expect(safeHref(input)).toBe('#');\n    },\n  );\n\n  it('drops non-strings', () => {\n    expect(safeHref(42)).toBe('#');\n    expect(safeHref(null)).toBe('#');\n  });\n});\n"
+    },
+    "asset/js/pagination.test.js": {
+      "tests": [
+        {
+          "id": "15",
+          "name": "pagination helpers > counts pages",
+          "location": {
+            "start": {
+              "column": 3,
+              "line": 6
+            }
+          }
+        },
+        {
+          "id": "16",
+          "name": "pagination helpers > keeps a valid page",
+          "location": {
+            "start": {
+              "column": 3,
+              "line": 10
+            }
+          }
+        },
+        {
+          "id": "17",
+          "name": "pagination helpers > allows a normal link",
+          "location": {
+            "start": {
+              "column": 3,
+              "line": 14
+            }
+          }
+        },
+        {
+          "id": "18",
+          "name": "pagination helpers > rejects a missing link",
+          "location": {
+            "start": {
+              "column": 3,
+              "line": 18
+            }
+          }
+        }
+      ],
+      "source": "import { describe, expect, it } from 'vitest';\nimport { clampPage, pageCount, safeHref } from './pagination.js';\n\n// Deliberately weak: every line runs, the boundaries are not asserted.\ndescribe('pagination helpers', () => {\n  it('counts pages', () => {\n    expect(pageCount(100, 10)).toBe(10);\n  });\n\n  it('keeps a valid page', () => {\n    expect(clampPage(2, 100, 10)).toBe(2);\n  });\n\n  it('allows a normal link', () => {\n    expect(safeHref('https://example.org/a')).toBe('https://example.org/a');\n  });\n\n  it('rejects a missing link', () => {\n    expect(safeHref(undefined)).toBe('#');\n  });\n});\n"
+    }
+  },
+  "projectRoot": "/work/js-theme",
+  "config": {
+    "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+    "testRunner": "vitest",
+    "mutate": ["asset/js/**/*.js", "!asset/js/**/*.test.js"],
+    "ignorePatterns": ["test-improved", "reports", ".stryker-tmp"],
+    "coverageAnalysis": "perTest",
+    "reporters": ["clear-text", "json", "html"],
+    "jsonReporter": {
+      "fileName": "reports/mutation/mutation.json"
+    },
+    "htmlReporter": {
+      "fileName": "reports/mutation/mutation.html"
+    },
+    "incremental": true,
+    "concurrency": 2,
+    "timeoutMS": 10000,
+    "thresholds": {
+      "high": 80,
+      "low": 60,
+      "break": null
+    },
+    "force": true,
+    "allowConsoleColors": true,
+    "checkers": [],
+    "checkerNodeArgs": [],
+    "commandRunner": {
+      "command": "npm test"
+    },
+    "clearTextReporter": {
+      "allowColor": true,
+      "allowEmojis": false,
+      "logTests": true,
+      "maxTestsToLog": 3,
+      "reportTests": true,
+      "reportMutants": true,
+      "reportScoreTable": true,
+      "skipFull": false
+    },
+    "dashboard": {
+      "baseUrl": "https://dashboard.stryker-mutator.io/api/reports",
+      "reportType": "full"
+    },
+    "dryRunOnly": false,
+    "eventReporter": {
+      "baseDir": "reports/mutation/events"
+    },
+    "ignoreStatic": false,
+    "incrementalFile": "reports/stryker-incremental.json",
+    "fileLogLevel": "off",
+    "inPlace": false,
+    "logLevel": "info",
+    "maxConcurrentTestRunners": 9007199254740991,
+    "maxTestRunnerReuse": 0,
+    "mutator": {
+      "plugins": null,
+      "excludedMutations": []
+    },
+    "plugins": ["@stryker-mutator/*"],
+    "appendPlugins": [],
+    "disableTypeChecks": true,
+    "symlinkNodeModules": true,
+    "tempDirName": ".stryker-tmp",
+    "cleanTempDir": true,
+    "testRunnerNodeArgs": [],
+    "timeoutFactor": 1.5,
+    "dryRunTimeoutMinutes": 5,
+    "tsconfigFile": "tsconfig.json",
+    "warnings": true,
+    "disableBail": false,
+    "allowEmpty": false,
+    "ignorers": [],
+    "testFiles": [],
+    "vitest": {
+      "related": true,
+      "pool": "threads"
+    }
+  },
+  "framework": {
+    "name": "StrykerJS",
+    "version": "10.1.1",
+    "dependencies": {}
+  }
+}

@@ -17,6 +17,7 @@ CATEGORIES = {
     "cli-usage",
     "security-review",
     "testing",
+    "mutation-testing",
     "missing-information",
 }
 STOP = set(

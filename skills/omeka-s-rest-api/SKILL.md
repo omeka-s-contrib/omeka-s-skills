@@ -5,7 +5,7 @@ license: MIT (complete terms in LICENSE.txt)
 compatibility: Python 3.8+ (standard library) for the optional read-only helper script; network access to the Omeka S instance.
 metadata:
   author: omeka-s-contrib
-  version: "0.1.2"
+  version: "0.2.0"
 ---
 
 # Omeka S REST API

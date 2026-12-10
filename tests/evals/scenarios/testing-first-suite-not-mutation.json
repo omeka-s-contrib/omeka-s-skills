@@ -1,0 +1,12 @@
+{
+  "id": "testing-first-suite-not-mutation",
+  "category": "testing",
+  "prompt": "Write the first PHPUnit tests for my Omeka S module, which has none yet, and set up the test bootstrap with stubs.",
+  "expect_skill": "omeka-s-testing",
+  "must_mention": [
+    {
+      "skill": "omeka-s-testing",
+      "text": "Level A"
+    }
+  ]
+}

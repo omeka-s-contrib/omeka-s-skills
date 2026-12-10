@@ -184,7 +184,19 @@ def detect_tooling(root):
     return tooling
 
 
-def route(kinds):
+def has_js_test_runner(root):
+    try:
+        package = json.loads(read_text(os.path.join(root, "package.json")))
+    except ValueError:
+        return False
+    deps = {}
+    for key in ("dependencies", "devDependencies"):
+        deps.update(package.get(key) or {})
+    return any(name in deps for name in ("vitest", "jest", "mocha"))
+
+
+def route(kinds, findings=None, root=None):
+    """Suggested skills. Mutation testing is only suggested when there is already a test suite to measure."""
     table = {
         "omeka-s-core": ["omeka-s-cli", "omeka-s-rest-api", "omeka-s-security", "omeka-s-docker"],
         "omeka-s-module": ["omeka-s-module-development", "omeka-s-testing", "omeka-s-security"],
@@ -198,6 +210,10 @@ def route(kinds):
         for skill in table.get(kind, []):
             if skill not in routes:
                 routes.append(skill)
+    has_tests = any(f.get("kind") == "omeka-s-module" and f.get("tests") for f in findings or [])
+    has_tests = has_tests or (root is not None and has_js_test_runner(root))
+    if has_tests and ("omeka-s-module" in kinds or "omeka-s-theme" in kinds):
+        routes.append("omeka-s-mutation-testing")
     return routes
 
 
@@ -221,7 +237,7 @@ def main():
         "kinds": kinds or ["unknown"],
         "findings": findings,
         "tooling": detect_tooling(root),
-        "suggested_skills": route(kinds),
+        "suggested_skills": route(kinds, findings, root),
     }
     if kinds == ["omeka-classic"]:
         result["hint"] = "This looks like Omeka Classic, not Omeka S. Do not apply Omeka S guidance."

@@ -160,7 +160,7 @@ class RunTests(TempDirTestCase):
         without_t = (
             self.tmp / "ws/iteration-1/context-only-module-no-keywords/without_skill/transcript.txt"
         ).read_text()
-        self.assertIn("skills visible: 12", with_t)
+        self.assertIn("skills visible: 13", with_t)
         self.assertIn("skills visible: 0", without_t)
         self.assertTrue((self.tmp / "ws/iteration-1/context-only-module-no-keywords/with_skill/timing.json").is_file())
         self.assertFalse(

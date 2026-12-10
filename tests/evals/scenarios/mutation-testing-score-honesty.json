@@ -1,0 +1,16 @@
+{
+  "id": "mutation-testing-score-honesty",
+  "category": "mutation-testing",
+  "prompt": "My Omeka S module tests reach 95 percent coverage but I want a mutation score and to know which survivors matter most.",
+  "expect_skill": "omeka-s-mutation-testing",
+  "must_mention": [
+    {
+      "skill": "omeka-s-mutation-testing",
+      "text": "never add Infection and Stryker together"
+    },
+    {
+      "skill": "omeka-s-mutation-testing",
+      "text": "Covered-code score"
+    }
+  ]
+}

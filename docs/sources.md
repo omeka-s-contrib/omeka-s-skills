@@ -22,7 +22,7 @@ The table is generated from [`sources.json`](sources.json) (`make generate`). A 
 
 | Source | Kind | Tracked | Reviewed | Affects |
 | --- | --- | --- | --- | --- |
-| [Omeka S core](https://github.com/omeka/omeka-s) | github-repo | releases, 12 file(s) | v4.2.1 (2026-12-10) | `omeka-s-router`, `omeka-s-module-development`, `omeka-s-theme-development`, `omeka-s-rest-api`, `omeka-s-testing`, `omeka-s-security`, `omeka-s-docker` |
+| [Omeka S core](https://github.com/omeka/omeka-s) | github-repo | releases, 12 file(s) | v4.2.1 (2026-12-10) | `omeka-s-router`, `omeka-s-module-development`, `omeka-s-theme-development`, `omeka-s-rest-api`, `omeka-s-testing`, `omeka-s-security`, `omeka-s-docker`, `omeka-s-mutation-testing` |
 | [Omeka S developer documentation (source)](https://omeka.org/s/docs/developer/) | github-repo | `HEAD` head, 9 file(s) | b0a6bf3 (2026-12-10) | `omeka-s-module-development`, `omeka-s-theme-development`, `omeka-s-rest-api`, `omeka-s-security`, `omeka-s-linked-data` |
 | [Omeka-S-Cli](https://github.com/GhentCDH/Omeka-S-Cli) | github-repo | releases, 11 file(s) | v0.22.0 (2026-12-10) | `omeka-s-cli`, `omeka-s-blueprints`, `omeka-s-linked-data`, `omeka-s-cli-extension`, `omeka-s-docker`, `omeka-s-router` |
 | [Omeka S Blueprints](https://omeka-s-contrib.github.io/omeka-s-blueprints/) | github-repo | releases, 3 file(s) | v0.2.0 (2026-12-10) | `omeka-s-blueprints`, `omeka-s-playground`, `omeka-s-linked-data`, `omeka-s-cli`, `omeka-s-docker` |
@@ -31,9 +31,13 @@ The table is generated from [`sources.json`](sources.json) (`make generate`). A 
 | [Omeka S Playground](https://github.com/ateeducacion/omeka-s-playground) | github-repo | 4 file(s) | - (2026-12-10) | `omeka-s-playground`, `omeka-s-blueprints`, `omeka-s-testing` |
 | [Omeka S Playground PR preview action](https://github.com/ateeducacion/action-omeka-s-playground-pr-preview) | github-repo | tags, 2 file(s) | v1.2.0 (2026-12-10) | `omeka-s-playground` |
 | [alpine-omeka-s (container image)](https://github.com/erseco/alpine-omeka-s) | github-repo | releases, 2 file(s) | v4.2.1 (2026-12-10) | `omeka-s-docker` |
-| [Omeka S ModuleTemplate](https://github.com/ateeducacion/omeka-s-ModuleTemplate) | github-repo | 6 file(s) | - (2026-12-10) | `omeka-s-module-development`, `omeka-s-testing` |
+| [Omeka S ModuleTemplate](https://github.com/ateeducacion/omeka-s-ModuleTemplate) | github-repo | 6 file(s) | - (2026-12-10) | `omeka-s-module-development`, `omeka-s-testing`, `omeka-s-mutation-testing` |
 | [Agent Skills specification](https://agentskills.io/specification) | github-repo | `main` head, 3 file(s) | 83021e2 (2026-12-10) | `*` |
 | [Skills CLI (vercel-labs/skills)](https://github.com/vercel-labs/skills) | github-repo | releases, 4 file(s) | v1.10.1 (2026-12-10) | `repo` |
+| [Infection (PHP mutation testing)](https://infection.github.io/) | github-repo | releases, 7 file(s) | 0.35.15 (2026-12-10) | `omeka-s-mutation-testing` |
+| [StrykerJS (JavaScript mutation testing)](https://stryker-mutator.io/docs/stryker-js/introduction/) | github-repo | releases, 6 file(s) | v10.1.1 (2026-12-10) | `omeka-s-mutation-testing` |
+| [Pest (PHP testing framework, built-in mutation testing)](https://pestphp.com/docs/mutation-testing) | github-repo | releases, 1 file(s) | v5.4.0 (2026-12-10) | `omeka-s-mutation-testing` |
+| [Pest documentation: mutation testing](https://pestphp.com/docs/mutation-testing) | github-repo | `5.x` head, 1 file(s) | 6e368f6 (2026-12-10) | `omeka-s-mutation-testing` |
 
 <!-- sources:end -->
 
