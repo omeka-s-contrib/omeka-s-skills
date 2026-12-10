@@ -1,18 +1,31 @@
 """Deterministic keyword PROXIES for skill descriptions. They are not agent evaluations; see tests/evals/README.md."""
+
 import json
 import math
 import re
 import unittest
 
 import helpers
+
 import skills_lib as lib
 
-CATEGORIES = {"activation", "non-activation", "module-development", "blueprints-validation", "cli-usage", "security-review", "testing", "missing-information"}
-STOP = set("""a an and are as at be by can do for from has have how i if in into is it its me my of on or our so that the their then there these this to up use used using we what when which who will with you your
-about also any all each more most not only other out over such than too very via should must may might could would""".split())
-MIN_SCORE = 3.0      # an expected skill must reach this score
-MARGIN = 1.15        # ... and beat the runner-up by this factor
-NEGATIVE_MAX = 3.0   # unrelated prompts must stay below this for every skill
+CATEGORIES = {
+    "activation",
+    "non-activation",
+    "module-development",
+    "blueprints-validation",
+    "cli-usage",
+    "security-review",
+    "testing",
+    "missing-information",
+}
+STOP = set(
+    """a an and are as at be by can do for from has have how i if in into is it its me my of on or our so that the their then there these this to up use used using we what when which who will with you your
+about also any all each more most not only other out over such than too very via should must may might could would""".split()
+)
+MIN_SCORE = 3.0  # an expected skill must reach this score
+MARGIN = 1.15  # ... and beat the runner-up by this factor
+NEGATIVE_MAX = 3.0  # unrelated prompts must stay below this for every skill
 
 
 def stem(word):

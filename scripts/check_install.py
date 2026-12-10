@@ -14,6 +14,7 @@ omeka-s-contrib/omeka-s-skills@v0.1.0). The check runs `npx skills add SRC --ski
   * when --expect-version is given, every installed skill carries that metadata.version.
 Telemetry is disabled. Exit codes: 0 verified, 1 verification failed, 2 usage or environment error.
 """
+
 import argparse
 import hashlib
 import os
@@ -41,7 +42,11 @@ def digest(path):
 
 
 def tree(directory):
-    return {p.relative_to(directory).as_posix(): digest(p) for p in directory.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
+    return {
+        p.relative_to(directory).as_posix(): digest(p)
+        for p in directory.rglob("*")
+        if p.is_file() and "__pycache__" not in p.parts
+    }
 
 
 def source_skills(source):
@@ -55,7 +60,11 @@ def main(argv=None):
     parser.add_argument("--agent", required=True, choices=sorted(LAYOUT))
     parser.add_argument("--scope", required=True, choices=("project", "global"))
     parser.add_argument("--expect-version")
-    parser.add_argument("--require-license", action="store_true", help="also require LICENSE.txt in every installed skill (releases from 0.1.1)")
+    parser.add_argument(
+        "--require-license",
+        action="store_true",
+        help="also require LICENSE.txt in every installed skill (releases from 0.1.1)",
+    )
     parser.add_argument("--skills-cli-version", default="1.10.1")
     parser.add_argument("--npx", default="npx")
     args = parser.parse_args(argv)
@@ -69,7 +78,19 @@ def main(argv=None):
         home.mkdir()
         project.mkdir()
         env = dict(os.environ, HOME=str(home), USERPROFILE=str(home), DISABLE_TELEMETRY="1", DO_NOT_TRACK="1", CI="1")
-        cmd = [args.npx, "--yes", "skills@" + args.skills_cli_version, "add", args.source, "--skill", "*", "-a", args.agent, "-y", "--copy"]
+        cmd = [
+            args.npx,
+            "--yes",
+            "skills@" + args.skills_cli_version,
+            "add",
+            args.source,
+            "--skill",
+            "*",
+            "-a",
+            args.agent,
+            "-y",
+            "--copy",
+        ]
         if args.scope == "global":
             cmd.append("-g")
         done = subprocess.run(cmd, cwd=str(project), env=env, capture_output=True, text=True)
@@ -103,7 +124,10 @@ def main(argv=None):
                     problems.append("%s does not carry metadata.version %s" % (name, args.expect_version))
         for problem in problems:
             print("ERROR " + problem)
-        print("%s / %s / %s: %d skills checked, %d problem(s)" % (args.source, args.agent, args.scope, len(installed & set(reference)), len(problems)))
+        print(
+            "%s / %s / %s: %d skills checked, %d problem(s)"
+            % (args.source, args.agent, args.scope, len(installed & set(reference)), len(problems))
+        )
         return 1 if problems else 0
     finally:
         shutil.rmtree(str(work), ignore_errors=True)

@@ -12,6 +12,7 @@ Heuristics are file-based and deliberately conservative. A directory can match
 several kinds at once (for example a module repository that ships a blueprint
 and a Dockerfile). Every finding lists the evidence that triggered it.
 """
+
 import argparse
 import configparser
 import json
@@ -113,8 +114,11 @@ def detect_classic(root):
         evidence.append("application/models/Item.php + application/libraries/Omeka")
     if not evidence:
         return None
-    return {"kind": "omeka-classic", "evidence": evidence,
-            "note": "Omeka Classic is a different product. The omeka-s-* skills do not apply."}
+    return {
+        "kind": "omeka-classic",
+        "evidence": evidence,
+        "note": "Omeka Classic is a different product. The omeka-s-* skills do not apply.",
+    }
 
 
 def looks_like_blueprint(path):

@@ -34,11 +34,12 @@ Prefer fewer, excellent skills to many shallow ones. Unfinished ideas go in [doc
 7. Run:
 
    ```bash
+   make format     # explicit: applies Ruff, markdownlint and Biome fixes (CI never does)
    make generate   # README catalog and sources table
-   make check      # lint, validate, tests, generated files
+   make check      # read-only lint, validation, tests, generated files
    ```
 
-   Optionally install `requirements-dev.txt` (Python 3.11+) for `skills-ref` and Blueprint schema validation.
+   `make check` needs the development tools once: `python -m pip install -r requirements-dev.txt` (Python 3.11+), `npm ci`, and Docker or an `actionlint` binary. Without them, `make check-core` runs the standard-library subset. The tools are for contributors only; nobody needs them to install or use a skill.
 
 ## Pull requests and review
 
@@ -55,4 +56,10 @@ Prefer fewer, excellent skills to many shallow ones. Unfinished ideas go in [doc
 
 ## What `make check` verifies (and does not)
 
-It checks frontmatter and specification limits, name/directory consistency, version consistency, size limits, relative links and referenced files, script syntax, unsafe execution patterns and accidental secrets, markdown hygiene, generated files, the source manifest, unit tests and eval scenarios. It does **not** prove that the guidance is technically correct or that an agent will use it well; reviewers and real-world use do that.
+It runs established tools (Ruff, markdownlint-cli2, Biome for JSON, actionlint, skillscheck, `skills-ref`) plus project-specific checks: frontmatter and specification limits, name/directory consistency, version consistency, size limits, relative links and referenced files, script syntax, unsafe execution patterns and accidental secrets, markdown hygiene, generated files, the source manifest, unit tests and eval scenarios. It does **not** prove that the guidance is technically correct or that an agent will use it well; reviewers and real-world use do that.
+
+## Formatting rules of thumb
+
+- Do not hand-format: run `make format`. It never touches the vendored Blueprint schema, and `tests/fixtures/blueprints/valid-demo.blueprint.jsonc` is excluded from Biome because it deliberately contains comments and trailing commas.
+- Markdown rules allow long lines (descriptions, URLs, tables) and code blocks without a language. Front matter in `SKILL.md` is YAML that tools must not rewrite.
+- Generated Markdown (README catalog, `docs/sources.md`) is produced already lint-clean; if you change a generator, run `make lint-markdown` after `make generate`.

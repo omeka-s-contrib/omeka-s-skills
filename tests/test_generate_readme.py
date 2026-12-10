@@ -1,12 +1,14 @@
 import unittest
 
 import helpers  # noqa: F401
+
 import generate_readme as g
 
 
 class ReadmeTests(unittest.TestCase):
     def test_catalog_lists_every_skill_once(self):
         import skills_lib as lib
+
         text = g.catalog()
         for skill_dir in lib.discover_skill_dirs():
             self.assertEqual(text.count("[`%s`]" % skill_dir.name), 1, skill_dir.name)

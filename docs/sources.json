@@ -159,19 +159,9 @@
       "track": {
         "release": true,
         "ref": "main",
-        "files": [
-          "assets/schema/blueprint-schema.json",
-          "docs/reference.md",
-          "docs/schema.md"
-        ]
+        "files": ["assets/schema/blueprint-schema.json", "docs/reference.md", "docs/schema.md"]
       },
-      "affects": [
-        "omeka-s-blueprints",
-        "omeka-s-playground",
-        "omeka-s-linked-data",
-        "omeka-s-cli",
-        "omeka-s-docker"
-      ],
+      "affects": ["omeka-s-blueprints", "omeka-s-playground", "omeka-s-linked-data", "omeka-s-cli", "omeka-s-docker"],
       "reviewed": {
         "release": "v0.2.0",
         "files": {
@@ -192,15 +182,9 @@
       "track": {
         "tag": true,
         "ref": "main",
-        "files": [
-          "ns.ttl",
-          "README.md"
-        ]
+        "files": ["ns.ttl", "README.md"]
       },
-      "affects": [
-        "omeka-s-linked-data",
-        "omeka-s-blueprints"
-      ],
+      "affects": ["omeka-s-linked-data", "omeka-s-blueprints"],
       "reviewed": {
         "tag": null,
         "files": {
@@ -220,17 +204,9 @@
       "track": {
         "tag": true,
         "ref": "main",
-        "files": [
-          "README.md",
-          "composer.json",
-          "src/Command.php",
-          "src/Definition.php"
-        ]
+        "files": ["README.md", "composer.json", "src/Command.php", "src/Definition.php"]
       },
-      "affects": [
-        "omeka-s-cli-extension",
-        "omeka-s-cli"
-      ],
+      "affects": ["omeka-s-cli-extension", "omeka-s-cli"],
       "reviewed": {
         "tag": "v0.2.0",
         "files": {
@@ -251,18 +227,9 @@
       "note": "Community project; no GitHub releases yet, so commits and docs are tracked.",
       "track": {
         "ref": "main",
-        "files": [
-          "README.md",
-          "docs/blueprint-json.md",
-          "docs/getting-started.md",
-          "package.json"
-        ]
+        "files": ["README.md", "docs/blueprint-json.md", "docs/getting-started.md", "package.json"]
       },
-      "affects": [
-        "omeka-s-playground",
-        "omeka-s-blueprints",
-        "omeka-s-testing"
-      ],
+      "affects": ["omeka-s-playground", "omeka-s-blueprints", "omeka-s-testing"],
       "reviewed": {
         "files": {
           "README.md": "c231e6ea6ea959e755bd41d75c320efc6d064ea5",
@@ -283,14 +250,9 @@
       "track": {
         "tag": true,
         "ref": "main",
-        "files": [
-          "README.md",
-          "action.yml"
-        ]
+        "files": ["README.md", "action.yml"]
       },
-      "affects": [
-        "omeka-s-playground"
-      ],
+      "affects": ["omeka-s-playground"],
       "reviewed": {
         "tag": "v1.2.0",
         "files": {
@@ -310,14 +272,9 @@
       "track": {
         "release": true,
         "ref": "main",
-        "files": [
-          "README.md",
-          "Dockerfile"
-        ]
+        "files": ["README.md", "Dockerfile"]
       },
-      "affects": [
-        "omeka-s-docker"
-      ],
+      "affects": ["omeka-s-docker"],
       "reviewed": {
         "release": "v4.2.1",
         "files": {
@@ -345,10 +302,7 @@
           "Makefile"
         ]
       },
-      "affects": [
-        "omeka-s-module-development",
-        "omeka-s-testing"
-      ],
+      "affects": ["omeka-s-module-development", "omeka-s-testing"],
       "reviewed": {
         "files": {
           "Module.php": "dd42e3520df3c6b37a63744c8ce5c56c79f839ae",
@@ -376,9 +330,7 @@
           "skills-ref/pyproject.toml"
         ]
       },
-      "affects": [
-        "*"
-      ],
+      "affects": ["*"],
       "reviewed": {
         "head": "83021e2be457a9b6679148719c1f6074f0ad975e",
         "files": {
@@ -399,16 +351,9 @@
       "track": {
         "release": true,
         "ref": "main",
-        "files": [
-          "README.md",
-          "docs/commands.md",
-          "docs/creating-skills.md",
-          "docs/agents.md"
-        ]
+        "files": ["README.md", "docs/commands.md", "docs/creating-skills.md", "docs/agents.md"]
       },
-      "affects": [
-        "repo"
-      ],
+      "affects": ["repo"],
       "reviewed": {
         "release": "v1.10.1",
         "files": {

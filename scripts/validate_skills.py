@@ -10,6 +10,7 @@ patterns, accidental secrets, markdown hygiene, README catalog freshness, and th
 sources manifest. Structural validation does not prove technical accuracy.
 Exit code 0 when clean, 1 when errors were found.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -49,7 +50,25 @@ CODE_UNSAFE = [
 LINK_RE = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 FENCE_RE = re.compile(r"^(\s*)(```|~~~)")
 SCRIPT_EXT = {".py", ".sh", ".mjs", ".js", ".php"}
-TEXT_EXT = {".md", ".py", ".sh", ".json", ".jsonc", ".yml", ".yaml", ".php", ".ini", ".txt", ".mjs", ".js", ".toml", ".cfg", ".xml", ".html", ""}
+TEXT_EXT = {
+    ".md",
+    ".py",
+    ".sh",
+    ".json",
+    ".jsonc",
+    ".yml",
+    ".yaml",
+    ".php",
+    ".ini",
+    ".txt",
+    ".mjs",
+    ".js",
+    ".toml",
+    ".cfg",
+    ".xml",
+    ".html",
+    "",
+}
 
 
 class Report:
@@ -126,7 +145,9 @@ def check_links(skill_dir: Path, path: Path, body: str, report: Report):
         try:
             resolved.relative_to(skill_dir.resolve())
         except ValueError:
-            report.error(rel(path), "link %r leaves the skill directory (skills must be independently installable)" % target)
+            report.error(
+                rel(path), "link %r leaves the skill directory (skills must be independently installable)" % target
+            )
             continue
         if not resolved.exists():
             report.error(rel(path), "broken relative link %r" % target)
@@ -183,7 +204,9 @@ def scan_text_files(root: Path, report: Report):
             if path.suffix in (".md", ".sh", ".yml", ".yaml") and path.name != "validate_skills.py":
                 for label, pattern in UNSAFE_PATTERNS:
                     if pattern.search(line):
-                        report.error("%s:%d" % (rel(path), number), "unsafe or undocumented execution pattern: %s" % label)
+                        report.error(
+                            "%s:%d" % (rel(path), number), "unsafe or undocumented execution pattern: %s" % label
+                        )
 
 
 def validate_skill(skill_dir: Path, version: str, report: Report, names: dict):
@@ -290,7 +313,9 @@ def validate_sources(skill_names, report: Report):
                 report.error("docs/sources.json", "source %r affects unknown skill %r" % (sid, skill))
             covered.add(skill)
         if not source.get("reviewed"):
-            report.error("docs/sources.json", "source %r has no reviewed state (run upstream_check.py mark-reviewed)" % sid)
+            report.error(
+                "docs/sources.json", "source %r has no reviewed state (run upstream_check.py mark-reviewed)" % sid
+            )
     check_vendored_schema(data, report)
     for name in skill_names:
         if name not in covered:
@@ -299,7 +324,7 @@ def validate_sources(skill_names, report: Report):
 
 def git_blob_sha(path: Path) -> str:
     data = path.read_bytes()
-    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()  # noqa: S324 - git blob id, not a security use
 
 
 def check_licenses(report: Report):
@@ -328,7 +353,11 @@ def check_vendored_schema(manifest, report: Report):
         if source.get("id") == "omeka-s-blueprints":
             reviewed = (source.get("reviewed") or {}).get("files", {}).get("assets/schema/blueprint-schema.json")
             if reviewed and reviewed != git_blob_sha(vendored):
-                report.error(rel(vendored), "vendored schema differs from the reviewed upstream blob %s; refresh it and re-run mark-reviewed" % reviewed[:10])
+                report.error(
+                    rel(vendored),
+                    "vendored schema differs from the reviewed upstream blob %s; refresh it and re-run mark-reviewed"
+                    % reviewed[:10],
+                )
 
 
 def main(argv=None):
@@ -377,7 +406,9 @@ def main(argv=None):
     for error in report.errors:
         print("ERROR   " + error)
     if not args.quiet:
-        print("Checked %d skill(s): %d error(s), %d warning(s)." % (len(dirs), len(report.errors), len(report.warnings)))
+        print(
+            "Checked %d skill(s): %d error(s), %d warning(s)." % (len(dirs), len(report.errors), len(report.warnings))
+        )
     return 1 if report.errors else 0
 
 

@@ -9,6 +9,7 @@ root, so relative `source`/`$import` paths cannot be resolved; use absolute http
 (or host the blueprint and use `?blueprint-url=`) when the blueprint refers to other files.
 Nothing is uploaded: the data stays in the link. Do not embed secrets.
 """
+
 import argparse
 import base64
 import json
@@ -72,14 +73,20 @@ def main():
         print("--base must be an http(s) URL", file=sys.stderr)
         return 2
     if _contains_key(data, "password") or _contains_key(data, "credential"):
-        print("warning: the blueprint contains a password/credential field; the link embeds the whole blueprint "
-              "and anyone with the link can read it. Do not share it.", file=sys.stderr)
+        print(
+            "warning: the blueprint contains a password/credential field; the link embeds the whole blueprint "
+            "and anyone with the link can read it. Do not share it.",
+            file=sys.stderr,
+        )
     compact = json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     payload = base64.urlsafe_b64encode(compact).decode("ascii").rstrip("=")
     url = "%s?blueprint-data=%s" % (args.base.rstrip("/") + "/", payload)
     if len(url) > MAX_URL:
-        print("warning: URL is %d characters; some browsers/services truncate long links. "
-              "Host the blueprint and use ?blueprint-url= instead." % len(url), file=sys.stderr)
+        print(
+            "warning: URL is %d characters; some browsers/services truncate long links. "
+            "Host the blueprint and use ?blueprint-url= instead." % len(url),
+            file=sys.stderr,
+        )
     print(url)
     return 0
 

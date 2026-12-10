@@ -1,4 +1,5 @@
 """Behavioural tests for skills/omeka-s-rest-api/scripts/omeka_api.py using a local HTTP server."""
+
 import contextlib
 import importlib.util
 import io
@@ -10,7 +11,9 @@ from urllib.parse import parse_qs, urlsplit
 
 import helpers
 
-spec = importlib.util.spec_from_file_location("omeka_api", str(helpers.ROOT / "skills/omeka-s-rest-api/scripts/omeka_api.py"))
+spec = importlib.util.spec_from_file_location(
+    "omeka_api", str(helpers.ROOT / "skills/omeka-s-rest-api/scripts/omeka_api.py")
+)
 api = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(api)
 
@@ -56,7 +59,7 @@ class Handler(BaseHTTPRequestHandler):
         elif parts.path == "/api/items":
             page, per_page = int(query.get("page", ["1"])[0]), int(query.get("per_page", ["50"])[0])
             start = (page - 1) * per_page
-            rows = [{"o:id": i} for i in range(1, TOTAL + 1)][start:start + per_page]
+            rows = [{"o:id": i} for i in range(1, TOTAL + 1)][start : start + per_page]
             headers = {"Omeka-S-Total-Results": str(TOTAL)}
             if start + per_page < TOTAL:
                 headers["Link"] = '<http://x/api/items?page=%d>; rel="next"' % (page + 1)
@@ -118,13 +121,19 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(Handler.seen, [])
 
     def test_credentials_allowed_on_loopback_with_flag_and_redacted(self):
-        code, out, err = self.run_cli(["items", "--allow-insecure-http", "--id", "9"], {"OMEKA_KEY_IDENTITY": "ident", "OMEKA_KEY_CREDENTIAL": "secretcred"})
+        code, out, err = self.run_cli(
+            ["items", "--allow-insecure-http", "--id", "9"],
+            {"OMEKA_KEY_IDENTITY": "ident", "OMEKA_KEY_CREDENTIAL": "secretcred"},
+        )
         self.assertEqual(code, 1)
         self.assertNotIn("secretcred", out + err)
         self.assertEqual(Handler.seen[0][1]["key_credential"], ["secretcred"])
 
     def test_insecure_flag_does_not_allow_remote_http(self):
-        code, _, err = self.run_cli(["items", "--allow-insecure-http"], {"OMEKA_URL": "http://example.org", "OMEKA_KEY_IDENTITY": "a", "OMEKA_KEY_CREDENTIAL": "b"})
+        code, _, err = self.run_cli(
+            ["items", "--allow-insecure-http"],
+            {"OMEKA_URL": "http://example.org", "OMEKA_KEY_IDENTITY": "a", "OMEKA_KEY_CREDENTIAL": "b"},
+        )
         self.assertEqual(code, 2)
 
     def test_half_credential_pair_rejected(self):
@@ -132,7 +141,10 @@ class ApiTests(unittest.TestCase):
             self.assertEqual(self.run_cli(["items"], env)[0], 2)
 
     def test_authenticated_redirect_not_followed(self):
-        code, _, err = self.run_cli(["items", "--allow-insecure-http"], {"OMEKA_URL": self.base + "/same", "OMEKA_KEY_IDENTITY": "a", "OMEKA_KEY_CREDENTIAL": "b"})
+        code, _, err = self.run_cli(
+            ["items", "--allow-insecure-http"],
+            {"OMEKA_URL": self.base + "/same", "OMEKA_KEY_IDENTITY": "a", "OMEKA_KEY_CREDENTIAL": "b"},
+        )
         self.assertEqual(code, 1)
         self.assertIn("redirect", err)
 
@@ -156,18 +168,35 @@ class ApiTests(unittest.TestCase):
         self.assertIn("404", err)
 
     def test_argument_validation(self):
-        for argv in (["items", "--per-page", "0"], ["items", "--per-page", "101"], ["items", "--max-pages", "0"],
-                     ["items", "--id", "0"], ["Items/../x"], ["items", "--query", "novalue"],
-                     ["items", "--query", "key_credential=x"], ["items", "--query", "page=2"], ["items", "--timeout", "0"]):
+        for argv in (
+            ["items", "--per-page", "0"],
+            ["items", "--per-page", "101"],
+            ["items", "--max-pages", "0"],
+            ["items", "--id", "0"],
+            ["Items/../x"],
+            ["items", "--query", "novalue"],
+            ["items", "--query", "key_credential=x"],
+            ["items", "--query", "page=2"],
+            ["items", "--timeout", "0"],
+        ):
             with self.subTest(argv):
                 self.assertEqual(self.run_cli(argv)[0], 2)
 
     def test_url_validation(self):
-        for url in ("", "ftp://x", "example.org", "https://user:pw@example.org", "https://example.org/?a=1", "https:///path"):
+        for url in (
+            "",
+            "ftp://x",
+            "example.org",
+            "https://user:pw@example.org",
+            "https://example.org/?a=1",
+            "https:///path",
+        ):
             with self.subTest(url):
                 with self.assertRaises(api.UsageError):
                     api.validate_base_url(url, False, False)
-        self.assertEqual(api.validate_base_url("https://example.org/omeka-s/", True, False), "https://example.org/omeka-s")
+        self.assertEqual(
+            api.validate_base_url("https://example.org/omeka-s/", True, False), "https://example.org/omeka-s"
+        )
 
     def test_loopback_detection(self):
         for host in ("localhost", "127.0.0.1", "::1", "omeka.localhost"):

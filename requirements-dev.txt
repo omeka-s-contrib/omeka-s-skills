@@ -1,5 +1,13 @@
-# Optional tooling for full validation. The core checks (make validate/test/lint) need only Python 3.9+.
+# Development tools only. Nothing here is needed to install or use a skill.
+# The standard-library path (make check-core) works without any of it.
+#
+# Python linting and formatting:
+ruff==0.17.6
+# Extra skill-specific checks (advisory beyond skills-ref):
+skillscheck==0.9.7
 # JSON Schema validation of Blueprint examples against the vendored upstream schema:
 jsonschema==4.26.0
 # Reference Agent Skills validator (requires Python 3.11+), pinned to an upstream commit:
 skills-ref @ git+https://github.com/agentskills/agentskills.git@83021e2be457a9b6679148719c1f6074f0ad975e#subdirectory=skills-ref
+# Node tools (markdownlint-cli2, Biome) are pinned in package.json / package-lock.json: run `npm ci`.
+# actionlint is pinned in the Makefile (ACTIONLINT_VERSION) and CI.

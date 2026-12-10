@@ -11,7 +11,7 @@ Commands
   list                         print the cases
   run   --agent-cmd CMD ...    run cases and grade them, write benchmark.json
   grade --workspace DIR        re-grade existing outputs
-  
+
 Agent command: a shell-free argv template. {prompt} is replaced by the prompt (one argument);
 the agent runs in a sandbox copy of the case fixture. Examples (use your own agent and flags):
   --agent-cmd 'claude -p {prompt}'
@@ -28,9 +28,9 @@ verbose or JSON stream flag) or the check will under-report.
 
 Exit codes: 0 ok, 1 validation problems or failed assertions with --fail-on-fail, 2 usage error.
 """
+
 import argparse
 import json
-import os
 import re
 import shlex
 import shutil
@@ -73,7 +73,9 @@ def validate(data, skills_dir=None, fixtures=HERE / "fixtures"):
             problems.append("%s: unknown kind %r" % (cid, case.get("kind")))
         if not str(case.get("prompt", "")).strip():
             problems.append("%s: empty prompt" % cid)
-        if "expect_activation" not in case or (case["expect_activation"] is not None and case["expect_activation"] not in names):
+        if "expect_activation" not in case or (
+            case["expect_activation"] is not None and case["expect_activation"] not in names
+        ):
             problems.append("%s: expect_activation must be a skill name or null" % cid)
         if case.get("fixture") and not (fixtures / case["fixture"]).is_dir():
             problems.append("%s: fixture %r not found" % (cid, case["fixture"]))
@@ -89,7 +91,9 @@ def validate(data, skills_dir=None, fixtures=HERE / "fixtures"):
                     problems.append("%s: bad regex: %s" % (cid, error))
             elif item["type"].startswith("file") and not item.get("path"):
                 problems.append("%s: file assertion needs a path" % cid)
-            elif item["type"] in ("contains", "not_contains", "file_contains", "file_not_contains") and not item.get("text"):
+            elif item["type"] in ("contains", "not_contains", "file_contains", "file_not_contains") and not item.get(
+                "text"
+            ):
                 problems.append("%s: assertion needs text" % cid)
             if item.get("path") and (Path(item["path"]).is_absolute() or ".." in Path(item["path"]).parts):
                 problems.append("%s: assertion path must stay inside the sandbox" % cid)
@@ -131,15 +135,36 @@ def grade_case(case, transcript, sandbox, names):
                 ok = item["text"] not in text
         elif kind == "manual":
             ok = None
-        results.append({"type": kind, "text": item.get("text") or item.get("pattern") or item.get("path"), "passed": ok, "evidence": evidence})
+        results.append(
+            {
+                "type": kind,
+                "text": item.get("text") or item.get("pattern") or item.get("path"),
+                "passed": ok,
+                "evidence": evidence,
+            }
+        )
     found = activated_skills(transcript, names)
     expected = case["expect_activation"]
     activation = (expected in found) if expected else (not found)
-    results.append({"type": "activation", "text": "expected %s, saw %s" % (expected or "no omeka-s skill", found or "none"), "passed": activation, "evidence": ""})
+    results.append(
+        {
+            "type": "activation",
+            "text": "expected %s, saw %s" % (expected or "no omeka-s skill", found or "none"),
+            "passed": activation,
+            "evidence": "",
+        }
+    )
     graded = [r for r in results if r["passed"] is not None]
-    return {"assertion_results": results, "activated": found,
-            "summary": {"passed": sum(1 for r in graded if r["passed"]), "failed": sum(1 for r in graded if not r["passed"]),
-                        "manual": sum(1 for r in results if r["passed"] is None), "total": len(graded)}}
+    return {
+        "assertion_results": results,
+        "activated": found,
+        "summary": {
+            "passed": sum(1 for r in graded if r["passed"]),
+            "failed": sum(1 for r in graded if not r["passed"]),
+            "manual": sum(1 for r in results if r["passed"] is None),
+            "total": len(graded),
+        },
+    }
 
 
 def install_skills(sandbox, source_dir):
@@ -153,7 +178,9 @@ def install_skills(sandbox, source_dir):
 
 def previous_skills(ref, workdir):
     if not ref:
-        tags = subprocess.run(["git", "tag", "--list", "v*", "--sort=-v:refname"], cwd=str(ROOT), capture_output=True, text=True).stdout.split()
+        tags = subprocess.run(
+            ["git", "tag", "--list", "v*", "--sort=-v:refname"], cwd=str(ROOT), capture_output=True, text=True
+        ).stdout.split()
         if not tags:
             raise SystemExit("no v* tag found; pass --previous-ref")
         ref = tags[0]
@@ -186,7 +213,9 @@ def run_one(case, config, agent_cmd, skills_source, out_dir, timeout, names):
         transcript, code = "TIMEOUT\n%s" % ((error.stdout or b"") if isinstance(error.stdout, str) else ""), 124
     duration = round(time.time() - start, 2)
     (Path(out_dir) / "transcript.txt").write_text(transcript, encoding="utf-8")
-    (Path(out_dir) / "timing.json").write_text(json.dumps({"duration_seconds": duration, "exit_code": code}, indent=2) + "\n", encoding="utf-8")
+    (Path(out_dir) / "timing.json").write_text(
+        json.dumps({"duration_seconds": duration, "exit_code": code}, indent=2) + "\n", encoding="utf-8"
+    )
     # the installed skills are not part of the graded output
     for target in (".claude", ".agents"):
         shutil.rmtree(str(sandbox / target), ignore_errors=True)
@@ -256,8 +285,11 @@ def cmd_run(args):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0], epilog=__doc__.split("Commands", 1)[1] if "Commands" in __doc__ else "",
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__.strip().splitlines()[0],
+        epilog=__doc__.split("Commands", 1)[1] if "Commands" in __doc__ else "",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("validate")
     sub.add_parser("list")

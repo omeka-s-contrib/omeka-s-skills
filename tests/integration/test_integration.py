@@ -8,6 +8,7 @@ Needs Docker with the Compose plugin and network access to pull images. Not part
 Set OMEKA_IMAGE to test another image tag, and OMEKA_INTEGRATION_CLI_UPDATE=1 to run
 `omeka-s-cli self-update` inside the throwaway container first (the image may bundle an older CLI).
 """
+
 import json
 import os
 import re
@@ -28,6 +29,7 @@ SCHEMA_SCRIPT = ROOT / "skills/omeka-s-blueprints/scripts/validate_schema.py"
 EXAMPLES = ROOT / "skills/omeka-s-blueprints/assets/examples"
 FIXTURES = ROOT / "tests/fixtures/blueprints"
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
+
 
 def schema_runner():
     """uv (isolated jsonschema) when present, else this interpreter if it can import jsonschema."""
@@ -56,14 +58,23 @@ class RealOmekaTests(unittest.TestCase):
     @classmethod
     def compose(cls, *args, check=True, **kwargs):
         env = dict(os.environ, OMEKA_TEST_PORT=str(cls.port))
-        return subprocess.run(["docker", "compose", "-p", cls.project, "-f", str(COMPOSE), *args], capture_output=True, text=True, env=env, check=check, **kwargs)
+        return subprocess.run(
+            ["docker", "compose", "-p", cls.project, "-f", str(COMPOSE), *args],
+            capture_output=True,
+            text=True,
+            env=env,
+            check=check,
+            **kwargs,
+        )
 
     @classmethod
     def cli(cls, *args, check=True):
         result = cls.compose("exec", "-T", "omeka", "omeka-s-cli", *args, check=False)
         result.stdout, result.stderr = ANSI.sub("", result.stdout), ANSI.sub("", result.stderr)
         if check and result.returncode:
-            raise AssertionError("omeka-s-cli %s failed (%s): %s%s" % (" ".join(args), result.returncode, result.stdout, result.stderr))
+            raise AssertionError(
+                "omeka-s-cli %s failed (%s): %s%s" % (" ".join(args), result.returncode, result.stdout, result.stderr)
+            )
         return result
 
     @classmethod
@@ -123,13 +134,29 @@ class RealOmekaTests(unittest.TestCase):
 
     def test_blueprint_validation_agrees_with_the_schema_script(self):
         """The CLI validates against schema v0.1.0 (up to 0.22.0); v0.1.0-compatible files must agree with the v0.2.0 script."""
-        compatible_valid = [EXAMPLES / "minimal.blueprint.json", EXAMPLES / "site-with-content.blueprint.json", FIXTURES / "valid-demo.blueprint.jsonc"]
-        invalid = [FIXTURES / n for n in ("invalid-unknown-key.json", "invalid-module-state.json", "invalid-legacy-login.json", "invalid-absolute-source.json")]
+        compatible_valid = [
+            EXAMPLES / "minimal.blueprint.json",
+            EXAMPLES / "site-with-content.blueprint.json",
+            FIXTURES / "valid-demo.blueprint.jsonc",
+        ]
+        invalid = [
+            FIXTURES / n
+            for n in (
+                "invalid-unknown-key.json",
+                "invalid-module-state.json",
+                "invalid-legacy-login.json",
+                "invalid-absolute-source.json",
+            )
+        ]
         runner = schema_runner()
         if not runner:
             self.skipTest("needs uv or jsonschema for the schema comparison")
         for path in compatible_valid + invalid:
-            subprocess.run(["docker", "cp", str(path), "%s-omeka-1:/tmp/%s" % (self.project, path.name)], check=True, capture_output=True)
+            subprocess.run(
+                ["docker", "cp", str(path), "%s-omeka-1:/tmp/%s" % (self.project, path.name)],
+                check=True,
+                capture_output=True,
+            )
         for path in compatible_valid:
             with self.subTest("valid", file=path.name):
                 self.assertEqual(self.cli("blueprint:validate", "/tmp/" + path.name, check=False).returncode, 0)
@@ -142,7 +169,16 @@ class RealOmekaTests(unittest.TestCase):
                 self.assertEqual(subprocess.run(runner + [str(path)], capture_output=True).returncode, 1)
 
     def test_blueprint_dry_run_then_deploy_then_read_back_over_the_api(self):
-        subprocess.run(["docker", "cp", str(HERE / "blueprints/deploy-test.blueprint.json"), "%s-omeka-1:/tmp/deploy-test.blueprint.json" % self.project], check=True, capture_output=True)
+        subprocess.run(
+            [
+                "docker",
+                "cp",
+                str(HERE / "blueprints/deploy-test.blueprint.json"),
+                "%s-omeka-1:/tmp/deploy-test.blueprint.json" % self.project,
+            ],
+            check=True,
+            capture_output=True,
+        )
         path = "/tmp/deploy-test.blueprint.json"
         self.assertEqual(self.cli("blueprint:validate", path).returncode, 0)
         dry = self.cli("blueprint:deploy", path, "--skip", "core", "--dry-run")
@@ -156,13 +192,29 @@ class RealOmekaTests(unittest.TestCase):
         self.assertIn("it-site", [s["o:slug"] for s in after])
         again = self.cli("blueprint:deploy", path, "--skip", "core", "--force")
         self.assertEqual(again.returncode, 0)
-        self.assertEqual([s["o:slug"] for s in json.loads(self.api("sites").stdout)].count("it-site"), 1, "deploy is idempotent")
+        self.assertEqual(
+            [s["o:slug"] for s in json.loads(self.api("sites").stdout)].count("it-site"), 1, "deploy is idempotent"
+        )
 
     def test_documented_cli_commands_exist(self):
         listing = self.cli("--help").stdout
-        for command in ("blueprint:validate", "blueprint:deploy", "blueprint:export", "blueprint:bundle", "core:status", "user:create-api-key",
-                        "item:export", "item-set:export", "module:list", "dummy:create-items"):
-            self.assertIn(command, listing, "%s is documented by the CLI skill but missing in CLI %s" % (command, self.cli_version))
+        for command in (
+            "blueprint:validate",
+            "blueprint:deploy",
+            "blueprint:export",
+            "blueprint:bundle",
+            "core:status",
+            "user:create-api-key",
+            "item:export",
+            "item-set:export",
+            "module:list",
+            "dummy:create-items",
+        ):
+            self.assertIn(
+                command,
+                listing,
+                "%s is documented by the CLI skill but missing in CLI %s" % (command, self.cli_version),
+            )
 
 
 if __name__ == "__main__":

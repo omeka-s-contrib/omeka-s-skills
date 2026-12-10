@@ -1,12 +1,15 @@
 import unittest
 
 import helpers  # noqa: F401
+
 import skills_lib as lib
 
 
 class FrontmatterTests(unittest.TestCase):
     def test_parses_scalars_and_metadata(self):
-        data = lib.parse_frontmatter('name: a-b\ndescription: Does it. Use when x.\nmetadata:\n  author: me\n  version: "1.0.0"')
+        data = lib.parse_frontmatter(
+            'name: a-b\ndescription: Does it. Use when x.\nmetadata:\n  author: me\n  version: "1.0.0"'
+        )
         self.assertEqual(data["name"], "a-b")
         self.assertEqual(data["metadata"], {"author": "me", "version": "1.0.0"})
 
@@ -15,7 +18,9 @@ class FrontmatterTests(unittest.TestCase):
             lib.parse_frontmatter("description: Use this: it breaks YAML")
 
     def test_allows_colon_without_space(self):
-        self.assertEqual(lib.parse_frontmatter("description: fields like o:id work")["description"], "fields like o:id work")
+        self.assertEqual(
+            lib.parse_frontmatter("description: fields like o:id work")["description"], "fields like o:id work"
+        )
 
     def test_rejects_duplicate_keys(self):
         with self.assertRaises(lib.FrontmatterError):

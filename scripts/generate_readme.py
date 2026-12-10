@@ -8,6 +8,7 @@ Replaces the text between the markers
 with a table built from each skill's frontmatter. Default is --check, which exits 1 when
 the README is out of date. Standard library only.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -21,9 +22,18 @@ START, END = "<!-- skills:start -->", "<!-- skills:end -->"
 README = lib.REPO_ROOT / "README.md"
 
 ORDER = [
-    "omeka-s-router", "omeka-s-module-development", "omeka-s-theme-development", "omeka-s-rest-api",
-    "omeka-s-testing", "omeka-s-security", "omeka-s-cli", "omeka-s-blueprints", "omeka-s-playground",
-    "omeka-s-linked-data", "omeka-s-cli-extension", "omeka-s-docker",
+    "omeka-s-router",
+    "omeka-s-module-development",
+    "omeka-s-theme-development",
+    "omeka-s-rest-api",
+    "omeka-s-testing",
+    "omeka-s-security",
+    "omeka-s-cli",
+    "omeka-s-blueprints",
+    "omeka-s-playground",
+    "omeka-s-linked-data",
+    "omeka-s-cli-extension",
+    "omeka-s-docker",
 ]
 
 

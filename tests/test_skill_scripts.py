@@ -5,7 +5,6 @@ import subprocess
 import sys
 import unittest
 
-import helpers
 from helpers import ROOT, TempDirTestCase
 
 SKILLS = ROOT / "skills"
@@ -31,7 +30,9 @@ class DetectProjectTests(TempDirTestCase):
         return json.loads(result.stdout)
 
     def test_module(self):
-        self.write("config/module.ini", '[info]\nname = "My Module"\nversion = "1.2.3"\nomeka_version_constraint = "^4.0.0"\n')
+        self.write(
+            "config/module.ini", '[info]\nname = "My Module"\nversion = "1.2.3"\nomeka_version_constraint = "^4.0.0"\n'
+        )
         self.write("Module.php", "<?php\nclass Module extends \\Omeka\\Module\\AbstractModule {}\n")
         found = self.detect()
         self.assertEqual(found["kinds"], ["omeka-s-module"])
@@ -81,7 +82,9 @@ class BlueprintCheckTests(unittest.TestCase):
     fixtures = ROOT / "tests" / "fixtures" / "blueprints"
 
     def test_valid_examples_and_fixture(self):
-        paths = list((SKILLS / "omeka-s-blueprints" / "assets" / "examples").glob("*.json")) + [self.fixtures / "valid-demo.blueprint.jsonc"]
+        paths = list((SKILLS / "omeka-s-blueprints" / "assets" / "examples").glob("*.json")) + [
+            self.fixtures / "valid-demo.blueprint.jsonc"
+        ]
         self.assertGreaterEqual(len(paths), 3)
         for path in paths:
             with self.subTest(path.name):
@@ -111,6 +114,7 @@ class BlueprintSchemaTests(unittest.TestCase):
             self.skipTest("jsonschema not installed (pip install -r requirements-dev.txt)")
         schema = json.loads((SKILLS / "omeka-s-blueprints" / "assets" / "schema" / "blueprint-schema.json").read_text())
         from jsonschema import Draft202012Validator
+
         Draft202012Validator.check_schema(schema)
         self.validator = Draft202012Validator(schema)
 
@@ -121,7 +125,12 @@ class BlueprintSchemaTests(unittest.TestCase):
                 self.assertEqual(errors, [])
 
     def test_schema_level_invalid_fixtures_fail(self):
-        schema_invalid = ["invalid-module-state", "invalid-legacy-login", "invalid-unknown-key", "invalid-absolute-source"]
+        schema_invalid = [
+            "invalid-module-state",
+            "invalid-legacy-login",
+            "invalid-unknown-key",
+            "invalid-absolute-source",
+        ]
         for name in schema_invalid:
             with self.subTest(name):
                 document = json.loads((ROOT / "tests" / "fixtures" / "blueprints" / (name + ".json")).read_text())
