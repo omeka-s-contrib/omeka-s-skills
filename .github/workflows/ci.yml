@@ -39,7 +39,8 @@ jobs:
 
   portability:
     name: Standard-library checks on Python ${{ matrix.python }}
-    runs-on: ubuntu-latest
+    # ubuntu-24.04 still provides Python 3.9 builds for setup-python.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
       fail-fast: false
