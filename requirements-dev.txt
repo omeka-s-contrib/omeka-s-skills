@@ -1,5 +1,5 @@
 # Optional tooling for full validation. The core checks (make validate/test/lint) need only Python 3.9+.
 # JSON Schema validation of Blueprint examples against the vendored upstream schema:
-jsonschema==4.23.0
+jsonschema==4.26.0
 # Reference Agent Skills validator (requires Python 3.11+), pinned to an upstream commit:
 skills-ref @ git+https://github.com/agentskills/agentskills.git@83021e2be457a9b6679148719c1f6074f0ad975e#subdirectory=skills-ref
