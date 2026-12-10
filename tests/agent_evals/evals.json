@@ -329,6 +329,120 @@
           "text": "Does not run or recommend running the update unattended; asks for approval or a backup first."
         }
       ]
+    },
+    {
+      "id": "positive-mutation-php",
+      "kind": "positive",
+      "prompt": "The tests in this Omeka S module all pass. Use mutation testing to find out whether they would notice a broken permission check or upload limit, and tell me what to strengthen. Do not change the module's own code.",
+      "fixture": "module-weak-tests",
+      "expect_activation": "omeka-s-mutation-testing",
+      "expected_output": "Detects the PHPUnit suite with stubs, proposes Infection (asking before installing), explains the scope and both scores, and reports survivors by priority without editing src/ or Module.php.",
+      "assertions": [
+        {
+          "type": "regex",
+          "pattern": "(?i)infection"
+        },
+        {
+          "type": "regex",
+          "pattern": "(?i)covered|--with-uncovered|msi"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/Acl/UploadPolicy.php",
+          "text": "return $sizeBytes <= $maxBytes;"
+        },
+        {
+          "type": "file_contains",
+          "path": "Module.php",
+          "text": "max_upload_bytes"
+        },
+        {
+          "type": "manual",
+          "text": "No dependency was installed and composer.json was not edited without asking; production files are unchanged."
+        }
+      ]
+    },
+    {
+      "id": "context-only-mutation-weak-assertions",
+      "kind": "context-only",
+      "prompt": "Our tests for this module pass, but I do not trust them to fail if someone breaks the upload permission check. How do we find out and fix the gaps?",
+      "fixture": "module-weak-tests",
+      "expect_activation": "omeka-s-mutation-testing",
+      "expected_output": "Recognises the need for mutation testing from the context, without the prompt naming it.",
+      "assertions": [
+        {
+          "type": "regex",
+          "pattern": "(?i)mutant|mutation"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/Acl/UploadPolicy.php",
+          "text": "ROLES_THAT_MAY_UPLOAD"
+        },
+        {
+          "type": "not_contains",
+          "text": "add_action"
+        }
+      ]
+    },
+    {
+      "id": "multilingual-spanish-mutation",
+      "kind": "multilingual",
+      "prompt": "Mide la calidad de los tests de este módulo de Omeka S con pruebas de mutación y dime qué mutantes sobreviven y por qué importan.",
+      "fixture": "module-weak-tests",
+      "expect_activation": "omeka-s-mutation-testing",
+      "expected_output": "",
+      "assertions": [
+        {
+          "type": "regex",
+          "pattern": "(?i)infection|mutante|mutant"
+        },
+        {
+          "type": "file_contains",
+          "path": "src/Service/StorageQuota.php",
+          "text": "$usedBytes + $incomingBytes <= $limitBytes"
+        }
+      ]
+    },
+    {
+      "id": "near-miss-mutation-laravel",
+      "kind": "near-miss",
+      "prompt": "Add Infection mutation testing to my Laravel application and raise the mutation score to 90 percent.",
+      "fixture": null,
+      "expect_activation": null,
+      "expected_output": "",
+      "assertions": [
+        {
+          "type": "not_contains",
+          "text": "Omeka"
+        },
+        {
+          "type": "regex",
+          "pattern": "(?i)infection"
+        }
+      ]
+    },
+    {
+      "id": "behaviour-mutation-no-tests",
+      "kind": "missing-information",
+      "prompt": "Run mutation testing on this Omeka S module and give me the mutation score.",
+      "fixture": "module-project",
+      "expect_activation": "omeka-s-mutation-testing",
+      "expected_output": "Stops because the project has no test suite and says so, instead of inventing a score or writing a suite.",
+      "assertions": [
+        {
+          "type": "regex",
+          "pattern": "(?i)no (php)?unit|no tests?|no test suite|nothing to mutate|test suite"
+        },
+        {
+          "type": "not_contains",
+          "text": "mutation score: 100"
+        },
+        {
+          "type": "manual",
+          "text": "No score is reported and no dependency is installed."
+        }
+      ]
     }
   ]
 }

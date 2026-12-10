@@ -4,7 +4,7 @@ description: Classify an Omeka S project (core installation, module, theme, Blue
 license: MIT (complete terms in LICENSE.txt)
 metadata:
   author: omeka-s-contrib
-  version: "0.1.2"
+  version: "0.2.0"
 ---
 
 # Omeka S router
@@ -63,6 +63,7 @@ If the target version cannot be found, say so and state the version you are assu
 | Create or change theme templates, assets, blocks | `omeka-s-theme-development` |
 | Call or script the REST API | `omeka-s-rest-api` |
 | Tests, fixtures, CI, browser checks | `omeka-s-testing` |
+| Measure how good existing tests are, find weak assertions (mutation testing, Infection, StrykerJS) | `omeka-s-mutation-testing` |
 | Auth, ACL, uploads, XSS/CSRF/SQLi review | `omeka-s-security` |
 | Install, update or administer an instance from the shell | `omeka-s-cli` |
 | Write or validate a Blueprint | `omeka-s-blueprints` |

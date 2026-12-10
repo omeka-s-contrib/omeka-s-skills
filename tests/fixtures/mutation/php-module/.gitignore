@@ -1,0 +1,4 @@
+vendor/
+.infection/
+test/.phpunit.cache/
+composer.lock

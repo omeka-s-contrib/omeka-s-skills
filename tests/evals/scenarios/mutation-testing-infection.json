@@ -1,0 +1,20 @@
+{
+  "id": "mutation-testing-infection",
+  "category": "mutation-testing",
+  "prompt": "Run Infection mutation testing on my Omeka S module, find the surviving mutants in the ACL and upload checks, and improve the PHPUnit tests without touching production code.",
+  "expect_skill": "omeka-s-mutation-testing",
+  "must_mention": [
+    {
+      "skill": "omeka-s-mutation-testing",
+      "text": "--with-uncovered"
+    },
+    {
+      "skill": "omeka-s-mutation-testing",
+      "text": "needs human judgement"
+    },
+    {
+      "skill": "omeka-s-mutation-testing",
+      "text": "Never report a score you did not measure"
+    }
+  ]
+}

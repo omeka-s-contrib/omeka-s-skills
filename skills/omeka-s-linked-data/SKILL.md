@@ -4,7 +4,7 @@ description: Work with Omeka S metadata as linked data, including RDF vocabulari
 license: MIT (complete terms in LICENSE.txt)
 metadata:
   author: omeka-s-contrib
-  version: "0.1.2"
+  version: "0.2.0"
 ---
 
 # Omeka S linked data

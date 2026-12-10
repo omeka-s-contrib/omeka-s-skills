@@ -4,7 +4,7 @@ description: Review and harden Omeka S modules, themes, and deployments, includi
 license: MIT (complete terms in LICENSE.txt)
 metadata:
   author: omeka-s-contrib
-  version: "0.1.2"
+  version: "0.2.0"
 ---
 
 # Omeka S security
@@ -83,6 +83,10 @@ grep -rnE "<\?php echo \$[a-z]+;|<\?= \$[a-z]+ ?\?>" --include=*.phtml .   # une
 ```
 
 These are starting points for manual review, not proof of a flaw or its absence.
+
+## Proving the controls are tested
+
+Passing tests do not prove that authorization, validation or escaping is asserted. The `omeka-s-mutation-testing` skill (if installed) mutates ACL, permission, validation and output-handling code and shows which controls no test would notice breaking; it never changes production code.
 
 ## References
 

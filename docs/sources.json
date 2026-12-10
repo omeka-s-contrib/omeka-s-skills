@@ -34,7 +34,8 @@
         "omeka-s-rest-api",
         "omeka-s-testing",
         "omeka-s-security",
-        "omeka-s-docker"
+        "omeka-s-docker",
+        "omeka-s-mutation-testing"
       ],
       "reviewed": {
         "release": "v4.2.1",
@@ -302,7 +303,7 @@
           "Makefile"
         ]
       },
-      "affects": ["omeka-s-module-development", "omeka-s-testing"],
+      "affects": ["omeka-s-module-development", "omeka-s-testing", "omeka-s-mutation-testing"],
       "reviewed": {
         "files": {
           "Module.php": "dd42e3520df3c6b37a63744c8ce5c56c79f839ae",
@@ -361,6 +362,74 @@
           "docs/commands.md": "3238b336eb2c3d18510c17e88be3016e7f732bb8",
           "docs/creating-skills.md": "453d8ffaaa05bbfad848b1681343e9150128e083",
           "docs/agents.md": "28a977034ab3c8222d7d4927ffbb4e93822d715d"
+        },
+        "date": "2026-12-10"
+      }
+    },
+    {
+      "id": "infection",
+      "title": "Infection (PHP mutation testing)",
+      "kind": "github-repo",
+      "repo": "infection/infection",
+      "url": "https://infection.github.io/",
+      "note": "Official Infection documentation (https://infection.github.io/) and source. Verified with 0.35.15; scoring formulas from src/Metrics, JSON log shape from src/Reporter/JsonReporter.php.",
+      "track": {
+        "release": true,
+        "ref": "master",
+        "files": [
+          "composer.json",
+          "resources/schema.json",
+          "src/Metrics/Calculator.php",
+          "src/Metrics/MetricsCalculator.php",
+          "src/Reporter/JsonReporter.php",
+          "src/Mutator/ProfileList.php",
+          "src/Command/Option/SourceFilterOptions.php"
+        ]
+      },
+      "affects": ["omeka-s-mutation-testing"],
+      "reviewed": {
+        "release": "0.35.15",
+        "files": {
+          "composer.json": "3c5780f8373567be0c64ccc37bff99199e3108e1",
+          "resources/schema.json": "8fd29baf6b290bdf9fffffcd53560958947e6694",
+          "src/Metrics/Calculator.php": "dbf29113f71919d4a67ad27f6951ca715f8aa2ed",
+          "src/Metrics/MetricsCalculator.php": "d0d031063f0aaf2a8188ed355d62fccad727af1b",
+          "src/Reporter/JsonReporter.php": "eb2819b252533c4e850d7b9f1423c6779b255c09",
+          "src/Mutator/ProfileList.php": "8ec993f5d55cdfed0ecb340b240625e64d854909",
+          "src/Command/Option/SourceFilterOptions.php": "f09af1f96a9b639bd90f089b66f3ac4e98d7d3e8"
+        },
+        "date": "2026-12-10"
+      }
+    },
+    {
+      "id": "stryker-js",
+      "title": "StrykerJS (JavaScript mutation testing)",
+      "kind": "github-repo",
+      "repo": "stryker-mutator/stryker-js",
+      "url": "https://stryker-mutator.io/docs/stryker-js/introduction/",
+      "note": "Official StrykerJS documentation and source. Verified with 10.1.1 (Vitest 5.1.2, Jest 30.5.2, Mocha 11.8.0). Score definitions: https://stryker-mutator.io/docs/mutation-testing-elements/mutant-states-and-metrics/",
+      "track": {
+        "release": true,
+        "ref": "master",
+        "files": [
+          "docs/configuration.md",
+          "docs/incremental.md",
+          "docs/disable-mutants.md",
+          "packages/core/package.json",
+          "packages/mocha-runner/package.json",
+          "packages/vitest-runner/package.json"
+        ]
+      },
+      "affects": ["omeka-s-mutation-testing"],
+      "reviewed": {
+        "release": "v10.1.1",
+        "files": {
+          "docs/configuration.md": "ea5efbf828091491de102cf846ae1a2169de6b51",
+          "docs/incremental.md": "2ca0cec50d1395b956826bee5aeb5b113ae9f5e0",
+          "docs/disable-mutants.md": "b9162d2413e4bf2408b214e1fa62b14314c489f3",
+          "packages/core/package.json": "87ae283db2529775c6d5449e66fa7c9c66b2e625",
+          "packages/mocha-runner/package.json": "b2a7bc18edd39553e10e378c7553bb146a127308",
+          "packages/vitest-runner/package.json": "1eebdc063086905f55e4d2cfc1bf15e5ab9ffbf2"
         },
         "date": "2026-12-10"
       }

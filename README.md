@@ -56,7 +56,7 @@ Every skill is independent: install any subset. The table below is generated fro
 
 <!-- skills:start -->
 
-12 skills, version 0.1.2.
+13 skills, version 0.2.0.
 
 | Skill | What it covers |
 | --- | --- |
@@ -72,6 +72,7 @@ Every skill is independent: install any subset. The table below is generated fro
 | [`omeka-s-linked-data`](skills/omeka-s-linked-data/SKILL.md) | Work with Omeka S metadata as linked data, including RDF vocabularies (Dublin Core, schema.org, SKOS, custom vocabularies), importing vocabularies, resource templates, data types, JSON-LD output and @context, and portable references between installations with the community o-ref:id and o-ref:ref terms. |
 | [`omeka-s-cli-extension`](skills/omeka-s-cli-extension/SKILL.md) | Add commands to the third-party Omeka-S-Cli from an Omeka S module using the omeka-s-contrib/omeka-s-cli-extension interfaces (implement OSC\Extension\Command, declare a Definition, register commands under the omeka_s_cli key in module.config.php, use Context, Input, Output and Reporter). |
 | [`omeka-s-docker`](skills/omeka-s-docker/SKILL.md) | Run, build, and troubleshoot Omeka S in containers with Docker and Docker Compose, including Dockerfiles and compose.yaml for Omeka S, MySQL or MariaDB services, mounting modules and themes, persisting files and database volumes, and the community erseco/alpine-omeka-s image and its environment variables. |
+| [`omeka-s-mutation-testing`](skills/omeka-s-mutation-testing/SKILL.md) | Apply mutation testing with Infection for PHP and StrykerJS for JavaScript or TypeScript in Omeka S modules and themes, then turn surviving mutants into stronger PHPUnit, Vitest, Jest or Mocha tests without changing production code. |
 
 <!-- skills:end -->
 
@@ -167,6 +168,7 @@ make format          # APPLIES fixes (Ruff, markdownlint --fix, Biome) and regen
 make check           # lint + validate + tests + generated files; CI runs exactly this, without modifying files
 make package         # build and verify release archives (dist/)
 make integration     # opt-in: real Omeka S + Omeka-S-Cli in Docker
+make integration-mutation  # opt-in: real Infection and StrykerJS on the disposable fixtures (Docker, Node.js)
 ```
 
 Optional real-agent evaluations (bring your own agent command, never run in CI) are described in [tests/agent_evals/README.md](tests/agent_evals/README.md).

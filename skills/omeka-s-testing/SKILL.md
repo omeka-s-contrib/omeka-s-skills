@@ -5,7 +5,7 @@ license: MIT (complete terms in LICENSE.txt)
 compatibility: Needs PHP 8.1+ and Composer; integration tests need a dedicated MySQL or MariaDB database (the test bootstrap drops its tables).
 metadata:
   author: omeka-s-contrib
-  version: "0.1.2"
+  version: "0.2.0"
 ---
 
 # Omeka S testing
@@ -80,6 +80,10 @@ Use `shivammathur/setup-php` for PHP, `composer install --no-interaction --prefe
 ## 9. Verify
 
 State: commands run, PHP/PHPUnit versions, database used, pass/fail counts, and anything not run (for example browser tests) with the reason.
+
+## When the tests already exist
+
+To measure whether they really catch regressions (surviving mutants, weak or missing assertions), see the `omeka-s-mutation-testing` skill if it is installed: Infection for PHPUnit, StrykerJS for JavaScript. It starts from a passing suite and only changes tests.
 
 ## References
 
