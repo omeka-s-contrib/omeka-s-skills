@@ -1,11 +1,11 @@
 """Regression tests: schema validation must exit non-zero for invalid Blueprints."""
+
 import json
 import shutil
 import subprocess
 import sys
 import unittest
 
-import helpers
 from helpers import ROOT, TempDirTestCase
 
 SCRIPT = ROOT / "skills/omeka-s-blueprints/scripts/validate_schema.py"
@@ -66,15 +66,19 @@ class SchemaScriptTests(TempDirTestCase):
         self.assertEqual(run(self.prefix, str(path)).returncode, 0)
 
     def test_runs_from_any_working_directory(self):
-        result = subprocess.run(self.prefix + [str(EXAMPLES / "minimal.blueprint.json")], capture_output=True, text=True, cwd=str(self.tmp))
+        result = subprocess.run(
+            self.prefix + [str(EXAMPLES / "minimal.blueprint.json")], capture_output=True, text=True, cwd=str(self.tmp)
+        )
         self.assertEqual(result.returncode, 0, result.stderr)
 
 
 class MissingDependencyTests(TempDirTestCase):
     def test_exit_three_without_jsonschema(self):
         path = self.write("a.json", "{}")
-        code = ("import sys, runpy; sys.modules['jsonschema'] = None; sys.argv = [%r, %r]; runpy.run_path(%r, run_name='__main__')"
-                % (str(SCRIPT), str(path), str(SCRIPT)))
+        code = (
+            "import sys, runpy; sys.modules['jsonschema'] = None; sys.argv = [%r, %r]; runpy.run_path(%r, run_name='__main__')"
+            % (str(SCRIPT), str(path), str(SCRIPT))
+        )
         result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
         self.assertEqual(result.returncode, 3, result.stderr)
         self.assertIn("uv run", result.stderr)
@@ -90,7 +94,9 @@ class PreCheckAgreementTests(unittest.TestCase):
         script = ROOT / "skills/omeka-s-blueprints/scripts/check_blueprint.py"
         for name in SCHEMA_INVALID + ["invalid-destination-escape", "invalid-site-slug"]:
             with self.subTest(name):
-                result = subprocess.run([sys.executable, str(script), str(FIXTURES / (name + ".json"))], capture_output=True, text=True)
+                result = subprocess.run(
+                    [sys.executable, str(script), str(FIXTURES / (name + ".json"))], capture_output=True, text=True
+                )
                 self.assertIn(result.returncode, (1,), result.stdout)
 
 

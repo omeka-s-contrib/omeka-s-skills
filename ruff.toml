@@ -1,0 +1,32 @@
+# Ruff lints and formats all Python in the repository (scripts, tests, skill helper scripts).
+# Skill scripts target Python 3.8+, so the target version keeps syntax and rewrites 3.8-safe.
+target-version = "py38"
+line-length = 120
+extend-exclude = ["node_modules", "dist", "dist2", "agent-evals-workspace"]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "S", "UP"]
+ignore = [
+  "E501",   # line length is handled by the formatter
+  "S101",   # asserts are fine in tests
+  "S603", "S607",  # subprocess with argument lists is intentional (no shell=True anywhere)
+  "UP015",  # explicit open modes are kept for readability
+  "UP032",  # %-formatting is used consistently
+  "UP031",
+]
+
+[lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S108", "S310", "B011", "S104"]
+"skills/*/scripts/*.py" = ["S310"]   # urllib.request is the documented, scheme-validated client
+
+[lint.isort]
+known-first-party = ["skills_lib", "validate_skills", "generate_readme", "upstream_check", "package_skills"]
+# tests/helpers.py puts scripts/ on sys.path, so `import helpers` must stay ahead of the script modules.
+section-order = ["future", "standard-library", "test-helpers", "third-party", "first-party", "local-folder"]
+
+[lint.isort.sections]
+test-helpers = ["helpers"]
+
+[format]
+quote-style = "double"
+indent-style = "space"

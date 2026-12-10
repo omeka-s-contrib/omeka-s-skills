@@ -18,6 +18,7 @@ $import and cross-references.
 Exit codes: 0 valid, 1 schema violations, 2 unreadable input or bad arguments,
 3 the jsonschema package is not available.
 """
+
 import argparse
 import json
 import re
@@ -67,7 +68,10 @@ def load(path):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0], epilog="Exit codes: 0 valid, 1 invalid, 2 bad input, 3 jsonschema missing.")
+    parser = argparse.ArgumentParser(
+        description=__doc__.strip().splitlines()[0],
+        epilog="Exit codes: 0 valid, 1 invalid, 2 bad input, 3 jsonschema missing.",
+    )
     parser.add_argument("file")
     parser.add_argument("--schema", default=str(DEFAULT_SCHEMA))
     parser.add_argument("--json", action="store_true", help="print machine-readable results to stdout")
@@ -81,7 +85,10 @@ def main(argv=None):
     try:
         from jsonschema import Draft202012Validator
     except ImportError:
-        print("The jsonschema package is not available. Run: uv run scripts/validate_schema.py FILE (or pipx run).", file=sys.stderr)
+        print(
+            "The jsonschema package is not available. Run: uv run scripts/validate_schema.py FILE (or pipx run).",
+            file=sys.stderr,
+        )
         return 3
     Draft202012Validator.check_schema(schema)
     errors = sorted(Draft202012Validator(schema).iter_errors(document), key=lambda e: list(map(str, e.absolute_path)))

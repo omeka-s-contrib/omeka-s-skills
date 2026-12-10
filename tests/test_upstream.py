@@ -1,8 +1,8 @@
 import copy
-import json
 import unittest
 
 import helpers  # noqa: F401
+
 import upstream_check as up
 
 
@@ -29,10 +29,19 @@ class FakeObserver(up.Observer):
 
 
 SOURCE = {
-    "id": "x", "title": "X", "kind": "github-repo", "repo": "o/x", "url": "https://github.com/o/x",
+    "id": "x",
+    "title": "X",
+    "kind": "github-repo",
+    "repo": "o/x",
+    "url": "https://github.com/o/x",
     "track": {"release": True, "ref": "main", "files": ["a.md"], "urls": ["https://example.org/p"]},
     "affects": ["omeka-s-cli", "*"],
-    "reviewed": {"date": __import__("datetime").date.today().isoformat(), "release": "v1.0.0", "files": {"a.md": "blob0"}, "urls": {"https://example.org/p": "hash0"}},
+    "reviewed": {
+        "date": __import__("datetime").date.today().isoformat(),
+        "release": "v1.0.0",
+        "files": {"a.md": "blob0"},
+        "urls": {"https://example.org/p": "hash0"},
+    },
 }
 SKILLS = ["omeka-s-cli", "omeka-s-docker"]
 
@@ -47,7 +56,9 @@ class UpstreamTests(unittest.TestCase):
         self.assertIsNone(result["error"])
 
     def test_new_release_and_changed_file_and_page(self):
-        result = self.check(FakeObserver(release="v1.1.0", blobs={"a.md": "blob1"}, pages={"https://example.org/p": "hash1"}))
+        result = self.check(
+            FakeObserver(release="v1.1.0", blobs={"a.md": "blob1"}, pages={"https://example.org/p": "hash1"})
+        )
         text = " | ".join(result["changes"])
         self.assertIn("release: v1.0.0 -> v1.1.0", text)
         self.assertIn("file changed: a.md", text)
@@ -88,7 +99,9 @@ class UpstreamTests(unittest.TestCase):
         self.assertTrue(up.needs_attention([result]))
         self.assertIn("Reviews older than", up.render_report([result]))
         self.assertIsNone(up.review_age_days({"reviewed": {}}))
-        self.assertEqual(up.review_age_days({"reviewed": {"date": "2026-01-01"}}, today=__import__("datetime").date(2026, 1, 31)), 30)
+        self.assertEqual(
+            up.review_age_days({"reviewed": {"date": "2026-01-01"}}, today=__import__("datetime").date(2026, 1, 31)), 30
+        )
 
     def test_partial_failure_does_not_hide_other_sources(self):
         class Mixed(FakeObserver):
@@ -96,6 +109,7 @@ class UpstreamTests(unittest.TestCase):
                 if repo == "o/bad":
                     raise up.FetchError("boom")
                 return "v2.0.0"
+
         bad = dict(copy.deepcopy(SOURCE), id="bad", repo="o/bad", title="Bad")
         results = up.run_check({"sources": [copy.deepcopy(SOURCE), bad]}, Mixed(), SKILLS)
         self.assertEqual([bool(r["changes"]) for r in results], [True, False])
@@ -104,6 +118,7 @@ class UpstreamTests(unittest.TestCase):
     def test_http_retries_transient_errors_but_not_client_errors(self):
         import io
         import urllib.error
+
         calls = []
 
         def flaky(request, timeout):
@@ -122,6 +137,7 @@ class UpstreamTests(unittest.TestCase):
             def missing(request, timeout):
                 calls.append(1)
                 raise urllib.error.HTTPError(request.full_url, 404, "nf", {}, io.BytesIO())
+
             up.urllib.request.urlopen = missing
             with self.assertRaises(up.FetchError):
                 up.http_get("http://x", sleep=lambda s: None)
@@ -132,9 +148,18 @@ class UpstreamTests(unittest.TestCase):
     def test_workflow_can_only_open_issues_never_change_code(self):
         text = (helpers.ROOT / ".github/workflows/upstream-check.yml").read_text()
         self.assertIn("issues: write", text)
-        for forbidden in ("contents: write", "pull-requests: write", "git push", "git commit", "gh pr create", "pull_request_target"):
+        for forbidden in (
+            "contents: write",
+            "pull-requests: write",
+            "git push",
+            "git commit",
+            "gh pr create",
+            "pull_request_target",
+        ):
             self.assertNotIn(forbidden, text)
-        self.assertEqual(text.count("gh issue create"), 1, "issues are deduplicated through one label and one create path")
+        self.assertEqual(
+            text.count("gh issue create"), 1, "issues are deduplicated through one label and one create path"
+        )
         self.assertIn("--state open", text)
 
     def test_manifest_matches_skills_and_is_reviewed(self):

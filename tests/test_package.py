@@ -1,9 +1,8 @@
-import shutil
-import zipfile
 import unittest
+import zipfile
 
-import helpers
 from helpers import ROOT, VERSION, TempDirTestCase
+
 import package_skills as pkg
 import skills_lib as lib
 import validate_skills as v
@@ -36,7 +35,10 @@ class PackagingTests(TempDirTestCase):
             names = archive.namelist()
             self.assertIn("omeka-s-blueprints/THIRD_PARTY_NOTICES.txt", names)
             self.assertIn("omeka-s-blueprints/assets/schema/LICENSE-omeka-s-blueprints.txt", names)
-            self.assertIn("omeka-contrib" if False else "omeka-s-contrib contributors", archive.read("omeka-s-blueprints/THIRD_PARTY_NOTICES.txt").decode())
+            self.assertIn(
+                "omeka-contrib" if False else "omeka-s-contrib contributors",
+                archive.read("omeka-s-blueprints/THIRD_PARTY_NOTICES.txt").decode(),
+            )
         with zipfile.ZipFile(str(out / ("omeka-s-skills-%s.zip" % VERSION))) as archive:
             notices = archive.read("THIRD_PARTY_NOTICES.txt").decode()
             self.assertIn("blueprint-schema.json", notices)
@@ -83,6 +85,7 @@ class PackagingTests(TempDirTestCase):
             for name, data in items:
                 dst.writestr(name, data)
         import hashlib
+
         lines = []
         for line in (out / "SHA256SUMS").read_text().splitlines():
             digest, _, name = line.partition("  ")

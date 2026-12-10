@@ -28,13 +28,17 @@ Instructions for coding agents maintaining **Omeka S Agent Skills**: a community
 ## Workflow
 
 ```bash
-make check      # lint + validate + tests + generated files; run before every pull request
+make check      # lint (read-only) + validate + tests + generated files; run before every pull request
+make format     # the ONLY command that rewrites files (Ruff, markdownlint --fix, Biome); then re-run make check
 make generate   # after changing SKILL.md descriptions or docs/sources.json
+make check-core # standard-library subset, for environments without the development tools
 make package    # (optional) build release archives into dist/ and verify them
 make integration  # (optional) real Omeka S in Docker; needs Docker and network
 ```
 
-Optional but recommended: `python -m pip install -r requirements-dev.txt` (Python 3.11+) to also run the reference validator (`skills-ref validate skills/<name>`) and Blueprint schema validation.
+Development tools (Ruff, skillscheck, skills-ref, jsonschema via `pip install -r requirements-dev.txt`; markdownlint-cli2 and Biome via `npm ci`; actionlint via binary or Docker) are pinned and **never** required to install or use a skill. Do not add Node or Python dependencies to a skill.
+
+Tooling boundaries, to avoid overlap: Ruff owns Python, markdownlint-cli2 owns Markdown, Biome owns JSON/JSONC only (not Markdown or YAML), actionlint owns workflow syntax, `skills-ref` is the reference specification validator, skillscheck adds advisory skill-quality checks, and `scripts/lint.py` and `scripts/validate_skills.py` hold only project-specific policy (workflow security policy, version and licence consistency, vendored-file integrity, generated files). Never reformat the vendored schema in `skills/omeka-s-blueprints/assets/schema/`, and keep the deliberately unusual JSONC fixture excluded from Biome.
 
 When adding or changing a skill: update its `references/`, add or adjust an eval scenario in `tests/evals/scenarios/` (deterministic keyword proxy) and, for behaviour that only a real agent can show, a case in `tests/agent_evals/evals.json`, update `docs/sources.json` if a new upstream source is used, run `make generate && make check`, and describe the verification in the pull request.
 

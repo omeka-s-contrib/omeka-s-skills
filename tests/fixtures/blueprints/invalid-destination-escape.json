@@ -1,1 +1,1 @@
-{"files":[{"source":"./a.txt","destination":"../outside.txt"}]}
+{ "files": [{ "source": "./a.txt", "destination": "../outside.txt" }] }

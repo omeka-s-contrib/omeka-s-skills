@@ -146,16 +146,26 @@ Skills say which of these a statement comes from. Upstream sources and review st
 
 ## Development
 
-The repository checks need Python 3.8+ (standard library only; CI runs 3.9, 3.12, 3.13). Optional: `jsonschema` and `skills-ref` (see `requirements-dev.txt`; `skills-ref` needs Python 3.11+).
+`make` is the developer interface. There are two layers, so you can work without installing anything extra:
+
+| Layer | Needs | Commands |
+| --- | --- | --- |
+| Core (standard library) | Python 3.8+ | `make check-core` (workflow policy, skill validation, tests, generated files), or `make validate`, `make test`, `make lint-policy` individually |
+| Full (development tools) | `pip install -r requirements-dev.txt`, `npm ci`, Docker or `actionlint` | `make check` (what CI runs), `make lint`, `make format` |
+
+None of the development tools is needed to install or use a skill. Their versions are pinned in `requirements-dev.txt`, `package.json` / `package-lock.json` and the Makefile (`ACTIONLINT_VERSION`), and Dependabot keeps them current.
 
 ```bash
-make validate    # validate every skill and repository rule
-make test        # unit tests, activation evals, fixtures
-make lint        # script syntax and markdown hygiene
-make generate    # regenerate README catalog and docs/sources.md
-make check       # everything CI runs, offline
-make package     # build and verify release archives (dist/)
-make integration # opt-in: real Omeka S + Omeka-S-Cli in Docker
+make lint            # read-only: Ruff, markdownlint-cli2, Biome (JSON), actionlint, skillscheck, repository policy
+make lint-python     # Ruff lint + format check
+make lint-markdown   # markdownlint-cli2 on every Markdown file
+make lint-actions    # actionlint on .github/workflows
+make validate        # skill rules (stdlib) + skills-ref, the reference Agent Skills validator
+make test            # unit tests, eval proxies, fixtures
+make format          # APPLIES fixes (Ruff, markdownlint --fix, Biome) and regenerates generated files; never run by CI
+make check           # lint + validate + tests + generated files; CI runs exactly this, without modifying files
+make package         # build and verify release archives (dist/)
+make integration     # opt-in: real Omeka S + Omeka-S-Cli in Docker
 ```
 
 Optional real-agent evaluations (bring your own agent command, never run in CI) are described in [tests/agent_evals/README.md](tests/agent_evals/README.md).

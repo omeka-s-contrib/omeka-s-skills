@@ -5,6 +5,7 @@ frontmatter uses (scalars, quoted scalars, and a one-level ``metadata`` map). It
 deliberately strict: anything it cannot parse is an error. CI additionally runs the
 reference validator (skills-ref), which uses a real YAML parser.
 """
+
 from __future__ import annotations
 
 import os
@@ -27,7 +28,7 @@ def split_frontmatter(text: str):
         raise FrontmatterError("SKILL.md must start with a '---' frontmatter delimiter")
     for index in range(1, len(lines)):
         if lines[index].rstrip() == "---":
-            return "\n".join(lines[1:index]), "\n".join(lines[index + 1:]), index + 2
+            return "\n".join(lines[1:index]), "\n".join(lines[index + 1 :]), index + 2
     raise FrontmatterError("frontmatter is not closed with '---'")
 
 
@@ -54,7 +55,7 @@ def parse_frontmatter(text: str) -> dict:
         if not line.strip() or line.lstrip().startswith("#"):
             continue
         indent = len(line) - len(line.lstrip(" "))
-        if "\t" in line[:indent + 1]:
+        if "\t" in line[: indent + 1]:
             raise FrontmatterError("line %d: tabs are not allowed" % number)
         match = re.match(r"^(\s*)([A-Za-z0-9_.-]+):(?:\s+(.*))?$", line)
         if not match:

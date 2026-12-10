@@ -8,6 +8,7 @@ CHANGELOG.md section. The title is "Omeka S Agent Skills <TAG>" plus an optional
 taken from the changelog heading:  ## [0.1.0] - 2026-12-10 - Initial release
 Exits non-zero when the tag is malformed or has no changelog entry.
 """
+
 from __future__ import annotations
 
 import argparse

@@ -19,9 +19,7 @@
       "source": "https://github.com/omeka-s-modules/Mapping/releases/download/v2.1.0/Mapping-2.1.0.zip"
     }
   ],
-  "themes": [
-    "default"
-  ],
+  "themes": ["default"],
   "settings": {
     "installation_title": "Collections",
     "pagination_per_page": 50
@@ -55,12 +53,8 @@
   "items": [
     {
       "title": "Harbour at dawn",
-      "itemSets": [
-        "Photographs"
-      ],
-      "sites": [
-        "collections"
-      ]
+      "itemSets": ["Photographs"],
+      "sites": ["collections"]
     }
   ]
 }

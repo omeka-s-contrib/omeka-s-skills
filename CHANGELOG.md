@@ -18,6 +18,7 @@ Patch release: review against the Agent Skills specification and best practices,
 
 ### Changed
 
+- `scripts/lint.py` keeps only project policy for workflows (permissions, timeouts, SHA pinning, no `pull_request_target`, no pipe-to-shell); generic JSON, whitespace, newline and syntax checks moved to Ruff, markdownlint-cli2 and Biome.
 - All skill descriptions rewritten for activation accuracy: shorter, less overlap (CLI vs Blueprints vs Docker, Testing vs Playground), explicit "not for" scope, and Omeka S distinguished from Omeka Classic.
 - `omeka-s-router` is narrowed to project classification and ambiguous or cross-subsystem tasks; it detects Omeka Classic and says these skills do not apply.
 - `compatibility` frontmatter added only where there are real environment requirements (REST API helper, testing, CLI, Blueprints, Playground, CLI extension, Docker).
@@ -30,6 +31,7 @@ Patch release: review against the Agent Skills specification and best practices,
 
 ### Added
 
+- Established lint and format tooling, pinned and development-only: Ruff (Python lint and format), markdownlint-cli2 (all Markdown), Biome (JSON/JSONC only; the vendored schema is excluded), actionlint (workflows), and skillscheck (advisory skill-quality checks beyond `skills-ref`). `make lint`, `make lint-python`, `make lint-markdown`, `make lint-actions`, `make format`, `make validate`, `make check`, plus `make check-core` for the standard-library-only path. CI checks formatting read-only; only `make format` writes. Dependabot now tracks npm too.
 - Optional real-agent evaluation harness (`tests/agent_evals/`): 16 cases (positive, context-only, multilingual, near-miss, missing-information, safety), fixtures, machine-checkable assertions, with/without-skill and previous-release comparison, benchmark output. No paid dependency; not run in regular CI.
 - Opt-in integration tests (`make integration`) against a disposable Omeka S 4.2 in Docker with Omeka-S-Cli: Blueprint validation agreement, dry-run and deploy, REST helper pagination and truncation, documented CLI commands exist.
 - Tests for standalone installation of every skill, packaging, the REST helper (local HTTP server), the schema validator, evaluation harness and upstream monitoring (now 118 tests).

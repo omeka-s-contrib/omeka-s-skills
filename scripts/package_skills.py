@@ -15,6 +15,7 @@ bundles third-party material, its THIRD_PARTY_NOTICES.txt.
 Archives are reproducible: sorted entries, fixed timestamps and permissions, so the same
 sources always produce the same checksums. Only skill files are packaged.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -31,7 +32,11 @@ EXCLUDE_PARTS = {"__pycache__", ".git", "node_modules", ".DS_Store"}
 
 
 def add_tree(archive: zipfile.ZipFile, directory: Path, prefix: str):
-    files = [p for p in sorted(directory.rglob("*")) if p.is_file() and not (EXCLUDE_PARTS & set(p.parts)) and p.suffix != ".pyc"]
+    files = [
+        p
+        for p in sorted(directory.rglob("*"))
+        if p.is_file() and not (EXCLUDE_PARTS & set(p.parts)) and p.suffix != ".pyc"
+    ]
     for path in files:
         arcname = "%s/%s" % (prefix, path.relative_to(directory).as_posix())
         info = zipfile.ZipInfo(arcname, date_time=FIXED_TIME)
@@ -49,14 +54,19 @@ def add_bytes(archive: zipfile.ZipFile, arcname: str, data: bytes):
 
 
 def combined_notices(skill_dirs):
-    parts = ["Third-party notices for Omeka S Agent Skills\n=============================================\n",
-             "This distribution is MIT licensed (see LICENSE). The following skills bundle third-party material.\n"]
+    parts = [
+        "Third-party notices for Omeka S Agent Skills\n=============================================\n",
+        "This distribution is MIT licensed (see LICENSE). The following skills bundle third-party material.\n",
+    ]
     for skill_dir in skill_dirs:
         notice = skill_dir / "THIRD_PARTY_NOTICES.txt"
         if notice.is_file():
             parts.append("--- %s ---\n%s" % (skill_dir.name, notice.read_text(encoding="utf-8")))
             for extra in sorted(skill_dir.rglob("LICENSE-*.txt")):
-                parts.append("\n[%s/%s]\n%s" % (skill_dir.name, extra.relative_to(skill_dir).as_posix(), extra.read_text(encoding="utf-8")))
+                parts.append(
+                    "\n[%s/%s]\n%s"
+                    % (skill_dir.name, extra.relative_to(skill_dir).as_posix(), extra.read_text(encoding="utf-8"))
+                )
     return "\n".join(parts).rstrip() + "\n"
 
 
@@ -89,11 +99,19 @@ def verify(directory: Path, version: str):
         with archive:
             names = archive.namelist()
             for entry in names:
-                if entry.startswith("/") or ".." in entry.split("/") or "__pycache__" in entry or entry.endswith(".pyc"):
+                if (
+                    entry.startswith("/")
+                    or ".." in entry.split("/")
+                    or "__pycache__" in entry
+                    or entry.endswith(".pyc")
+                ):
                     problems.append("%s contains unsafe or unwanted entry %s" % (path.name, entry))
             if path.name.startswith("omeka-s-skills-"):
-                required = ["LICENSE", "THIRD_PARTY_NOTICES.txt"] + ["skills/%s/SKILL.md" % n for n in skill_names] + ["skills/%s/LICENSE.txt" % n for n in skill_names]
-                root = ""
+                required = (
+                    ["LICENSE", "THIRD_PARTY_NOTICES.txt"]
+                    + ["skills/%s/SKILL.md" % n for n in skill_names]
+                    + ["skills/%s/LICENSE.txt" % n for n in skill_names]
+                )
             else:
                 skill = path.name[: -len("-%s.zip" % version)]
                 required = ["%s/SKILL.md" % skill, "%s/LICENSE.txt" % skill]
@@ -105,7 +123,9 @@ def verify(directory: Path, version: str):
                 if entry not in names:
                     problems.append("%s is missing %s" % (path.name, entry))
             for entry in names:
-                if entry.endswith("LICENSE.txt") and archive.read(entry).decode("utf-8") != (lib.REPO_ROOT / "LICENSE").read_text(encoding="utf-8"):
+                if entry.endswith("LICENSE.txt") and archive.read(entry).decode("utf-8") != (
+                    lib.REPO_ROOT / "LICENSE"
+                ).read_text(encoding="utf-8"):
                     problems.append("%s: %s is not the complete repository license" % (path.name, entry))
     return problems
 

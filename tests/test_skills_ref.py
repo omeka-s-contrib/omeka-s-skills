@@ -1,9 +1,11 @@
 """Run the Agent Skills reference validator when it is installed (Python 3.11+)."""
+
 import shutil
 import subprocess
 import unittest
 
-import helpers
+import helpers  # noqa: F401
+
 import skills_lib as lib
 
 

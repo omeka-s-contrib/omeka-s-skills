@@ -11,14 +11,27 @@ validator is available. Authoritative validation:
 Accepts .jsonc (// and /* */ comments, trailing commas).
 Exit codes: 0 no problems found, 1 problems found, 2 unreadable input.
 """
+
 import argparse
 import json
 import re
 import sys
 
 TOP_LEVEL = {
-    "$schema", "meta", "preferredVersions", "install", "modules", "themes", "files", "vocabularies",
-    "resourceTemplates", "settings", "users", "itemSets", "items", "sites",
+    "$schema",
+    "meta",
+    "preferredVersions",
+    "install",
+    "modules",
+    "themes",
+    "files",
+    "vocabularies",
+    "resourceTemplates",
+    "settings",
+    "users",
+    "itemSets",
+    "items",
+    "sites",
 }
 MODULE_STATES = {"download", "install", "activate"}
 SITE_ROLES = {"viewer", "editor", "admin"}
@@ -144,8 +157,10 @@ def check(doc):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0],
-                                     epilog="Exit codes: 0 no problems found, 1 problems found, 2 unreadable input.")
+    parser = argparse.ArgumentParser(
+        description=__doc__.strip().splitlines()[0],
+        epilog="Exit codes: 0 no problems found, 1 problems found, 2 unreadable input.",
+    )
     parser.add_argument("file", help="Blueprint file (.json or .jsonc)")
     args = parser.parse_args(argv)
     try:
@@ -160,7 +175,9 @@ def main(argv=None):
     try:
         problems = check(doc)
     except (TypeError, AttributeError, KeyError):
-        problems = ["structure is malformed (a list, object or string is where another type is required); fix the types first"]
+        problems = [
+            "structure is malformed (a list, object or string is where another type is required); fix the types first"
+        ]
     for problem in problems:
         print("PROBLEM: " + problem)
     if problems:

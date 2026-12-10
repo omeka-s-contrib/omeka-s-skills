@@ -31,9 +31,15 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements-dev.txt
-      - name: Install dev tooling (jsonschema, skills-ref)
-        run: python -m pip install --disable-pip-version-check -r requirements-dev.txt
-      - name: make check
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install pinned dev tools (Ruff, skillscheck, skills-ref, jsonschema; markdownlint-cli2, Biome)
+        run: |
+          python -m pip install --disable-pip-version-check -r requirements-dev.txt
+          npm ci --no-audit --no-fund
+      - name: make check (read-only lint, validation and tests)
         run: make check
       - name: Reference validator (skills-ref), stops at the first failing skill
         run: |
@@ -62,7 +68,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
-      - run: make validate test lint
+      - name: Standard-library path (no development tools installed)
+        run: make check-core
 
   package:
     name: Build archives, verify contents and checksums

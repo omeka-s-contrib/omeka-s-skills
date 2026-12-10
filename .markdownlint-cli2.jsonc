@@ -1,0 +1,24 @@
+{
+  // Markdown lint for every .md file (SKILL.md, references, README, AGENTS.md, docs, templates).
+  // Front matter in SKILL.md is recognised by markdownlint and is not linted as Markdown.
+  "globs": ["**/*.md"],
+  "ignores": ["node_modules/**", "dist/**", "dist2/**", "agent-evals-workspace/**", ".venv/**", "venv/**"],
+  "gitignore": true,
+  "config": {
+    "default": true,
+    // Long lines are normal: skill descriptions, URLs, tables and shell examples.
+    "MD013": false,
+    // Skills and docs use inline HTML rarely, but comment markers for generated blocks are comments, not HTML.
+    "MD033": false,
+    // Titles come from front matter in SKILL.md; reference files may start with a level-1 heading or not.
+    "MD041": false,
+    // Repeated headings such as "Verify" or "Common mistakes" legitimately appear in different sections.
+    "MD024": { "siblings_only": true },
+    // Allow ordered lists numbered 1. 2. 3. as written.
+    "MD029": { "style": "ordered" },
+    // Code fences need a language only where the example is runnable or structured; plain output blocks are allowed.
+    "MD040": false,
+    // Tables written by hand and by the generator use compact pipes.
+    "MD060": false
+  }
+}
