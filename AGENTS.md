@@ -44,7 +44,7 @@ When adding or changing a skill: update its `references/`, add or adjust an eval
 
 ## Releases
 
-Semantic versioning, tags `vX.Y.Z`. Bump `VERSION` and every skill's `metadata.version` together, add a `## [X.Y.Z] - YYYY-MM-DD - Subtitle` entry to `CHANGELOG.md`, merge, then push the tag; the Release workflow validates, builds archives with checksums and publishes. Do not tag unvalidated commits. Never force-push or rewrite published tags.
+Semantic versioning, tags `vX.Y.Z`. Bump `VERSION` and every skill's `metadata.version` together, add a `## [X.Y.Z] - YYYY-MM-DD - Subtitle` entry to `CHANGELOG.md`, merge, then push the tag; the Release workflow validates, builds archives with checksums and publishes. A release's title is its tag alone (`vX.Y.Z`), with no project name or subtitle; the subtitle stays in the changelog. Do not tag unvalidated commits. Never force-push or rewrite published tags.
 
 ## Upstream monitoring
 

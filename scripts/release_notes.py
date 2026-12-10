@@ -4,8 +4,8 @@
 Usage: release_notes.py (--title | --notes) TAG
 
 Notes come from docs/release-notes/<TAG>.md when it exists, otherwise from the matching
-CHANGELOG.md section. The title is "Omeka S Agent Skills <TAG>" plus an optional subtitle
-taken from the changelog heading:  ## [0.1.0] - 2026-12-10 - Initial release
+CHANGELOG.md section. The title is the tag alone (for example v0.2.1): the optional subtitle
+of a changelog heading (## [0.1.0] - 2026-12-10 - Initial release) stays in the changelog.
 Exits non-zero when the tag is malformed or has no changelog entry.
 """
 
@@ -58,10 +58,9 @@ def main(argv=None):
     if version not in found:
         print("CHANGELOG.md has no entry for %s" % version, file=sys.stderr)
         return 2
-    meta, body = found[version]
+    body = found[version][1]
     if args.title:
-        subtitle = meta.get("sub")
-        print("Omeka S Agent Skills %s%s" % (args.tag, " — " + subtitle if subtitle else ""))
+        print(args.tag)
         return 0
     custom = lib.REPO_ROOT / "docs" / "release-notes" / (args.tag + ".md")
     print(custom.read_text(encoding="utf-8").rstrip() if custom.is_file() else body)
