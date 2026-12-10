@@ -4,7 +4,7 @@ description: Classify an Omeka S project (core installation, module, theme, Blue
 license: MIT (complete terms in LICENSE.txt)
 metadata:
   author: omeka-s-contrib
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # Omeka S router

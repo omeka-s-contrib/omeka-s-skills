@@ -5,7 +5,7 @@ license: MIT (complete terms in LICENSE.txt)
 compatibility: Optional link-builder script needs Python 3.8+; the Playground itself needs a modern browser and network access.
 metadata:
   author: omeka-s-contrib
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # Omeka S Playground

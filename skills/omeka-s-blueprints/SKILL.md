@@ -5,7 +5,7 @@ license: MIT (complete terms in LICENSE.txt)
 compatibility: Schema validation script runs with uv or pipx (isolated jsonschema). Deploying needs the optional third-party Omeka-S-Cli.
 metadata:
   author: omeka-s-contrib
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # Omeka S Blueprints
