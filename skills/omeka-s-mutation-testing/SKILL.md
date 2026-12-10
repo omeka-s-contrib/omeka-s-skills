@@ -96,6 +96,12 @@ Fast, isolated tests (stubbed Omeka and Laminas classes, no database) are the ri
 
 Estimate mutants times the baseline time before the real run, treat it as approximate, and get approval above about 10 minutes or narrow it: one class (`--filter`), changed files (`--git-diff-lines`), or a mutation range for Stryker. Use 2 workers by default, never unlimited. A narrowed run is a partial result: label it so (step 7) and never compare it with a full run.
 
+Budget the machine as well as the time. Both engines default to almost every core when no limit is set (Infection `--threads=auto`, Stryker `cpuCount - 1`, both from `--help`), and workers multiply:
+
+- **Count nested processes.** Each worker runs the project's test command, and some runners start their own processes: `node --test` runs every test file in its own process, in parallel by default (verified: four one-second files took 1.1 s, and 4.3 s with `--test-concurrency=1`). Total processes are roughly workers × test files run in parallel per worker.
+- **Add up every run on the machine.** Parallel agents, a second engine, the project's containers and the user's own work share the same cores and memory. Keep the total of all mutation workers at or below about half the logical CPUs (`nproc` on Linux, `sysctl -n hw.ncpu` on macOS), and run one engine at a time unless that budget allows more.
+- **Watch the symptoms.** Load-induced timeouts are a sign of oversubscription, not of infinite loops (reproduced: 368 of 521 mutants in one file timed out at 4 Stryker workers × 3 parallel test files, and none did at 1 worker). Check memory before a long run (`free -m` on Linux, `memory_pressure` on macOS), keep the project's PHP `memory_limit` rather than lifting it, and lower priority with `nice` for long background runs.
+
 ### 6. Run
 
 Commands are in [references/infection.md](references/infection.md) and [references/stryker.md](references/stryker.md). In short:
