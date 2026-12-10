@@ -83,6 +83,7 @@ Every skill is independent: install any subset. The table below is generated fro
 - "Write a Blueprint for a demo site with Common, a default-theme site, and one editor, and validate it."
 - "Use the REST API to export every public item in item set 12, following pagination."
 - "Review this module for ACL, XSS and CSRF problems and list findings with file and line."
+- "Use mutation testing on this module (Infection for PHP, StrykerJS for JavaScript if there is any) with the existing test setup. Include uncovered mutants, start with security and data integrity, and strengthen the tests to kill the surviving mutants that matter, without changing production code, weakening assertions or suppressing mutants. Report comparable before-and-after scores, the survivors left, the tests added and any production bugs found."
 - "Give me a Playground link that boots this module from its release ZIP."
 - "Create a `docker compose` development stack for this module with a MariaDB service."
 
