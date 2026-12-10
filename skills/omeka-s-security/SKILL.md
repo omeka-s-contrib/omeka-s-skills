@@ -4,7 +4,7 @@ description: Review and harden Omeka S modules, themes, and deployments, includi
 license: MIT (complete terms in LICENSE.txt)
 metadata:
   author: omeka-s-contrib
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # Omeka S security
