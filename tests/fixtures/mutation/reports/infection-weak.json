@@ -16,18 +16,6 @@
   },
   "escaped": [
     {
-      "id": "594a22665ff0caf8de6b012a238e6981",
-      "mutator": {
-        "mutatorName": "IncrementInteger",
-        "originalSourceCode": "<?php\n\ndeclare(strict_types=1);\n\nnamespace MutationDemo;\n\nuse Laminas\\EventManager\\SharedEventManagerInterface;\nuse Omeka\\Module\\AbstractModule;\n\nclass Module extends AbstractModule\n{\n    public function getConfig(): array\n    {\n        return ['mutation_demo' => ['max_upload_bytes' => 5242880]];\n    }\n\n    public function attachListeners(SharedEventManagerInterface $sharedEventManager): void\n    {\n        $sharedEventManager->attach(\n            'Omeka\\Api\\Adapter\\MediaAdapter',\n            'api.create.pre',\n            [$this, 'checkUpload'],\n            100\n        );\n    }\n\n    public function checkUpload($event): void\n    {\n        $event->stopPropagation(false);\n    }\n}\n",
-        "mutatedSourceCode": "<?php\n\ndeclare(strict_types=1);\n\nnamespace MutationDemo;\n\nuse Laminas\\EventManager\\SharedEventManagerInterface;\nuse Omeka\\Module\\AbstractModule;\n\nclass Module extends AbstractModule\n{\n    public function getConfig(): array\n    {\n        return ['mutation_demo' => ['max_upload_bytes' => 5242881]];\n    }\n\n    public function attachListeners(SharedEventManagerInterface $sharedEventManager): void\n    {\n        $sharedEventManager->attach(\n            'Omeka\\Api\\Adapter\\MediaAdapter',\n            'api.create.pre',\n            [$this, 'checkUpload'],\n            100\n        );\n    }\n\n    public function checkUpload($event): void\n    {\n        $event->stopPropagation(false);\n    }\n}\n",
-        "originalFilePath": "\/app\/Module.php",
-        "originalStartLine": 14
-      },
-      "diff": "@@ @@\n {\n     public function getConfig(): array\n     {\n-        return ['mutation_demo' => ['max_upload_bytes' => 5242880]];\n+        return ['mutation_demo' => ['max_upload_bytes' => 5242881]];\n     }\n\n     public function attachListeners(SharedEventManagerInterface $sharedEventManager): void",
-      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.594a22665ff0caf8de6b012a238e6981.infection.xml\n\n..                                                                  2 \/ 2 (100%)\n\nTime: 00:00.018, Memory: 10.00 MB\n\nOK (2 tests, 2 assertions)"
-    },
-    {
       "id": "9814031a248dde31f91a9a61e74f7d6a",
       "mutator": {
         "mutatorName": "DecrementInteger",
@@ -37,7 +25,19 @@
         "originalStartLine": 14
       },
       "diff": "@@ @@\n {\n     public function getConfig(): array\n     {\n-        return ['mutation_demo' => ['max_upload_bytes' => 5242880]];\n+        return ['mutation_demo' => ['max_upload_bytes' => 5242879]];\n     }\n\n     public function attachListeners(SharedEventManagerInterface $sharedEventManager): void",
-      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.9814031a248dde31f91a9a61e74f7d6a.infection.xml\n\n..                                                                  2 \/ 2 (100%)\n\nTime: 00:00.018, Memory: 10.00 MB\n\nOK (2 tests, 2 assertions)"
+      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.9814031a248dde31f91a9a61e74f7d6a.infection.xml\n\n..                                                                  2 \/ 2 (100%)\n\nTime: 00:00.017, Memory: 10.00 MB\n\nOK (2 tests, 2 assertions)"
+    },
+    {
+      "id": "594a22665ff0caf8de6b012a238e6981",
+      "mutator": {
+        "mutatorName": "IncrementInteger",
+        "originalSourceCode": "<?php\n\ndeclare(strict_types=1);\n\nnamespace MutationDemo;\n\nuse Laminas\\EventManager\\SharedEventManagerInterface;\nuse Omeka\\Module\\AbstractModule;\n\nclass Module extends AbstractModule\n{\n    public function getConfig(): array\n    {\n        return ['mutation_demo' => ['max_upload_bytes' => 5242880]];\n    }\n\n    public function attachListeners(SharedEventManagerInterface $sharedEventManager): void\n    {\n        $sharedEventManager->attach(\n            'Omeka\\Api\\Adapter\\MediaAdapter',\n            'api.create.pre',\n            [$this, 'checkUpload'],\n            100\n        );\n    }\n\n    public function checkUpload($event): void\n    {\n        $event->stopPropagation(false);\n    }\n}\n",
+        "mutatedSourceCode": "<?php\n\ndeclare(strict_types=1);\n\nnamespace MutationDemo;\n\nuse Laminas\\EventManager\\SharedEventManagerInterface;\nuse Omeka\\Module\\AbstractModule;\n\nclass Module extends AbstractModule\n{\n    public function getConfig(): array\n    {\n        return ['mutation_demo' => ['max_upload_bytes' => 5242881]];\n    }\n\n    public function attachListeners(SharedEventManagerInterface $sharedEventManager): void\n    {\n        $sharedEventManager->attach(\n            'Omeka\\Api\\Adapter\\MediaAdapter',\n            'api.create.pre',\n            [$this, 'checkUpload'],\n            100\n        );\n    }\n\n    public function checkUpload($event): void\n    {\n        $event->stopPropagation(false);\n    }\n}\n",
+        "originalFilePath": "\/app\/Module.php",
+        "originalStartLine": 14
+      },
+      "diff": "@@ @@\n {\n     public function getConfig(): array\n     {\n-        return ['mutation_demo' => ['max_upload_bytes' => 5242880]];\n+        return ['mutation_demo' => ['max_upload_bytes' => 5242881]];\n     }\n\n     public function attachListeners(SharedEventManagerInterface $sharedEventManager): void",
+      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.594a22665ff0caf8de6b012a238e6981.infection.xml\n\n..                                                                  2 \/ 2 (100%)\n\nTime: 00:00.020, Memory: 10.00 MB\n\nOK (2 tests, 2 assertions)"
     },
     {
       "id": "52be46edb0227e0db5418456e1a3c048",
@@ -49,7 +49,7 @@
         "originalStartLine": 14
       },
       "diff": "@@ @@\n {\n     public function getConfig(): array\n     {\n-        return ['mutation_demo' => ['max_upload_bytes' => 5242880]];\n+        return ['mutation_demo' => []];\n     }\n\n     public function attachListeners(SharedEventManagerInterface $sharedEventManager): void",
-      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.52be46edb0227e0db5418456e1a3c048.infection.xml\n\n..                                                                  2 \/ 2 (100%)\n\nTime: 00:00.016, Memory: 10.00 MB\n\nOK (2 tests, 2 assertions)"
+      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.52be46edb0227e0db5418456e1a3c048.infection.xml\n\n..                                                                  2 \/ 2 (100%)\n\nTime: 00:00.019, Memory: 10.00 MB\n\nOK (2 tests, 2 assertions)"
     },
     {
       "id": "799808ad960628ae446531aa56d2a264",
@@ -61,7 +61,7 @@
         "originalStartLine": 23
       },
       "diff": "@@ @@\n             'Omeka\\Api\\Adapter\\MediaAdapter',\n             'api.create.pre',\n             [$this, 'checkUpload'],\n-            100\n+            99\n         );\n     }",
-      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.799808ad960628ae446531aa56d2a264.infection.xml\n\n..                                                                  2 \/ 2 (100%)\n\nTime: 00:00.017, Memory: 10.00 MB\n\nOK (2 tests, 2 assertions)"
+      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.799808ad960628ae446531aa56d2a264.infection.xml\n\n..                                                                  2 \/ 2 (100%)\n\nTime: 00:00.018, Memory: 10.00 MB\n\nOK (2 tests, 2 assertions)"
     },
     {
       "id": "0e1a582c53709950c95f38f2d97e40d7",
@@ -73,7 +73,7 @@
         "originalStartLine": 23
       },
       "diff": "@@ @@\n             'Omeka\\Api\\Adapter\\MediaAdapter',\n             'api.create.pre',\n             [$this, 'checkUpload'],\n-            100\n+            101\n         );\n     }",
-      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.0e1a582c53709950c95f38f2d97e40d7.infection.xml\n\n..                                                                  2 \/ 2 (100%)\n\nTime: 00:00.021, Memory: 10.00 MB\n\nOK (2 tests, 2 assertions)"
+      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.0e1a582c53709950c95f38f2d97e40d7.infection.xml\n\n..                                                                  2 \/ 2 (100%)\n\nTime: 00:00.018, Memory: 10.00 MB\n\nOK (2 tests, 2 assertions)"
     },
     {
       "id": "8e52e300d9f7e8441c4c0705f5ba7880",
@@ -97,7 +97,7 @@
         "originalStartLine": 20
       },
       "diff": "@@ @@\n             return false;\n         }\n\n-        return $sizeBytes <= $maxBytes;\n+        return $sizeBytes < $maxBytes;\n     }\n }",
-      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.3257f0758f5d385882f8daa4152d210a.infection.xml\n\n..                                                                  2 \/ 2 (100%)\n\nTime: 00:00.033, Memory: 10.00 MB\n\nOK (2 tests, 2 assertions)"
+      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.3257f0758f5d385882f8daa4152d210a.infection.xml\n\n..                                                                  2 \/ 2 (100%)\n\nTime: 00:00.021, Memory: 10.00 MB\n\nOK (2 tests, 2 assertions)"
     },
     {
       "id": "d5625ab25f542e03ce422623df30b025",
@@ -109,7 +109,7 @@
         "originalStartLine": 16
       },
       "diff": "@@ @@\n             return true;\n         }\n\n-        return $usedBytes + $incomingBytes <= $limitBytes;\n+        return $usedBytes - $incomingBytes <= $limitBytes;\n     }\n\n     public function remainingBytes(int $usedBytes, int $limitBytes): int",
-      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.d5625ab25f542e03ce422623df30b025.infection.xml\n\n...                                                                 3 \/ 3 (100%)\n\nTime: 00:00.015, Memory: 10.00 MB\n\nOK (3 tests, 3 assertions)"
+      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.d5625ab25f542e03ce422623df30b025.infection.xml\n\n...                                                                 3 \/ 3 (100%)\n\nTime: 00:00.018, Memory: 10.00 MB\n\nOK (3 tests, 3 assertions)"
     },
     {
       "id": "8c900ba7974a8d5b4d95f7d1d4b39520",
@@ -121,19 +121,7 @@
         "originalStartLine": 16
       },
       "diff": "@@ @@\n             return true;\n         }\n\n-        return $usedBytes + $incomingBytes <= $limitBytes;\n+        return $usedBytes + $incomingBytes < $limitBytes;\n     }\n\n     public function remainingBytes(int $usedBytes, int $limitBytes): int",
-      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.8c900ba7974a8d5b4d95f7d1d4b39520.infection.xml\n\n...                                                                 3 \/ 3 (100%)\n\nTime: 00:00.015, Memory: 10.00 MB\n\nOK (3 tests, 3 assertions)"
-    },
-    {
-      "id": "bb9d04e493c4bf4d9613d3ba2650621a",
-      "mutator": {
-        "mutatorName": "IncrementInteger",
-        "originalSourceCode": "<?php\n\ndeclare(strict_types=1);\n\nnamespace MutationDemo\\Service;\n\nclass StorageQuota\n{\n    \/** A limit of zero or less means \"no quota\". *\/\n    public function isWithinQuota(int $usedBytes, int $incomingBytes, int $limitBytes): bool\n    {\n        if ($limitBytes <= 0) {\n            return true;\n        }\n\n        return $usedBytes + $incomingBytes <= $limitBytes;\n    }\n\n    public function remainingBytes(int $usedBytes, int $limitBytes): int\n    {\n        return max(0, $limitBytes - $usedBytes);\n    }\n}\n",
-        "mutatedSourceCode": "<?php\n\ndeclare(strict_types=1);\n\nnamespace MutationDemo\\Service;\n\nclass StorageQuota\n{\n    \/** A limit of zero or less means \"no quota\". *\/\n    public function isWithinQuota(int $usedBytes, int $incomingBytes, int $limitBytes): bool\n    {\n        if ($limitBytes <= 0) {\n            return true;\n        }\n\n        return $usedBytes + $incomingBytes <= $limitBytes;\n    }\n\n    public function remainingBytes(int $usedBytes, int $limitBytes): int\n    {\n        return max(1, $limitBytes - $usedBytes);\n    }\n}\n",
-        "originalFilePath": "\/app\/src\/Service\/StorageQuota.php",
-        "originalStartLine": 21
-      },
-      "diff": "@@ @@\n\n     public function remainingBytes(int $usedBytes, int $limitBytes): int\n     {\n-        return max(0, $limitBytes - $usedBytes);\n+        return max(1, $limitBytes - $usedBytes);\n     }\n }",
-      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.bb9d04e493c4bf4d9613d3ba2650621a.infection.xml\n\n...                                                                 3 \/ 3 (100%)\n\nTime: 00:00.029, Memory: 10.00 MB\n\nOK (3 tests, 3 assertions)"
+      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.8c900ba7974a8d5b4d95f7d1d4b39520.infection.xml\n\n...                                                                 3 \/ 3 (100%)\n\nTime: 00:00.018, Memory: 10.00 MB\n\nOK (3 tests, 3 assertions)"
     },
     {
       "id": "9d2f75848a52babc809b27454ab0ec67",
@@ -145,7 +133,19 @@
         "originalStartLine": 21
       },
       "diff": "@@ @@\n\n     public function remainingBytes(int $usedBytes, int $limitBytes): int\n     {\n-        return max(0, $limitBytes - $usedBytes);\n+        return max(-1, $limitBytes - $usedBytes);\n     }\n }",
-      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.9d2f75848a52babc809b27454ab0ec67.infection.xml\n\n...                                                                 3 \/ 3 (100%)\n\nTime: 00:00.029, Memory: 10.00 MB\n\nOK (3 tests, 3 assertions)"
+      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.9d2f75848a52babc809b27454ab0ec67.infection.xml\n\n...                                                                 3 \/ 3 (100%)\n\nTime: 00:00.034, Memory: 10.00 MB\n\nOK (3 tests, 3 assertions)"
+    },
+    {
+      "id": "bb9d04e493c4bf4d9613d3ba2650621a",
+      "mutator": {
+        "mutatorName": "IncrementInteger",
+        "originalSourceCode": "<?php\n\ndeclare(strict_types=1);\n\nnamespace MutationDemo\\Service;\n\nclass StorageQuota\n{\n    \/** A limit of zero or less means \"no quota\". *\/\n    public function isWithinQuota(int $usedBytes, int $incomingBytes, int $limitBytes): bool\n    {\n        if ($limitBytes <= 0) {\n            return true;\n        }\n\n        return $usedBytes + $incomingBytes <= $limitBytes;\n    }\n\n    public function remainingBytes(int $usedBytes, int $limitBytes): int\n    {\n        return max(0, $limitBytes - $usedBytes);\n    }\n}\n",
+        "mutatedSourceCode": "<?php\n\ndeclare(strict_types=1);\n\nnamespace MutationDemo\\Service;\n\nclass StorageQuota\n{\n    \/** A limit of zero or less means \"no quota\". *\/\n    public function isWithinQuota(int $usedBytes, int $incomingBytes, int $limitBytes): bool\n    {\n        if ($limitBytes <= 0) {\n            return true;\n        }\n\n        return $usedBytes + $incomingBytes <= $limitBytes;\n    }\n\n    public function remainingBytes(int $usedBytes, int $limitBytes): int\n    {\n        return max(1, $limitBytes - $usedBytes);\n    }\n}\n",
+        "originalFilePath": "\/app\/src\/Service\/StorageQuota.php",
+        "originalStartLine": 21
+      },
+      "diff": "@@ @@\n\n     public function remainingBytes(int $usedBytes, int $limitBytes): int\n     {\n-        return max(0, $limitBytes - $usedBytes);\n+        return max(1, $limitBytes - $usedBytes);\n     }\n }",
+      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.bb9d04e493c4bf4d9613d3ba2650621a.infection.xml\n\n...                                                                 3 \/ 3 (100%)\n\nTime: 00:00.034, Memory: 10.00 MB\n\nOK (3 tests, 3 assertions)"
     }
   ],
   "timeouted": [],
@@ -160,7 +160,7 @@
         "originalStartLine": 12
       },
       "diff": "@@ @@\n\n class Module extends AbstractModule\n {\n-    public function getConfig(): array\n+    protected function getConfig(): array\n     {\n         return ['mutation_demo' => ['max_upload_bytes' => 5242880]];\n     }",
-      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.03150a32e5f33b6ccf4c3c1af02caa0b.infection.xml\n\n.E                                                                  2 \/ 2 (100%)\n\nTime: 00:00.031, Memory: 10.00 MB\n\nThere was 1 error:\n\n1) MutationDemoTest\\ModuleTest::testConfigHasASection\nError: Call to protected method MutationDemo\\Module::getConfig() from scope MutationDemoTest\\ModuleTest\n\n\/app\/test\/MutationDemoTest\/ModuleTest.php:32\n\nERRORS!\nTests: 2, Assertions: 1, Errors: 1."
+      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.03150a32e5f33b6ccf4c3c1af02caa0b.infection.xml\n\n.E                                                                  2 \/ 2 (100%)\n\nTime: 00:00.044, Memory: 10.00 MB\n\nThere was 1 error:\n\n1) MutationDemoTest\\ModuleTest::testConfigHasASection\nError: Call to protected method MutationDemo\\Module::getConfig() from scope MutationDemoTest\\ModuleTest\n\n\/app\/test\/MutationDemoTest\/ModuleTest.php:32\n\nERRORS!\nTests: 2, Assertions: 1, Errors: 1."
     },
     {
       "id": "66fdbe4ed098b07a6f2c3c2236b3729b",
@@ -172,7 +172,7 @@
         "originalStartLine": 14
       },
       "diff": "@@ @@\n {\n     public function getConfig(): array\n     {\n-        return ['mutation_demo' => ['max_upload_bytes' => 5242880]];\n+        return [];\n     }\n\n     public function attachListeners(SharedEventManagerInterface $sharedEventManager): void",
-      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.66fdbe4ed098b07a6f2c3c2236b3729b.infection.xml\n\n.F                                                                  2 \/ 2 (100%)\n\nTime: 00:00.046, Memory: 10.00 MB\n\nThere was 1 failure:\n\n1) MutationDemoTest\\ModuleTest::testConfigHasASection\nFailed asserting that an array has the key 'mutation_demo'.\n\n\/app\/test\/MutationDemoTest\/ModuleTest.php:32\n\nFAILURES!\nTests: 2, Assertions: 2, Failures: 1."
+      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.66fdbe4ed098b07a6f2c3c2236b3729b.infection.xml\n\n.F                                                                  2 \/ 2 (100%)\n\nTime: 00:00.062, Memory: 10.00 MB\n\nThere was 1 failure:\n\n1) MutationDemoTest\\ModuleTest::testConfigHasASection\nFailed asserting that an array has the key 'mutation_demo'.\n\n\/app\/test\/MutationDemoTest\/ModuleTest.php:32\n\nFAILURES!\nTests: 2, Assertions: 2, Failures: 1."
     },
     {
       "id": "8b5054ac0fa8debffa0b44a9f139332f",
@@ -184,7 +184,7 @@
         "originalStartLine": 17
       },
       "diff": "@@ @@\n         return ['mutation_demo' => ['max_upload_bytes' => 5242880]];\n     }\n\n-    public function attachListeners(SharedEventManagerInterface $sharedEventManager): void\n+    protected function attachListeners(SharedEventManagerInterface $sharedEventManager): void\n     {\n         $sharedEventManager->attach(\n             'Omeka\\Api\\Adapter\\MediaAdapter',",
-      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.8b5054ac0fa8debffa0b44a9f139332f.infection.xml\n\nE\n\nTime: 00:00.032, Memory: 10.00 MB\n\nThere was 1 error:\n\n1) MutationDemoTest\\ModuleTest::testAttachListenersAttachesSomething\nError: Call to protected method MutationDemo\\Module::attachListeners() from scope MutationDemoTest\\ModuleTest\n\n\/app\/test\/MutationDemoTest\/ModuleTest.php:25\n\nERRORS!\nTests: 1, Assertions: 0, Errors: 1."
+      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.8b5054ac0fa8debffa0b44a9f139332f.infection.xml\n\nE\n\nTime: 00:00.249, Memory: 10.00 MB\n\nThere was 1 error:\n\n1) MutationDemoTest\\ModuleTest::testAttachListenersAttachesSomething\nError: Call to protected method MutationDemo\\Module::attachListeners() from scope MutationDemoTest\\ModuleTest\n\n\/app\/test\/MutationDemoTest\/ModuleTest.php:25\n\nERRORS!\nTests: 1, Assertions: 0, Errors: 1."
     },
     {
       "id": "984386fb614d9621880b554fb088ea90",
@@ -196,7 +196,7 @@
         "originalStartLine": 19
       },
       "diff": "@@ @@\n\n     public function attachListeners(SharedEventManagerInterface $sharedEventManager): void\n     {\n-        $sharedEventManager->attach(\n-            'Omeka\\Api\\Adapter\\MediaAdapter',\n-            'api.create.pre',\n-            [$this, 'checkUpload'],\n-            100\n-        );\n+\n     }\n\n     public function checkUpload($event): void",
-      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.984386fb614d9621880b554fb088ea90.infection.xml\n\nF\n\nTime: 00:00.025, Memory: 10.00 MB\n\nThere was 1 failure:\n\n1) MutationDemoTest\\ModuleTest::testAttachListenersAttachesSomething\nFailed asserting that 0 is identical to 1.\n\n\/app\/test\/MutationDemoTest\/ModuleTest.php:27\n\nFAILURES!\nTests: 1, Assertions: 1, Failures: 1."
+      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.984386fb614d9621880b554fb088ea90.infection.xml\n\nF\n\nTime: 00:00.247, Memory: 10.00 MB\n\nThere was 1 failure:\n\n1) MutationDemoTest\\ModuleTest::testAttachListenersAttachesSomething\nFailed asserting that 0 is identical to 1.\n\n\/app\/test\/MutationDemoTest\/ModuleTest.php:27\n\nFAILURES!\nTests: 1, Assertions: 1, Failures: 1."
     },
     {
       "id": "f69714705c50ba0f9888782480a5eb5a",
@@ -208,7 +208,7 @@
         "originalStartLine": 22
       },
       "diff": "@@ @@\n         $sharedEventManager->attach(\n             'Omeka\\Api\\Adapter\\MediaAdapter',\n             'api.create.pre',\n-            [$this, 'checkUpload'],\n+            ['checkUpload'],\n             100\n         );\n     }",
-      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.f69714705c50ba0f9888782480a5eb5a.infection.xml\n\nE\n\nTime: 00:00.025, Memory: 10.00 MB\n\nThere was 1 error:\n\n1) MutationDemoTest\\ModuleTest::testAttachListenersAttachesSomething\nTypeError: Laminas\\EventManager\\SharedEventManagerInterface@anonymous(): Argument #3 ($listener) must be of type callable, array given, called in \/app\/Module.php on line 19\n\n\/app\/test\/MutationDemoTest\/ModuleTest.php:19\n\/app\/Module.php:19\n\/app\/test\/MutationDemoTest\/ModuleTest.php:25\n\nERRORS!\nTests: 1, Assertions: 0, Errors: 1."
+      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.f69714705c50ba0f9888782480a5eb5a.infection.xml\n\nE\n\nTime: 00:00.046, Memory: 10.00 MB\n\nThere was 1 error:\n\n1) MutationDemoTest\\ModuleTest::testAttachListenersAttachesSomething\nTypeError: Laminas\\EventManager\\SharedEventManagerInterface@anonymous(): Argument #3 ($listener) must be of type callable, array given, called in \/app\/Module.php on line 19\n\n\/app\/test\/MutationDemoTest\/ModuleTest.php:19\n\/app\/Module.php:19\n\/app\/test\/MutationDemoTest\/ModuleTest.php:25\n\nERRORS!\nTests: 1, Assertions: 0, Errors: 1."
     },
     {
       "id": "ce51b3cc785e3c8022e467a7e7acb462",
@@ -220,7 +220,7 @@
         "originalStartLine": 11
       },
       "diff": "@@ @@\n {\n     private const ROLES_THAT_MAY_UPLOAD = ['global_admin', 'site_admin', 'editor'];\n\n-    public function canUpload(?string $role, int $sizeBytes, int $maxBytes): bool\n+    protected function canUpload(?string $role, int $sizeBytes, int $maxBytes): bool\n     {\n         if ($role === null) {\n             return false;",
-      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.ce51b3cc785e3c8022e467a7e7acb462.infection.xml\n\nE\n\nTime: 00:00.020, Memory: 10.00 MB\n\nThere was 1 error:\n\n1) MutationDemoTest\\UploadPolicyTest::testEditorMayUploadSmallFile\nError: Call to protected method MutationDemo\\Acl\\UploadPolicy::canUpload() from scope MutationDemoTest\\UploadPolicyTest\n\n\/app\/test\/MutationDemoTest\/UploadPolicyTest.php:15\n\nERRORS!\nTests: 1, Assertions: 0, Errors: 1."
+      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.ce51b3cc785e3c8022e467a7e7acb462.infection.xml\n\nE\n\nTime: 00:00.027, Memory: 10.00 MB\n\nThere was 1 error:\n\n1) MutationDemoTest\\UploadPolicyTest::testEditorMayUploadSmallFile\nError: Call to protected method MutationDemo\\Acl\\UploadPolicy::canUpload() from scope MutationDemoTest\\UploadPolicyTest\n\n\/app\/test\/MutationDemoTest\/UploadPolicyTest.php:15\n\nERRORS!\nTests: 1, Assertions: 0, Errors: 1."
     },
     {
       "id": "09f70e96e3a97d3e7777d9e7d120ef4d",
@@ -232,7 +232,7 @@
         "originalStartLine": 13
       },
       "diff": "@@ @@\n\n     public function canUpload(?string $role, int $sizeBytes, int $maxBytes): bool\n     {\n-        if ($role === null) {\n+        if ($role !== null) {\n             return false;\n         }\n         if (!in_array($role, self::ROLES_THAT_MAY_UPLOAD, true)) {",
-      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.09f70e96e3a97d3e7777d9e7d120ef4d.infection.xml\n\nF\n\nTime: 00:00.057, Memory: 10.00 MB\n\nThere was 1 failure:\n\n1) MutationDemoTest\\UploadPolicyTest::testEditorMayUploadSmallFile\nFailed asserting that false is true.\n\n\/app\/test\/MutationDemoTest\/UploadPolicyTest.php:15\n\nFAILURES!\nTests: 1, Assertions: 1, Failures: 1."
+      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.09f70e96e3a97d3e7777d9e7d120ef4d.infection.xml\n\nF\n\nTime: 00:00.046, Memory: 10.00 MB\n\nThere was 1 failure:\n\n1) MutationDemoTest\\UploadPolicyTest::testEditorMayUploadSmallFile\nFailed asserting that false is true.\n\n\/app\/test\/MutationDemoTest\/UploadPolicyTest.php:15\n\nFAILURES!\nTests: 1, Assertions: 1, Failures: 1."
     },
     {
       "id": "091c167492b4b5bdf0957e8ceeb7f843",
@@ -256,7 +256,7 @@
         "originalStartLine": 16
       },
       "diff": "@@ @@\n         if ($role === null) {\n             return false;\n         }\n-        if (!in_array($role, self::ROLES_THAT_MAY_UPLOAD, true)) {\n+        if (in_array($role, self::ROLES_THAT_MAY_UPLOAD, true)) {\n             return false;\n         }",
-      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.e077666e85681aebed3bf54c27d6894f.infection.xml\n\nF\n\nTime: 00:00.036, Memory: 10.00 MB\n\nThere was 1 failure:\n\n1) MutationDemoTest\\UploadPolicyTest::testEditorMayUploadSmallFile\nFailed asserting that false is true.\n\n\/app\/test\/MutationDemoTest\/UploadPolicyTest.php:15\n\nFAILURES!\nTests: 1, Assertions: 1, Failures: 1."
+      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.e077666e85681aebed3bf54c27d6894f.infection.xml\n\nF\n\nTime: 00:00.065, Memory: 10.00 MB\n\nThere was 1 failure:\n\n1) MutationDemoTest\\UploadPolicyTest::testEditorMayUploadSmallFile\nFailed asserting that false is true.\n\n\/app\/test\/MutationDemoTest\/UploadPolicyTest.php:15\n\nFAILURES!\nTests: 1, Assertions: 1, Failures: 1."
     },
     {
       "id": "970a594775fbb24036ac9770faa006b7",
@@ -280,7 +280,7 @@
         "originalStartLine": 10
       },
       "diff": "@@ @@\n class StorageQuota\n {\n     \/** A limit of zero or less means \"no quota\". *\/\n-    public function isWithinQuota(int $usedBytes, int $incomingBytes, int $limitBytes): bool\n+    protected function isWithinQuota(int $usedBytes, int $incomingBytes, int $limitBytes): bool\n     {\n         if ($limitBytes <= 0) {\n             return true;",
-      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.637be746a54b5ef8d6dbeecc3deeb782.infection.xml\n\nE\n\nTime: 00:00.023, Memory: 10.00 MB\n\nThere was 1 error:\n\n1) MutationDemoTest\\StorageQuotaTest::testSmallUploadIsAllowed\nError: Call to protected method MutationDemo\\Service\\StorageQuota::isWithinQuota() from scope MutationDemoTest\\StorageQuotaTest\n\n\/app\/test\/MutationDemoTest\/StorageQuotaTest.php:15\n\nERRORS!\nTests: 1, Assertions: 0, Errors: 1."
+      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.637be746a54b5ef8d6dbeecc3deeb782.infection.xml\n\nE\n\nTime: 00:00.048, Memory: 10.00 MB\n\nThere was 1 error:\n\n1) MutationDemoTest\\StorageQuotaTest::testSmallUploadIsAllowed\nError: Call to protected method MutationDemo\\Service\\StorageQuota::isWithinQuota() from scope MutationDemoTest\\StorageQuotaTest\n\n\/app\/test\/MutationDemoTest\/StorageQuotaTest.php:15\n\nERRORS!\nTests: 1, Assertions: 0, Errors: 1."
     },
     {
       "id": "58ca3f4a36b6332ed71b87111a62d799",
@@ -292,7 +292,7 @@
         "originalStartLine": 12
       },
       "diff": "@@ @@\n     \/** A limit of zero or less means \"no quota\". *\/\n     public function isWithinQuota(int $usedBytes, int $incomingBytes, int $limitBytes): bool\n     {\n-        if ($limitBytes <= 0) {\n+        if ($limitBytes < 0) {\n             return true;\n         }",
-      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.58ca3f4a36b6332ed71b87111a62d799.infection.xml\n\n.F\n\nTime: 00:00.029, Memory: 10.00 MB\n\nThere was 1 failure:\n\n1) MutationDemoTest\\StorageQuotaTest::testNoQuotaMeansAlwaysAllowed\nFailed asserting that false is true.\n\n\/app\/test\/MutationDemoTest\/StorageQuotaTest.php:20\n\nFAILURES!\nTests: 2, Assertions: 2, Failures: 1."
+      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.58ca3f4a36b6332ed71b87111a62d799.infection.xml\n\n.F\n\nTime: 00:00.046, Memory: 10.00 MB\n\nThere was 1 failure:\n\n1) MutationDemoTest\\StorageQuotaTest::testNoQuotaMeansAlwaysAllowed\nFailed asserting that false is true.\n\n\/app\/test\/MutationDemoTest\/StorageQuotaTest.php:20\n\nFAILURES!\nTests: 2, Assertions: 2, Failures: 1."
     },
     {
       "id": "bdcfd1fab174119d0b3f24c70496dbc7",
@@ -304,7 +304,7 @@
         "originalStartLine": 12
       },
       "diff": "@@ @@\n     \/** A limit of zero or less means \"no quota\". *\/\n     public function isWithinQuota(int $usedBytes, int $incomingBytes, int $limitBytes): bool\n     {\n-        if ($limitBytes <= 0) {\n+        if ($limitBytes > 0) {\n             return true;\n         }",
-      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.bdcfd1fab174119d0b3f24c70496dbc7.infection.xml\n\n.F\n\nTime: 00:00.026, Memory: 10.00 MB\n\nThere was 1 failure:\n\n1) MutationDemoTest\\StorageQuotaTest::testNoQuotaMeansAlwaysAllowed\nFailed asserting that false is true.\n\n\/app\/test\/MutationDemoTest\/StorageQuotaTest.php:20\n\nFAILURES!\nTests: 2, Assertions: 2, Failures: 1."
+      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.bdcfd1fab174119d0b3f24c70496dbc7.infection.xml\n\n.F\n\nTime: 00:00.046, Memory: 10.00 MB\n\nThere was 1 failure:\n\n1) MutationDemoTest\\StorageQuotaTest::testNoQuotaMeansAlwaysAllowed\nFailed asserting that false is true.\n\n\/app\/test\/MutationDemoTest\/StorageQuotaTest.php:20\n\nFAILURES!\nTests: 2, Assertions: 2, Failures: 1."
     },
     {
       "id": "0048a56bd21ec3d06596f12d6dc7299d",
@@ -316,7 +316,7 @@
         "originalStartLine": 13
       },
       "diff": "@@ @@\n     public function isWithinQuota(int $usedBytes, int $incomingBytes, int $limitBytes): bool\n     {\n         if ($limitBytes <= 0) {\n-            return true;\n+            return false;\n         }\n\n         return $usedBytes + $incomingBytes <= $limitBytes;",
-      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.0048a56bd21ec3d06596f12d6dc7299d.infection.xml\n\n.F\n\nTime: 00:00.025, Memory: 10.00 MB\n\nThere was 1 failure:\n\n1) MutationDemoTest\\StorageQuotaTest::testNoQuotaMeansAlwaysAllowed\nFailed asserting that false is true.\n\n\/app\/test\/MutationDemoTest\/StorageQuotaTest.php:20\n\nFAILURES!\nTests: 2, Assertions: 2, Failures: 1."
+      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.0048a56bd21ec3d06596f12d6dc7299d.infection.xml\n\n.F\n\nTime: 00:00.068, Memory: 10.00 MB\n\nThere was 1 failure:\n\n1) MutationDemoTest\\StorageQuotaTest::testNoQuotaMeansAlwaysAllowed\nFailed asserting that false is true.\n\n\/app\/test\/MutationDemoTest\/StorageQuotaTest.php:20\n\nFAILURES!\nTests: 2, Assertions: 2, Failures: 1."
     },
     {
       "id": "431fd4c427312b648eb31f6e2422af71",
@@ -328,7 +328,7 @@
         "originalStartLine": 13
       },
       "diff": "@@ @@\n     public function isWithinQuota(int $usedBytes, int $incomingBytes, int $limitBytes): bool\n     {\n         if ($limitBytes <= 0) {\n-            return true;\n+\n         }\n\n         return $usedBytes + $incomingBytes <= $limitBytes;",
-      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.431fd4c427312b648eb31f6e2422af71.infection.xml\n\n.F\n\nTime: 00:00.025, Memory: 10.00 MB\n\nThere was 1 failure:\n\n1) MutationDemoTest\\StorageQuotaTest::testNoQuotaMeansAlwaysAllowed\nFailed asserting that false is true.\n\n\/app\/test\/MutationDemoTest\/StorageQuotaTest.php:20\n\nFAILURES!\nTests: 2, Assertions: 2, Failures: 1."
+      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.431fd4c427312b648eb31f6e2422af71.infection.xml\n\n.F\n\nTime: 00:00.068, Memory: 10.00 MB\n\nThere was 1 failure:\n\n1) MutationDemoTest\\StorageQuotaTest::testNoQuotaMeansAlwaysAllowed\nFailed asserting that false is true.\n\n\/app\/test\/MutationDemoTest\/StorageQuotaTest.php:20\n\nFAILURES!\nTests: 2, Assertions: 2, Failures: 1."
     },
     {
       "id": "bdd91d067467575fe90b84a904cdb1f9",
@@ -340,7 +340,7 @@
         "originalStartLine": 16
       },
       "diff": "@@ @@\n             return true;\n         }\n\n-        return $usedBytes + $incomingBytes <= $limitBytes;\n+        return $usedBytes + $incomingBytes > $limitBytes;\n     }\n\n     public function remainingBytes(int $usedBytes, int $limitBytes): int",
-      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.bdd91d067467575fe90b84a904cdb1f9.infection.xml\n\nF\n\nTime: 00:00.027, Memory: 10.00 MB\n\nThere was 1 failure:\n\n1) MutationDemoTest\\StorageQuotaTest::testSmallUploadIsAllowed\nFailed asserting that false is true.\n\n\/app\/test\/MutationDemoTest\/StorageQuotaTest.php:15\n\nFAILURES!\nTests: 1, Assertions: 1, Failures: 1."
+      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.bdd91d067467575fe90b84a904cdb1f9.infection.xml\n\nF\n\nTime: 00:00.078, Memory: 10.00 MB\n\nThere was 1 failure:\n\n1) MutationDemoTest\\StorageQuotaTest::testSmallUploadIsAllowed\nFailed asserting that false is true.\n\n\/app\/test\/MutationDemoTest\/StorageQuotaTest.php:15\n\nFAILURES!\nTests: 1, Assertions: 1, Failures: 1."
     },
     {
       "id": "3f3a3592062d732df80fd0309611fc18",
@@ -352,7 +352,7 @@
         "originalStartLine": 19
       },
       "diff": "@@ @@\n         return $usedBytes + $incomingBytes <= $limitBytes;\n     }\n\n-    public function remainingBytes(int $usedBytes, int $limitBytes): int\n+    protected function remainingBytes(int $usedBytes, int $limitBytes): int\n     {\n         return max(0, $limitBytes - $usedBytes);\n     }",
-      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.3f3a3592062d732df80fd0309611fc18.infection.xml\n\n..E                                                                 3 \/ 3 (100%)\n\nTime: 00:00.028, Memory: 10.00 MB\n\nThere was 1 error:\n\n1) MutationDemoTest\\StorageQuotaTest::testRemainingBytes\nError: Call to protected method MutationDemo\\Service\\StorageQuota::remainingBytes() from scope MutationDemoTest\\StorageQuotaTest\n\n\/app\/test\/MutationDemoTest\/StorageQuotaTest.php:25\n\nERRORS!\nTests: 3, Assertions: 2, Errors: 1."
+      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.3f3a3592062d732df80fd0309611fc18.infection.xml\n\n..E                                                                 3 \/ 3 (100%)\n\nTime: 00:00.069, Memory: 10.00 MB\n\nThere was 1 error:\n\n1) MutationDemoTest\\StorageQuotaTest::testRemainingBytes\nError: Call to protected method MutationDemo\\Service\\StorageQuota::remainingBytes() from scope MutationDemoTest\\StorageQuotaTest\n\n\/app\/test\/MutationDemoTest\/StorageQuotaTest.php:25\n\nERRORS!\nTests: 3, Assertions: 2, Errors: 1."
     },
     {
       "id": "53ad7966a2a913adf0b25a1e4480b075",
@@ -364,7 +364,7 @@
         "originalStartLine": 21
       },
       "diff": "@@ @@\n\n     public function remainingBytes(int $usedBytes, int $limitBytes): int\n     {\n-        return max(0, $limitBytes - $usedBytes);\n+        return max(0, $limitBytes + $usedBytes);\n     }\n }",
-      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.53ad7966a2a913adf0b25a1e4480b075.infection.xml\n\n..F                                                                 3 \/ 3 (100%)\n\nTime: 00:00.032, Memory: 10.00 MB\n\nThere was 1 failure:\n\n1) MutationDemoTest\\StorageQuotaTest::testRemainingBytes\nFailed asserting that 130 is identical to 70.\n\n\/app\/test\/MutationDemoTest\/StorageQuotaTest.php:25\n\nFAILURES!\nTests: 3, Assertions: 3, Failures: 1."
+      "processOutput": "PHPUnit 11.5.58 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.37\nConfiguration: \/tmp\/infection\/phpunitConfiguration.53ad7966a2a913adf0b25a1e4480b075.infection.xml\n\n..F                                                                 3 \/ 3 (100%)\n\nTime: 00:00.073, Memory: 10.00 MB\n\nThere was 1 failure:\n\n1) MutationDemoTest\\StorageQuotaTest::testRemainingBytes\nFailed asserting that 130 is identical to 70.\n\n\/app\/test\/MutationDemoTest\/StorageQuotaTest.php:25\n\nFAILURES!\nTests: 3, Assertions: 3, Failures: 1."
     }
   ],
   "killedByStaticAnalysis": [],

@@ -36,6 +36,8 @@ The table is generated from [`sources.json`](sources.json) (`make generate`). A 
 | [Skills CLI (vercel-labs/skills)](https://github.com/vercel-labs/skills) | github-repo | releases, 4 file(s) | v1.10.1 (2026-12-10) | `repo` |
 | [Infection (PHP mutation testing)](https://infection.github.io/) | github-repo | releases, 7 file(s) | 0.35.15 (2026-12-10) | `omeka-s-mutation-testing` |
 | [StrykerJS (JavaScript mutation testing)](https://stryker-mutator.io/docs/stryker-js/introduction/) | github-repo | releases, 6 file(s) | v10.1.1 (2026-12-10) | `omeka-s-mutation-testing` |
+| [Pest (PHP testing framework, built-in mutation testing)](https://pestphp.com/docs/mutation-testing) | github-repo | releases, 1 file(s) | v5.4.0 (2026-12-10) | `omeka-s-mutation-testing` |
+| [Pest documentation: mutation testing](https://pestphp.com/docs/mutation-testing) | github-repo | `5.x` head, 1 file(s) | 6e368f6 (2026-12-10) | `omeka-s-mutation-testing` |
 
 <!-- sources:end -->
 

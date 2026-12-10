@@ -13,6 +13,8 @@ Verified for this skill on 2026-12-10 with Infection 0.35.15, PHPUnit 11.5.58, P
 
 ## Install (needs the user's approval)
 
+Only when `vendor/bin/infection` is missing, and only after the user agrees, because it changes `composer.json` and `composer.lock`. Never fetch a phar or run a global Infection instead; if the project already declares it, install from its lockfile (`composer install`) after approval rather than `composer require`.
+
 ```bash
 composer require --dev infection/infection
 ```
@@ -78,7 +80,7 @@ All run from the module root (or inside the project's test container). Options c
 | Only changed lines | `--git-diff-lines --git-diff-base=main` (needs a git repository; `--git-diff-filter=AM` for whole changed files) | verified |
 | Re-run one mutant | `--id=<mutant id from the JSON log>` (repeat for several) | verified (1 mutant) |
 | Reuse a coverage run | `phpunit --coverage-xml=build/coverage/coverage-xml --log-junit=build/coverage/junit.xml`, then `infection --coverage=build/coverage --skip-initial-tests` | verified |
-| Include uncovered code | `--with-uncovered` | verified |
+| Include uncovered code | `--with-uncovered`. **Use it on every run you compare** (baseline and improved) | verified |
 | Text and JSON reports | `--logger-text=PATH --logger-json=PATH` | verified |
 | Fail below a score | `--min-msi=N --min-covered-msi=M` | from `--help` |
 | Treat timeouts as escaped | `--with-timeouts` (`timeoutsAsEscaped` in config) | from `--help` |
@@ -106,6 +108,12 @@ mutation code coverage = (tested - not covered) / tested
 ```
 
 Timeouts are in the numerator unless `timeoutsAsEscaped` is set.
+
+`killedCount` is mutants killed by tests; `killedByStaticAnalysisCount` is separate (it needs a configured static analysis tool, which was not run here: the key and the formula were read from `src/Reporter/JsonReporter.php` and `Calculator.php`). The MSI above credits static-analysis kills, errors and timeouts alike. For a view of the tests only, the summary script also reports a **test-kill score**: killed by tests / (killed by tests + escaped + not covered), with the covered variant leaving out not-covered mutants. Reproduced on the weak fixture: MSI 52.94 and test-kill 52.94 (nothing but tests kills there, and no static analysis tool was configured), so the two only diverge when static analysis, errors or timeouts exist.
+
+### Comparable runs
+
+A before and after comparison needs the same scope and flags: the same `source.directories` and excludes, the same mutators, thresholds and `--threads`, the same `timeout`/`--with-timeouts` setting, **`--with-uncovered` on both**, no `--filter`, `--id` or `--git-diff-*` on either (a narrowed run is partial, not a project score). Reproduced on the fixture with `--with-uncovered` and identical flags and configuration on both runs: weak 34 mutants, MSI 52.94, covered MSI 62.07; improved 34 mutants, 33 killed, MSI 97.06. The same weak suite without the flag has only 29 mutants and MSI 62.07, so a comparison that mixed the two would claim a smaller gain than was made, and one that left the flag off on both sides would hide that the first improved suite still never ran a whole listener (3 uncovered mutants: with the flag its MSI was 88.24, without it 96.77).
 
 ## Docker and Docker Compose
 

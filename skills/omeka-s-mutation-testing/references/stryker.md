@@ -23,9 +23,19 @@ WARN PluginLoader Error during loading "@stryker-mutator/mocha-runner" plugin:
 ERROR Stryker ... Cannot find TestRunner plugin "mocha". In fact, no TestRunner plugins were loaded.
 ```
 
-If you meet it, run `npx stryker run --logLevel debug` to see the real load error, and use Mocha 11 (verified) or a newer Stryker release if one fixes it. Do not change the project's Mocha version without asking.
+If you meet it, run `npx --no-install stryker run --logLevel debug` to see the real load error, and use Mocha 11 (verified) or a newer Stryker release if one fixes it. Do not change the project's Mocha version without asking.
 
-Package managers: only npm was run here. The configuration is the same with pnpm, Yarn or Bun, but invoke the locally installed binary with the project's manager (`npx`, `pnpm exec`, `yarn`, `bunx`) and keep its lockfile. Do not download a newer Stryker than the project pins just to run it. Plugins named `@stryker-mutator/*` in `node_modules` are loaded automatically (verified with debug logging).
+Package managers: only npm ran Stryker here. The configuration is the same with pnpm, Yarn or Bun. Run the **locally installed** binary with the project's manager and keep its lockfile. Forms that cannot download:
+
+| Manager | Command prefix | Status |
+| --- | --- | --- |
+| npm | `npx --no-install stryker` | verified to refuse and install nothing when Stryker is missing |
+| pnpm | `pnpm exec stryker` | documented (puts `node_modules/.bin` on `PATH`; `pnpm dlx` is the downloader) |
+| Yarn (classic or Berry, also Plug'n'Play) | `yarn run stryker` | documented (`yarn dlx` is the downloader; `yarn run` resolves only the project's own dependencies) |
+| Bun | `bun run stryker`, or `bunx --no-install stryker` | `bunx --no-install` verified to refuse when missing; `bun run` on a missing name fails with "Script not found" |
+| any, with `node_modules` | `node_modules/.bin/stryker` | verified path form |
+
+**Do not use** `npx stryker` without `--no-install`, `bunx stryker`, `pnpm dlx` or `yarn dlx`: they fetch a package when the binary is absent (and `npx stryker` once resolved to an unrelated package named `stryker`). `npm exec --no-install` is also not safe: npm 11.21.3 printed "Unknown cli config --install" and installed the missing package (`npm exec --no` and `npx --no-install` refuse). If the binary is missing, stop and ask before installing dependencies with the lockfile's manager (`npm ci`, `pnpm install --frozen-lockfile`, `yarn install --immutable`, `bun install --frozen-lockfile`; the last three flags are documented, not run here). Plugins named `@stryker-mutator/*` in `node_modules` are loaded automatically (verified with debug logging).
 
 Module format: ESM (`"type": "module"`) with Vitest and CommonJS with Jest and Mocha were verified. Keep the project's format.
 
@@ -66,13 +76,15 @@ TypeScript projects keep their `tsconfig.json`; type checking of mutants needs t
 
 | Goal | Command | Status |
 | --- | --- | --- |
-| Prove the setup without mutating | `npx stryker run --dryRunOnly` | verified |
-| Full run | `npx stryker run` | verified |
-| Incremental run | `npx stryker run --incremental` (default file `reports/stryker-incremental.json`, `--incrementalFile` to change) | verified |
-| Force all mutants again | `npx stryker run --incremental --force` | verified |
-| One file or a line range | `npx stryker run --mutate "asset/js/pagination.js:11-18"` | verified |
+| Prove the setup without mutating | `npx --no-install stryker run --dryRunOnly` | verified |
+| Full run | `npx --no-install stryker run` | verified |
+| Incremental run | `npx --no-install stryker run --incremental` (default file `reports/stryker-incremental.json`, `--incrementalFile` to change) | verified |
+| Force all mutants again | `npx --no-install stryker run --incremental --force` | verified |
+| One file or a line range | `npx --no-install stryker run --mutate "asset/js/pagination.js:11-18"` | verified (a range is **partial**, see below) |
 | Several worker processes | `-c 2` or `--concurrency 2` | from `--help` |
 | Debug plugin or sandbox problems | `--logLevel debug` | verified |
+
+**A range holds several mutants.** `file.js:11-18` mutated 11 mutants in the fixture, not one. To check that a particular survivor is now killed, find it in the range run's report by file, line, mutator and replacement (the summary script prints those and an exact original-versus-mutated pair) and look at its own status; the range's overall score proves nothing about it. The range run is also **not a project score**: pass `--partial` to the summary script.
 
 Incremental mode (verified, rules documented at <https://stryker-mutator.io/docs/stryker-js/incremental/>): the first run says "No incremental result file found ... a full mutation testing run will be performed". A second run with nothing changed reported "32 of 32 mutant result(s) are reused". Documented reuse rules: a killed mutant is reused while its killing test still exists unchanged; a mutant that was not killed is reused while no new test covers it and no tests changed.
 
@@ -82,7 +94,7 @@ Sandbox: Stryker copies the project to `.stryker-tmp` and runs the tests there; 
 
 ## Reading the report
 
-The JSON report (`schemaVersion` 1.0) has `files` (each with `source` and `mutants`), `thresholds`, `testFiles`, `config` and `framework`. Each mutant has `id`, `mutatorName`, `replacement`, `status`, `location`, `coveredBy`, `killedBy` and `static`. Statuses: `Killed`, `Survived`, `NoCoverage`, `Timeout`, `RuntimeError`, `CompileError`, `Ignored`, `Pending`.
+The JSON report (`schemaVersion` 1.0) has `files` (each with `source` and `mutants`), `thresholds`, `testFiles`, `config` and `framework`. Each mutant has `id`, `mutatorName`, `replacement`, `status`, `location` (1-based line and column, end column exclusive: checked against every mutant in the fixture), `coveredBy`, `killedBy` and `static`. `replacement` replaces only the mutated span, not the whole line, so the summary script slices that exact span from `source` to print `- original` / `+ mutated`; when a location is unusable it prints the line excerpt and says it is an excerpt, not an exact diff. Statuses: `Killed`, `Survived`, `NoCoverage`, `Timeout`, `RuntimeError`, `CompileError`, `Ignored`, `Pending`.
 
 Score definitions (documented at <https://stryker-mutator.io/docs/mutation-testing-elements/mutant-states-and-metrics/>, and matching the verified runs: 19 killed, 10 survived, 3 no coverage gave 59.38 and 65.52):
 
@@ -95,6 +107,8 @@ score on covered code  = detected / covered
 ```
 
 Ignored mutants do not count against the score but stay visible.
+
+The summary script adds a **test-kill score**, killed / (killed + survived + no coverage), which leaves timeouts, runtime errors and compile errors out. A `Pending` mutant means the run did not finish, and a status the script does not know is reported and excluded: either makes the result not definitive.
 
 ## Suppressing a mutant (needs the user's approval)
 

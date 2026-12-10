@@ -34,4 +34,20 @@ class ModuleWiringTest extends TestCase
     {
         $this->assertSame(5242880, (new Module())->getConfig()['mutation_demo']['max_upload_bytes']);
     }
+
+    public function testUploadListenerExplicitlyKeepsPropagationGoing(): void
+    {
+        $event = new class {
+            public array $calls = [];
+
+            public function stopPropagation(bool $flag): void
+            {
+                $this->calls[] = $flag;
+            }
+        };
+
+        (new Module())->checkUpload($event);
+
+        $this->assertSame([false], $event->calls);
+    }
 }

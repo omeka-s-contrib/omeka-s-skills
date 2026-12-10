@@ -6,6 +6,7 @@ Docker or the network.
 """
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -59,13 +60,30 @@ class SummarizeInfectionTests(unittest.TestCase):
         )
 
     def test_improved_run_leaves_one_equivalent_survivor(self):
-        result = summarize("infection-improved.json")
+        result = summarize("infection-improved-with-uncovered.json")
         survivors = [m for m in result["mutants"] if m["status"] == "survived"]
         self.assertEqual(
             [(m["file"], m["line"], m["mutator"]) for m in survivors],
             [("src/Acl/UploadPolicy.php", 14, "ReturnRemoval")],
         )
-        self.assertEqual(result["counts"]["killed"], 30)
+        self.assertEqual((result["counts"]["killed"], result["counts"]["not_covered"]), (33, 0))
+        self.assertEqual(result["scores"]["native_msi"], 97.06)
+
+    def test_before_and_after_use_the_same_scope(self):
+        """Both runs used --with-uncovered, so the denominators are the same mutants and the comparison is fair."""
+        weak = summarize("infection-weak-with-uncovered.json")
+        improved = summarize("infection-improved-with-uncovered.json")
+        self.assertEqual(weak["counts"]["total"], improved["counts"]["total"])
+        self.assertEqual(
+            {(m["file"], m["line"], m["mutator"]) for m in weak["mutants"]},
+            {(m["file"], m["line"], m["mutator"]) for m in improved["mutants"]},
+        )
+        self.assertEqual(weak["scores"]["msi_denominator"], improved["scores"]["msi_denominator"])
+        self.assertGreater(improved["scores"]["native_msi"], weak["scores"]["native_msi"])
+        # the default-scope weak run is NOT comparable: fewer mutants, flattering score
+        default = summarize("infection-weak.json")
+        self.assertLess(default["counts"]["total"], weak["counts"]["total"])
+        self.assertGreater(default["scores"]["native_msi"], weak["scores"]["native_msi"])
 
     def test_native_status_is_preserved(self):
         result = summarize("infection-weak.json")
@@ -204,6 +222,294 @@ class SummarizeRobustnessTests(TempDirTestCase):
         self.assertIn("denominator 29", text)
 
 
+def infection_data(
+    killed=0, sa=0, escaped=0, uncovered=0, timed_out=0, errors=0, syntax=0, ignored=0, skipped=0, **override
+):
+    """A synthetic Infection JSON log with consistent counters (the keys are the real ones, read from JsonReporter)."""
+
+    def mutant(index, label):
+        return {
+            "id": "%s%d" % (label, index),
+            "mutator": {
+                "mutatorName": "Plus",
+                "originalFilePath": "/app/src/Service/StorageQuota.php",
+                "originalStartLine": 10,
+                "originalSourceCode": "<?php\nclass A {\n function f() {\n return 1 + 1;\n }\n}\n",
+            },
+            "diff": "--- a\n+++ b\n@@ -1 +1 @@\n- return 1 + 1;\n+ return 1 - 1;\n",
+        }
+
+    groups = {
+        "killed": killed,
+        "killedByStaticAnalysis": sa,
+        "escaped": escaped,
+        "uncovered": uncovered,
+        "timeouted": timed_out,
+        "errored": errors,
+        "syntaxErrors": syntax,
+        "ignored": ignored,
+    }
+    data = {name: [mutant(i, name) for i in range(n)] for name, n in groups.items()}
+    total = sum(groups.values()) + skipped
+    tested = total - skipped - ignored
+    detected = killed + sa + errors + syntax + timed_out
+    stats = {
+        "totalMutantsCount": total,
+        "killedCount": killed,
+        "killedByStaticAnalysisCount": sa,
+        "escapedCount": escaped,
+        "notCoveredCount": uncovered,
+        "timeOutCount": timed_out,
+        "errorCount": errors,
+        "syntaxErrorCount": syntax,
+        "ignoredCount": ignored,
+        "skippedCount": skipped,
+        "msi": round(100.0 * detected / tested, 2) if tested else 0,
+        "coveredCodeMsi": round(100.0 * detected / (tested - uncovered), 2) if tested - uncovered else 0,
+        "mutationCodeCoverage": 100,
+    }
+    data["stats"] = stats
+    data.update(override)
+    return data
+
+
+def stryker_mutant(index, status, line=1, mutator="EqualityOperator", replacement="a !== b"):
+    return {
+        "id": str(index),
+        "mutatorName": mutator,
+        "replacement": replacement,
+        "status": status,
+        "location": {"start": {"line": line, "column": 4}, "end": {"line": line, "column": 10}},
+    }
+
+
+def stryker_data(statuses, source="x\nif (a === b) {}\n", **extra):
+    mutants = [stryker_mutant(i, st, line=2) for i, st in enumerate(statuses)]
+    data = {"schemaVersion": "1.0", "files": {"a.js": {"source": source, "mutants": mutants}}}
+    data.update(extra)
+    return data
+
+
+class ScoreSeparationTests(TempDirTestCase):
+    def summarize(self, data, *extra):
+        path = self.write("r.json", json.dumps(data))
+        done = run(SUMMARIZE, str(path), "--format", "json", *extra)
+        self.assertIn(done.returncode, (0, 3), done.stderr)
+        return json.loads(done.stdout)
+
+    def test_static_analysis_kills_are_not_test_kills(self):
+        result = self.summarize(infection_data(killed=2, sa=6, escaped=2))
+        counts, scores = result["counts"], result["scores"]
+        self.assertEqual((counts["killed"], counts["killed_by_static_analysis"]), (2, 6))
+        self.assertEqual(scores["native_msi"], 80.0)  # (2 + 6) / 10: the engine's own number is preserved
+        self.assertEqual(scores["recomputed_msi"], 80.0)
+        self.assertEqual(scores["test_kill_score"], 50.0)  # 2 / (2 + 2): assertion-only
+        self.assertEqual(scores["test_kill_denominator"], 4)
+        self.assertTrue(any("mostly static-analysis" in w for w in result["warnings"]))
+        self.assertTrue(result["definitive"], result["problems"])
+
+    def test_harness_check_ignores_static_analysis_kills(self):
+        result = self.summarize(infection_data(killed=0, sa=5, escaped=1))
+        warning = " ".join(result["warnings"])
+        self.assertIn("No mutant was killed by a failing test", warning)
+        self.assertIn("Static analysis killed 5", warning)
+
+    def test_timeouts_and_errors_are_neither_credit_nor_penalty_for_test_kills(self):
+        result = self.summarize(infection_data(killed=3, escaped=1, uncovered=1, timed_out=2, errors=1, syntax=1))
+        scores = result["scores"]
+        self.assertEqual(scores["test_kill_score"], 60.0)  # 3 / (3 + 1 + 1)
+        self.assertEqual(scores["covered_test_kill_score"], 75.0)  # 3 / (3 + 1)
+        self.assertEqual(
+            scores["native_msi"], round(100.0 * 7 / 9, 2)
+        )  # tests + timeouts + errors all count in the MSI
+        self.assertEqual(scores["test_kill_formula"], "killed by tests / (killed by tests + survived + not covered)")
+
+    def test_stryker_timeouts_and_compile_errors_do_not_count_as_test_kills(self):
+        result = self.summarize(
+            stryker_data(["Killed", "Timeout", "CompileError", "RuntimeError", "Survived", "NoCoverage"])
+        )
+        scores = result["scores"]
+        self.assertEqual(
+            scores["recomputed_msi"], 50.0
+        )  # (killed + timeout) / (killed + timeout + survived + no coverage)
+        self.assertEqual(scores["test_kill_score"], round(100.0 / 3, 2))  # 1 / (1 + 1 + 1)
+        self.assertEqual(result["counts"]["killed_by_static_analysis"], 0)
+
+    def test_real_reports_are_unchanged_by_the_split(self):
+        weak = summarize("infection-weak-with-uncovered.json")
+        self.assertEqual(weak["scores"]["native_msi"], 52.94)
+        self.assertEqual(weak["scores"]["test_kill_score"], 52.94)
+        self.assertEqual(weak["scores"]["covered_test_kill_score"], 62.07)
+
+
+class ReportIntegrityTests(TempDirTestCase):
+    def summarize(self, data, *extra, expect=(0, 3)):
+        path = self.write("r.json", json.dumps(data))
+        done = run(SUMMARIZE, str(path), "--format", "json", *extra)
+        self.assertIn(done.returncode, expect, done.stderr)
+        return json.loads(done.stdout), path
+
+    def kinds(self, result):
+        return {p["kind"] for p in result["problems"]}
+
+    def test_complete_report_is_definitive(self):
+        result, _ = self.summarize(infection_data(killed=4, escaped=1, uncovered=1))
+        self.assertTrue(result["definitive"])
+        self.assertEqual(result["problems"], [])
+
+    def test_listed_mutants_that_disagree_with_the_counters(self):
+        data = infection_data(killed=3, escaped=2)
+        data["escaped"].pop()  # the log lists one fewer than stats.escapedCount
+        result, _ = self.summarize(data)
+        self.assertFalse(result["definitive"])
+        self.assertIn("inconsistent", self.kinds(result))
+
+    def test_counters_that_do_not_add_up(self):
+        data = infection_data(killed=3, escaped=2)
+        data["stats"]["totalMutantsCount"] = 9
+        result, _ = self.summarize(data)
+        self.assertIn("inconsistent", self.kinds(result))
+        self.assertTrue(any("add up" in p["text"] for p in result["problems"]))
+
+    def test_missing_stats_and_missing_lists_are_incomplete(self):
+        data = infection_data(killed=3, escaped=2)
+        del data["stats"]["killedCount"]
+        del data["uncovered"]
+        result, _ = self.summarize(data)
+        self.assertEqual(self.kinds(result), {"incomplete"})
+
+    def test_no_tested_mutants_has_no_denominator(self):
+        result, _ = self.summarize(infection_data(ignored=4))
+        self.assertIn("invalid", self.kinds(result))
+        self.assertIsNone(result["scores"]["recomputed_msi"])
+        self.assertFalse(result["definitive"])
+
+    def test_everything_uncovered_has_no_covered_denominator(self):
+        result, _ = self.summarize(infection_data(uncovered=3))
+        self.assertTrue(any("covered-code score has no denominator" in p["text"] for p in result["problems"]))
+        self.assertIsNone(result["scores"]["recomputed_covered_msi"])
+
+    def test_pending_mutants_mean_the_run_did_not_finish(self):
+        result, _ = self.summarize(stryker_data(["Killed", "Killed", "Pending", "Survived"]))
+        self.assertFalse(result["definitive"])
+        self.assertEqual(result["counts"]["pending"], 1)
+        self.assertTrue(any("Pending" in p["text"] for p in result["problems"]))
+
+    def test_unknown_status_is_reported_not_guessed(self):
+        result, _ = self.summarize(stryker_data(["Killed", "Survived", "Exploded"]))
+        self.assertEqual(result["counts"]["unknown"], 1)
+        self.assertTrue(any("Exploded" in p["text"] for p in result["problems"]))
+        self.assertEqual({m["native_status"] for m in result["mutants"]}, {"Killed", "Survived", "Exploded"})
+        self.assertEqual(result["scores"]["msi_denominator"], 2)  # the unknown one is excluded, and said so
+
+    def test_missing_status_and_duplicate_ids(self):
+        data = stryker_data(["Killed", "Survived"])
+        del data["files"]["a.js"]["mutants"][0]["status"]
+        data["files"]["a.js"]["mutants"].append(dict(data["files"]["a.js"]["mutants"][1]))
+        result, _ = self.summarize(data)
+        self.assertEqual(self.kinds(result), {"incomplete", "inconsistent"})
+
+    def test_unverified_schema_version(self):
+        result, _ = self.summarize(stryker_data(["Killed", "Survived"], schemaVersion="2.0"))
+        self.assertTrue(any("schemaVersion" in p["text"] for p in result["problems"]))
+
+    def test_stryker_line_range_and_dry_run_are_not_project_scores(self):
+        ranged, _ = self.summarize(stryker_data(["Killed", "Survived"], config={"mutate": ["asset/js/a.js:11-18"]}))
+        self.assertIn("partial", self.kinds(ranged))
+        dry, _ = self.summarize(stryker_data(["Killed"], config={"dryRunOnly": True}))
+        self.assertIn("incomplete", self.kinds(dry))
+        whole, _ = self.summarize(stryker_data(["Killed", "Survived"], config={"mutate": ["asset/js/**/*.js"]}))
+        self.assertTrue(whole["definitive"])
+
+    def test_partial_flag_for_filtered_runs(self):
+        result, _ = self.summarize(infection_data(killed=1), "--partial")
+        self.assertEqual(self.kinds(result), {"partial"})
+
+    def test_report_older_than_the_run_is_stale(self):
+        path = self.write("r.json", json.dumps(infection_data(killed=2, escaped=1)))
+        os.utime(str(path), (1_000_000, 1_000_000))
+        done = run(SUMMARIZE, str(path), "--format", "json", "--run-started", "1000100")
+        result = json.loads(done.stdout)
+        self.assertEqual({p["kind"] for p in result["problems"]}, {"stale"})
+        self.assertFalse(result["definitive"])
+        fresh = json.loads(run(SUMMARIZE, str(path), "--format", "json", "--run-started", "999000").stdout)
+        self.assertTrue(fresh["definitive"])
+
+    def test_report_older_than_the_sources_is_stale(self):
+        path = self.write("project/.infection/log.json", json.dumps(infection_data(killed=2, escaped=1)))
+        source = self.write("project/src/Quota.php", "<?php\n")
+        os.utime(str(path), (1_000_000, 1_000_000))
+        os.utime(str(source), (1_000_500, 1_000_500))
+        result = json.loads(run(SUMMARIZE, str(path), "--format", "json", "--root", str(self.tmp / "project")).stdout)
+        self.assertTrue(any("src/Quota.php" in p["text"] and p["kind"] == "stale" for p in result["problems"]))
+
+    def test_text_output_marks_scores_provisional_and_strict_exits_3(self):
+        path = self.write("r.json", json.dumps(stryker_data(["Killed", "Pending"])))
+        text = run(SUMMARIZE, str(path))
+        self.assertEqual(text.returncode, 0)
+        self.assertIn("RESULT NOT DEFINITIVE", text.stdout)
+        self.assertIn("mutation score (PROVISIONAL)", text.stdout)
+        self.assertEqual(run(SUMMARIZE, str(path), "--strict").returncode, 3)
+        good = self.write("g.json", json.dumps(stryker_data(["Killed", "Survived"])))
+        self.assertEqual(run(SUMMARIZE, str(good), "--strict").returncode, 0)
+        self.assertNotIn("PROVISIONAL", run(SUMMARIZE, str(good)).stdout)
+
+    def test_native_statuses_survive_the_mapping(self):
+        result, _ = self.summarize(
+            infection_data(killed=1, sa=1, escaped=1, uncovered=1, timed_out=1, errors=1, syntax=1)
+        )
+        self.assertEqual(
+            {m["native_status"] for m in result["mutants"]},
+            {
+                "killed by tests",
+                "killed by static analysis",
+                "escaped",
+                "not covered",
+                "timed out",
+                "errored",
+                "syntax error",
+            },
+        )
+
+
+class StrykerDiffTests(TempDirTestCase):
+    def summarize(self, data):
+        path = self.write("r.json", json.dumps(data))
+        return json.loads(run(SUMMARIZE, str(path), "--format", "json").stdout)
+
+    def test_diff_is_the_exact_mutated_span(self):
+        mutant = stryker_mutant(0, "Survived", line=2, replacement="a !== b")
+        mutant["location"] = {"start": {"line": 2, "column": 5}, "end": {"line": 2, "column": 12}}
+        data = {"schemaVersion": "1.0", "files": {"a.js": {"source": "x\nif (a === b) {}\n", "mutants": [mutant]}}}
+        found = self.summarize(data)["mutants"][0]
+        self.assertEqual(found["diff"], "- a === b\n+ a !== b")
+        self.assertTrue(found["diff_kind"].startswith("exact"))
+
+    def test_multi_line_span(self):
+        mutant = stryker_mutant(0, "Killed", replacement="{}")
+        mutant["location"] = {"start": {"line": 2, "column": 8}, "end": {"line": 4, "column": 2}}
+        source = "x\nif (a) {\n  b();\n}\n"
+        found = self.summarize({"schemaVersion": "1.0", "files": {"a.js": {"source": source, "mutants": [mutant]}}})[
+            "mutants"
+        ][0]
+        self.assertEqual(found["diff"], "- {\n  b();\n}\n+ {}")
+
+    def test_unusable_location_falls_back_to_a_labelled_excerpt(self):
+        mutant = stryker_mutant(0, "Survived")
+        mutant["location"] = {"start": {"line": 2}, "end": {"line": 2}}  # no columns
+        data = {"schemaVersion": "1.0", "files": {"a.js": {"source": "x\nif (a === b) {}\n", "mutants": [mutant]}}}
+        found = self.summarize(data)["mutants"][0]
+        self.assertIn("excerpt", found["diff_kind"])
+        self.assertIn("not an exact diff", found["diff_kind"])
+
+    def test_every_captured_mutant_has_an_exact_span(self):
+        result = summarize("stryker-weak.json")
+        self.assertTrue(result["mutants"])
+        self.assertTrue(all(m["diff_kind"].startswith("exact") for m in result["mutants"]))
+        by_id = {m["id"]: m for m in result["mutants"]}
+        self.assertEqual(by_id["3"]["diff"], "- perPage < 1\n+ perPage <= 1")
+
+
 class DetectSetupTests(TempDirTestCase):
     def detect(self, root):
         done = run(DETECT, str(root), "--json")
@@ -279,6 +585,157 @@ class DetectSetupTests(TempDirTestCase):
 
     def test_missing_directory(self):
         self.assertEqual(run(DETECT, str(self.tmp / "nope")).returncode, 2)
+
+
+class PestDetectionTests(TempDirTestCase):
+    def module(self, composer=None, lock=None, tests=None):
+        self.write("config/module.ini", '[info]\nname = "M"\n')
+        self.write("Module.php", "<?php\n")
+        self.write("composer.json", json.dumps(composer or {"require-dev": {"pestphp/pest": "^3.0"}}))
+        if lock is not None:
+            self.write("composer.lock", json.dumps({"packages": [], "packages-dev": lock}))
+        for name, text in (tests or {"tests/ExampleTest.php": "<?php\nit('works', function () {});\n"}).items():
+            self.write(name, text)
+
+    def detect(self):
+        done = run(DETECT, str(self.tmp), "--json")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return json.loads(done.stdout)
+
+    def test_existing_pest_3_without_infection_uses_pest(self):
+        self.module(lock=[{"name": "pestphp/pest", "version": "3.8.7"}])
+        php = self.detect()["php"]
+        self.assertEqual(php["engine"]["recommended"], "pest")
+        self.assertTrue(php["pest_mutation_capable"])
+        self.assertEqual(php["pest_version"], "3.8.7")
+        self.assertEqual(php["pest_test_files"], 1)
+
+    def test_infection_is_kept_when_both_are_present(self):
+        self.module(
+            composer={"require-dev": {"pestphp/pest": "^3.0", "infection/infection": "^0.35"}},
+            lock=[{"name": "pestphp/pest", "version": "3.8.7"}],
+        )
+        self.write("infection.json5", "{}")
+        report = self.detect()
+        self.assertEqual(report["php"]["engine"]["recommended"], "infection")
+        self.assertIn("never be mixed", report["php"]["engine"]["reason"])
+
+    def test_existing_infection_config_wins_even_without_the_package(self):
+        self.module(lock=[{"name": "pestphp/pest", "version": "3.8.7"}])
+        self.write("infection.json5", "{}")
+        self.assertEqual(self.detect()["php"]["engine"]["recommended"], "infection")
+
+    def test_pest_2_is_not_capable_and_is_not_upgraded(self):
+        self.module(
+            composer={"require-dev": {"pestphp/pest": "^2.0"}}, lock=[{"name": "pestphp/pest", "version": "2.36.0"}]
+        )
+        report = self.detect()
+        self.assertFalse(report["php"]["pest_mutation_capable"])
+        self.assertEqual(report["php"]["engine"]["recommended"], "infection")
+        self.assertTrue(any("Do not upgrade Pest" in n for n in report["notes"]))
+
+    def test_plain_phpunit_project_defaults_to_infection(self):
+        self.module(
+            composer={"require-dev": {"phpunit/phpunit": "^11"}},
+            tests={"tests/FooTest.php": "<?php\nclass FooTest extends \\PHPUnit\\Framework\\TestCase {}\n"},
+        )
+        php = self.detect()["php"]
+        self.assertEqual(php["engine"]["recommended"], "infection")
+        self.assertFalse(php["pest_declared"])
+        self.assertIsNone(php["pest_mutation_capable"])
+
+    def test_phpunit_classes_under_pest_are_never_converted(self):
+        self.module(
+            lock=[{"name": "pestphp/pest", "version": "3.8.7"}],
+            tests={"tests/FooTest.php": "<?php\nclass FooTest extends \\PHPUnit\\Framework\\TestCase {}\n"},
+        )
+        report = self.detect()
+        self.assertEqual(report["php"]["phpunit_class_test_files"], 1)
+        self.assertTrue(any("never convert" in n for n in report["notes"]))
+
+    def test_scoping_calls_are_counted_and_missing_ones_explained(self):
+        self.module(lock=[{"name": "pestphp/pest", "version": "3.8.7"}])
+        self.assertEqual(self.detect()["php"]["pest_scoping_calls"], 0)
+        self.assertTrue(any("covers() or mutates()" in n for n in self.detect()["notes"]))
+        self.write("tests/ScopedTest.php", "<?php\ncovers(Foo::class);\nmutates(Bar::class);\n")
+        self.assertEqual(self.detect()["php"]["pest_scoping_calls"], 2)
+
+    def test_existing_mutation_scripts_are_reported(self):
+        self.module(
+            composer={"require-dev": {"pestphp/pest": "^3.0"}, "scripts": {"test:mutate": "pest --mutate --parallel"}}
+        )
+        self.assertEqual(self.detect()["php"]["composer_mutation_scripts"], ["test:mutate"])
+
+    def test_missing_binary_is_reported_not_fetched(self):
+        self.module(lock=[{"name": "pestphp/pest", "version": "3.8.7"}])
+        self.assertTrue(any("vendor/bin/pest is missing" in n for n in self.detect()["notes"]))
+
+
+class LocalBinaryTests(TempDirTestCase):
+    FORBIDDEN = re.compile(r"\bdlx\b|\bbunx\b(?! --no-install)|\bnpx stryker\b|(?<!p)npm exec")
+
+    def theme(self, lockfile, installed=True, extra_package=None):
+        package = {"devDependencies": {"vitest": "^5", "@stryker-mutator/core": "10.1.1"}}
+        package.update(extra_package or {})
+        self.write("package.json", json.dumps(package))
+        self.write("config/theme.ini", '[info]\nname = "T"\n')
+        if lockfile:
+            self.write(lockfile, "")
+        if installed:
+            self.write("node_modules/.bin/stryker", "#!/bin/sh\n", executable=True)
+
+    def detect(self):
+        done = run(DETECT, str(self.tmp), "--json")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return json.loads(done.stdout)
+
+    def test_commands_follow_the_lockfile_and_never_download(self):
+        for lockfile, expected in (
+            ("package-lock.json", "npx --no-install stryker"),
+            ("pnpm-lock.yaml", "pnpm exec stryker"),
+            ("yarn.lock", "yarn run stryker"),
+            ("bun.lock", "bun run stryker"),
+            ("bun.lockb", "bun run stryker"),
+        ):
+            with self.subTest(lockfile=lockfile):
+                for child in list(self.tmp.iterdir()):
+                    subprocess.run(["rm", "-rf", str(child)], check=True)
+                self.theme(lockfile)
+                command = self.detect()["js"]["stryker_command"]
+                self.assertEqual(command, expected)
+                self.assertIsNone(self.FORBIDDEN.search(command), command)
+
+    def test_unknown_manager_falls_back_to_the_installed_binary_path(self):
+        self.theme(None)
+        self.assertEqual(self.detect()["js"]["stryker_command"], "node_modules/.bin/stryker")
+
+    def test_declared_but_not_installed_is_reported_and_has_no_command(self):
+        self.theme("package-lock.json", installed=False)
+        report = self.detect()
+        self.assertIsNone(report["js"]["stryker_command"])
+        text = " ".join(report["notes"])
+        self.assertIn("not installed locally", text)
+        self.assertIn("Never use npx without --no-install", text)
+
+    def test_not_declared_means_install_needs_approval(self):
+        self.write("package.json", json.dumps({"devDependencies": {"vitest": "^5"}}))
+        self.write("package-lock.json", "")
+        report = self.detect()
+        self.assertIsNone(report["js"]["stryker_command"])
+        self.assertTrue(any("needs the user's approval" in n for n in report["notes"]))
+
+    def test_skill_documents_no_downloading_command_as_a_recommendation(self):
+        """Every mention of a downloading form must be a warning, not an instruction."""
+        for path in SKILL.rglob("*.md"):
+            for number, line in enumerate(path.read_text().splitlines(), 1):
+                if re.search(r"\bdlx\b|\bbunx stryker\b|\bnpx stryker\b|npm exec --no-install", line):
+                    self.assertRegex(
+                        line,
+                        r"(?i)do not|never|not safe|forms that|downloader|downloads|resolved to|fetch",
+                        "%s:%d recommends a downloading form: %s" % (path.name, number, line.strip()[:100]),
+                    )
+        commands = "\n".join(p.read_text() for p in SKILL.rglob("*.md"))
+        self.assertNotRegex(commands, r"(?m)^\s*npx stryker ")
 
 
 class FixtureAndSkillTests(unittest.TestCase):

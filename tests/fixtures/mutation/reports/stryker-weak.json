@@ -65,7 +65,7 @@
           "status": "Killed",
           "static": false,
           "testsCompleted": 1,
-          "duration": 5.89345800000001,
+          "duration": 4.263249999999971,
           "killedBy": ["0"],
           "coveredBy": ["0", "1"],
           "location": {
@@ -87,7 +87,7 @@
           "status": "Killed",
           "static": false,
           "testsCompleted": 1,
-          "duration": 6.403667000000041,
+          "duration": 3.6187499999999773,
           "killedBy": ["0"],
           "coveredBy": ["0", "1"],
           "location": {
@@ -108,27 +108,7 @@
           "status": "Survived",
           "static": false,
           "testsCompleted": 2,
-          "duration": 2.1714170000000195,
-          "coveredBy": ["0", "1"],
-          "location": {
-            "end": {
-              "column": 27,
-              "line": 5
-            },
-            "start": {
-              "column": 16,
-              "line": 5
-            }
-          }
-        },
-        {
-          "id": "3",
-          "mutatorName": "EqualityOperator",
-          "replacement": "perPage <= 1",
-          "status": "Survived",
-          "static": false,
-          "testsCompleted": 2,
-          "duration": 13.885834000000159,
+          "duration": 1.2953340000000253,
           "coveredBy": ["0", "1"],
           "location": {
             "end": {
@@ -149,8 +129,28 @@
           "status": "Killed",
           "static": false,
           "testsCompleted": 1,
-          "duration": 7.513208000000077,
+          "duration": 3.8010000000000446,
           "killedBy": ["0"],
+          "coveredBy": ["0", "1"],
+          "location": {
+            "end": {
+              "column": 27,
+              "line": 5
+            },
+            "start": {
+              "column": 16,
+              "line": 5
+            }
+          }
+        },
+        {
+          "id": "3",
+          "mutatorName": "EqualityOperator",
+          "replacement": "perPage <= 1",
+          "status": "Survived",
+          "static": false,
+          "testsCompleted": 2,
+          "duration": 2.1780840000001263,
           "coveredBy": ["0", "1"],
           "location": {
             "end": {
@@ -171,7 +171,7 @@
           "status": "Killed",
           "static": false,
           "testsCompleted": 1,
-          "duration": 12.786415999999917,
+          "duration": 3.8885409999999183,
           "killedBy": ["0"],
           "coveredBy": ["0", "1"],
           "location": {
@@ -193,7 +193,7 @@
           "status": "Killed",
           "static": false,
           "testsCompleted": 1,
-          "duration": 9.789832999999817,
+          "duration": 3.0590409999999792,
           "killedBy": ["1"],
           "coveredBy": ["1"],
           "location": {
@@ -215,7 +215,7 @@
           "status": "Killed",
           "static": false,
           "testsCompleted": 1,
-          "duration": 32.92429199999992,
+          "duration": 3.785541000000194,
           "killedBy": ["1"],
           "coveredBy": ["1"],
           "location": {
@@ -237,7 +237,7 @@
           "status": "Killed",
           "static": false,
           "testsCompleted": 1,
-          "duration": 24.878042000000278,
+          "duration": 4.279542000000106,
           "killedBy": ["1"],
           "coveredBy": ["1"],
           "location": {
@@ -258,7 +258,7 @@
           "status": "Survived",
           "static": false,
           "testsCompleted": 1,
-          "duration": 2.5853329999999914,
+          "duration": 2.708958000000166,
           "coveredBy": ["1"],
           "location": {
             "end": {
@@ -278,7 +278,7 @@
           "status": "Survived",
           "static": false,
           "testsCompleted": 1,
-          "duration": 2.636250000000018,
+          "duration": 1.2249590000000126,
           "coveredBy": ["1"],
           "location": {
             "end": {
@@ -299,7 +299,7 @@
           "status": "Killed",
           "static": false,
           "testsCompleted": 1,
-          "duration": 7.915874999999687,
+          "duration": 3.801582999999937,
           "killedBy": ["1"],
           "coveredBy": ["1"],
           "location": {
@@ -321,7 +321,7 @@
           "status": "Killed",
           "static": false,
           "testsCompleted": 1,
-          "duration": 7.733124999999745,
+          "duration": 4.020582999999988,
           "killedBy": ["1"],
           "coveredBy": ["1"],
           "location": {
@@ -342,7 +342,7 @@
           "status": "Survived",
           "static": false,
           "testsCompleted": 1,
-          "duration": 4.503375000000233,
+          "duration": 1.1183329999998932,
           "coveredBy": ["1"],
           "location": {
             "end": {
@@ -362,7 +362,7 @@
           "status": "Survived",
           "static": false,
           "testsCompleted": 1,
-          "duration": 1.7698339999997188,
+          "duration": 1.9857079999999314,
           "coveredBy": ["1"],
           "location": {
             "end": {
@@ -383,7 +383,7 @@
           "status": "Killed",
           "static": false,
           "testsCompleted": 1,
-          "duration": 5.7129580000000715,
+          "duration": 4.023499999999785,
           "killedBy": ["1"],
           "coveredBy": ["1"],
           "location": {
@@ -405,7 +405,7 @@
           "status": "Killed",
           "static": false,
           "testsCompleted": 1,
-          "duration": 5.837166999999681,
+          "duration": 3.752082999999857,
           "killedBy": ["2"],
           "coveredBy": ["2", "3"],
           "location": {
@@ -427,7 +427,7 @@
           "status": "Killed",
           "static": false,
           "testsCompleted": 1,
-          "duration": 6.002375000000029,
+          "duration": 6.45270800000003,
           "killedBy": ["2"],
           "coveredBy": ["2", "3"],
           "location": {
@@ -449,7 +449,7 @@
           "status": "Killed",
           "static": false,
           "testsCompleted": 2,
-          "duration": 3.2426249999998618,
+          "duration": 2.4977920000001177,
           "killedBy": ["3"],
           "coveredBy": ["2", "3"],
           "location": {
@@ -471,7 +471,7 @@
           "status": "Killed",
           "static": false,
           "testsCompleted": 1,
-          "duration": 6.75020799999993,
+          "duration": 4.7716250000000855,
           "killedBy": ["2"],
           "coveredBy": ["2", "3"],
           "location": {
@@ -493,7 +493,7 @@
           "status": "Killed",
           "static": false,
           "testsCompleted": 1,
-          "duration": 6.1289160000001175,
+          "duration": 4.541249999999991,
           "killedBy": ["2"],
           "coveredBy": ["2", "3"],
           "location": {
@@ -515,7 +515,7 @@
           "status": "Killed",
           "static": false,
           "testsCompleted": 1,
-          "duration": 2.930833999999777,
+          "duration": 2.211041000000023,
           "killedBy": ["3"],
           "coveredBy": ["3"],
           "location": {
@@ -537,7 +537,7 @@
           "status": "Killed",
           "static": false,
           "testsCompleted": 1,
-          "duration": 5.901417000000038,
+          "duration": 4.292791999999963,
           "killedBy": ["3"],
           "coveredBy": ["3"],
           "location": {
@@ -558,7 +558,7 @@
           "status": "Survived",
           "static": false,
           "testsCompleted": 1,
-          "duration": 2.141917000000376,
+          "duration": 1.3459579999998823,
           "coveredBy": ["2"],
           "location": {
             "end": {
@@ -578,7 +578,7 @@
           "status": "Survived",
           "static": false,
           "testsCompleted": 1,
-          "duration": 1.795458999999937,
+          "duration": 1.8925000000001546,
           "coveredBy": ["2"],
           "location": {
             "end": {
@@ -599,7 +599,7 @@
           "status": "Killed",
           "static": false,
           "testsCompleted": 1,
-          "duration": 6.3600830000000315,
+          "duration": 4.782999999999902,
           "killedBy": ["2"],
           "coveredBy": ["2"],
           "location": {
@@ -620,7 +620,7 @@
           "status": "Survived",
           "static": false,
           "testsCompleted": 1,
-          "duration": 1.6855420000001686,
+          "duration": 1.127583000000186,
           "coveredBy": ["2"],
           "location": {
             "end": {
@@ -640,7 +640,7 @@
           "status": "Survived",
           "static": false,
           "testsCompleted": 1,
-          "duration": 1.5507079999997586,
+          "duration": 2.0821249999999054,
           "coveredBy": ["2"],
           "location": {
             "end": {
@@ -661,7 +661,7 @@
           "status": "Killed",
           "static": false,
           "testsCompleted": 1,
-          "duration": 4.199290999999903,
+          "duration": 5.7227080000000115,
           "killedBy": ["2"],
           "coveredBy": ["2"],
           "location": {
@@ -733,6 +733,83 @@
     }
   },
   "projectRoot": "/work/js-theme",
+  "config": {
+    "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+    "testRunner": "vitest",
+    "mutate": ["asset/js/**/*.js", "!asset/js/**/*.test.js"],
+    "ignorePatterns": ["test-improved", "reports", ".stryker-tmp"],
+    "coverageAnalysis": "perTest",
+    "reporters": ["clear-text", "json", "html"],
+    "jsonReporter": {
+      "fileName": "reports/mutation/mutation.json"
+    },
+    "htmlReporter": {
+      "fileName": "reports/mutation/mutation.html"
+    },
+    "incremental": false,
+    "concurrency": 2,
+    "timeoutMS": 10000,
+    "thresholds": {
+      "high": 80,
+      "low": 60,
+      "break": null
+    },
+    "allowConsoleColors": true,
+    "checkers": [],
+    "checkerNodeArgs": [],
+    "commandRunner": {
+      "command": "npm test"
+    },
+    "clearTextReporter": {
+      "allowColor": true,
+      "allowEmojis": false,
+      "logTests": true,
+      "maxTestsToLog": 3,
+      "reportTests": true,
+      "reportMutants": true,
+      "reportScoreTable": true,
+      "skipFull": false
+    },
+    "dashboard": {
+      "baseUrl": "https://dashboard.stryker-mutator.io/api/reports",
+      "reportType": "full"
+    },
+    "dryRunOnly": false,
+    "eventReporter": {
+      "baseDir": "reports/mutation/events"
+    },
+    "ignoreStatic": false,
+    "incrementalFile": "reports/stryker-incremental.json",
+    "force": false,
+    "fileLogLevel": "off",
+    "inPlace": false,
+    "logLevel": "info",
+    "maxConcurrentTestRunners": 9007199254740991,
+    "maxTestRunnerReuse": 0,
+    "mutator": {
+      "plugins": null,
+      "excludedMutations": []
+    },
+    "plugins": ["@stryker-mutator/*"],
+    "appendPlugins": [],
+    "disableTypeChecks": true,
+    "symlinkNodeModules": true,
+    "tempDirName": ".stryker-tmp",
+    "cleanTempDir": true,
+    "testRunnerNodeArgs": [],
+    "timeoutFactor": 1.5,
+    "dryRunTimeoutMinutes": 5,
+    "tsconfigFile": "tsconfig.json",
+    "warnings": true,
+    "disableBail": false,
+    "allowEmpty": false,
+    "ignorers": [],
+    "testFiles": [],
+    "vitest": {
+      "related": true,
+      "pool": "threads"
+    }
+  },
   "framework": {
     "name": "StrykerJS",
     "version": "10.1.1",

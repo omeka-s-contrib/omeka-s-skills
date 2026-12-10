@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace MutationDemoTest;
 
 use MutationDemo\Acl\UploadPolicy;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /** Permission-denied and boundary scenarios: roles outside the allow-list must never upload. */
 class UploadPolicyDenialTest extends TestCase
 {
-    /** @dataProvider rolesProvider */
+    #[DataProvider('rolesProvider')]
     public function testRoleDecision(string $role, bool $expected): void
     {
         $this->assertSame($expected, (new UploadPolicy())->canUpload($role, 10, 100));

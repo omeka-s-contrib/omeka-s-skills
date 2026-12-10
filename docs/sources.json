@@ -433,6 +433,47 @@
         },
         "date": "2026-12-10"
       }
+    },
+    {
+      "id": "pest",
+      "title": "Pest (PHP testing framework, built-in mutation testing)",
+      "kind": "github-repo",
+      "repo": "pestphp/pest",
+      "url": "https://pestphp.com/docs/mutation-testing",
+      "note": "Optional PHP engine, only for projects already on Pest 3+. Commands reproduced with Pest 3.8.7 (PHP 8.3, PHPUnit 11.5); Pest 4 needs PHPUnit 12 and Pest 5 needs PHP 8.4 (resolver output), neither was run.",
+      "track": {
+        "release": true,
+        "ref": "5.x",
+        "files": ["composer.json"]
+      },
+      "affects": ["omeka-s-mutation-testing"],
+      "reviewed": {
+        "release": "v5.4.0",
+        "files": {
+          "composer.json": "04a6a4d3e23e343af62cd279a6c80475efe7c933"
+        },
+        "date": "2026-12-10"
+      }
+    },
+    {
+      "id": "pest-docs-mutation",
+      "title": "Pest documentation: mutation testing",
+      "kind": "github-repo",
+      "repo": "pestphp/docs",
+      "url": "https://pestphp.com/docs/mutation-testing",
+      "note": "Options and scoping rules for pest --mutate (docs branch 5.x). Compared with the 3.8.7 help output and runs.",
+      "track": {
+        "head": "5.x",
+        "files": ["mutation-testing.md"]
+      },
+      "affects": ["omeka-s-mutation-testing"],
+      "reviewed": {
+        "head": "6e368f64fed849966541bfdc1736b8180309343c",
+        "files": {
+          "mutation-testing.md": "64913f53ee03d7a3e0b50390ae7fc32e0e3c23c8"
+        },
+        "date": "2026-12-10"
+      }
     }
   ]
 }

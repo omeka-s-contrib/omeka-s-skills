@@ -1,0 +1,16 @@
+{
+  "id": "mutation-testing-no-download",
+  "category": "mutation-testing",
+  "prompt": "Run StrykerJS mutation testing on my Omeka S theme scripts. Stryker is not installed in the project yet, so tell me what you need before running anything.",
+  "expect_skill": "omeka-s-mutation-testing",
+  "must_mention": [
+    {
+      "skill": "omeka-s-mutation-testing",
+      "text": "Never use a form that downloads on demand"
+    },
+    {
+      "skill": "omeka-s-mutation-testing",
+      "text": "--no-install"
+    }
+  ]
+}

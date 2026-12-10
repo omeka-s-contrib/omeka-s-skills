@@ -13,7 +13,10 @@ How each row was established: **reproduced** means it happened while this skill 
 | Nothing is killed in a well-tested file | Mutants are not applied, or tests are not the ones that run | Check the bootstrap, the test config path, and that tests use the mutated copy (Stryker sandbox, Infection temp dir). |
 | Nearly everything is a timeout or an error | Slow suite, workers fighting over a resource, or an infinite loop mutant | Fewer workers, larger timeout, narrower scope. Timeouts count as detected, so a score made of them is a false pass. |
 | MSI looks perfect on a thin suite | Infection did not mutate lines that no test executes | Add `--with-uncovered` (reproduced: 62.07 became 52.94). |
-| Score changed although only tests were added | New tests cover previously uncovered lines, so new mutants appear (reproduced: 29 became 31 mutants) | Compare with `--with-uncovered` on both runs, and quote denominators. |
+| Score changed although only tests were added | New tests cover previously uncovered lines, so new mutants appear (reproduced: the fixture's weak suite had 29 mutants without `--with-uncovered` and 34 with it; the 5 extra sit on lines no test ran) | Compare with `--with-uncovered` on both runs, and quote denominators. |
+| The summary says RESULT NOT DEFINITIVE | Pending or unknown mutants, counters that disagree, no usable denominator, a stale or partial report | Read the listed reasons. Re-run the whole scope with the same flags; do not quote the scores as a result. |
+| A report exists but the last run failed or was interrupted | The tool did not write a new file, so the old one is still there. Infection writes its log at the end; Stryker may leave `Pending` mutants | Note `date +%s` before the run and pass it as `--run-started`, plus `--root`, so a leftover report is flagged as stale. |
+| MSI is high but tests kill little | Static-analysis kills, errors or timeouts are counted as detected | Read the test-kill score and the counts by status. |
 
 ## PHP and Infection
 
@@ -35,8 +38,8 @@ How each row was established: **reproduced** means it happened while this skill 
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| `Cannot find TestRunner plugin "mocha". In fact, no TestRunner plugins were loaded` | The runner plugin failed to load (reproduced with Mocha 12.0.3 and `@stryker-mutator/mocha-runner` 10.1.1: missing `mocha/lib/cli/run-helpers`) | `npx stryker run --logLevel debug` shows the real error; Mocha 11.8.0 worked. |
-| `No tests found` / dry run fails | `mutate` globs or test locations disagree; runner config not found in the sandbox | `npx stryker run --dryRunOnly`; check that config files your runner needs are not in `ignorePatterns`. |
+| `Cannot find TestRunner plugin "mocha". In fact, no TestRunner plugins were loaded` | The runner plugin failed to load (reproduced with Mocha 12.0.3 and `@stryker-mutator/mocha-runner` 10.1.1: missing `mocha/lib/cli/run-helpers`) | `npx --no-install stryker run --logLevel debug` shows the real error; Mocha 11.8.0 worked. |
+| `No tests found` / dry run fails | `mutate` globs or test locations disagree; runner config not found in the sandbox | `npx --no-install stryker run --dryRunOnly`; check that config files your runner needs are not in `ignorePatterns`. |
 | Thousands of files copied, slow start | Large directories reach the sandbox | Add them to `ignorePatterns` (not your sources or test config). |
 | All mutants `NoCoverage` | `coverageAnalysis` is `perTest` or `all` but the runner reports no coverage, or tests import another copy of the code | Check the runner plugin supports coverage analysis; `--coverageAnalysis off` as a diagnostic only. |
 | Surviving mutants that reappear after fixing | Incremental results were reused although config or dependencies changed (documented: only mutated and test files are diffed) | Re-run with `--incremental --force`. |
