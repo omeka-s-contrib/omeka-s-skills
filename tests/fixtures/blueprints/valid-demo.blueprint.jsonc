@@ -1,0 +1,8 @@
+{
+  // JSONC is accepted by Omeka-S-Cli and the Playground
+  "$schema": "https://omeka-s-contrib.github.io/omeka-s-blueprints/schema/v0/blueprint-schema.json",
+  "install": { "title": "Fixture", "admin": { "email": "admin@example.org" } },
+  "modules": ["Common", { "name": "Log", "state": "install", },],
+  "sites": [{ "title": "Fixture site", "slug": "fixture", "theme": "default" }],
+  "x-playground": { "landingPage": "/admin" }
+}

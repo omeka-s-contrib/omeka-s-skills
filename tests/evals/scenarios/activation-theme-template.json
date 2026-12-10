@@ -1,0 +1,12 @@
+{
+  "id": "activation-theme-template",
+  "category": "activation",
+  "prompt": "Override the item show template in my Omeka S theme and add a theme setting for the accent colour in config/theme.ini.",
+  "expect_skill": "omeka-s-theme-development",
+  "must_mention": [
+    {
+      "skill": "omeka-s-theme-development",
+      "text": "themeSetting"
+    }
+  ]
+}

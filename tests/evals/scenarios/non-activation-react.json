@@ -1,0 +1,7 @@
+{
+  "id": "non-activation-react",
+  "category": "non-activation",
+  "prompt": "Fix the failing React component test in my Next.js dashboard.",
+  "expect_skill": null,
+  "must_mention": []
+}

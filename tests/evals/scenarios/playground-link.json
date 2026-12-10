@@ -1,0 +1,16 @@
+{
+  "id": "playground-link",
+  "category": "activation",
+  "prompt": "Give me an Omeka S Playground link that boots my module from its release ZIP so I can share it in an issue.",
+  "expect_skill": "omeka-s-playground",
+  "must_mention": [
+    {
+      "skill": "omeka-s-playground",
+      "text": "blueprint-data"
+    },
+    {
+      "skill": "omeka-s-playground",
+      "text": "Do not put secrets"
+    }
+  ]
+}

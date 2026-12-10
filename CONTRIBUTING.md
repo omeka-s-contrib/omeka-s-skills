@@ -1,0 +1,58 @@
+# Contributing
+
+Thanks for helping make AI agents more useful for Omeka S. This is a community project; governance is deliberately light and nobody is assigned responsibilities without agreeing to them.
+
+Be kind and constructive. Everything (issues, code, docs) is in English.
+
+## Ways to contribute
+
+- **Report a mistake** in a skill: open an "Incorrect or outdated skill guidance" issue with the upstream source that shows what is right.
+- **Propose a skill**: open a "New skill proposal" issue first so scope and naming can be agreed before you invest time.
+- **Improve tooling, tests, docs.**
+- **Share real-world feedback**: where did an agent follow a skill and still go wrong?
+
+## Proposing and scoping a skill
+
+A good skill is an actionable workflow, not a copy of upstream documentation:
+
+- It names the situations that should activate it ("Use when ...") and the inspection steps to run first.
+- It has decision rules, common mistakes, security considerations and verification commands.
+- It is verifiable against official documentation or source code for a named Omeka S (or tool) version.
+- It is independent: it does not require another skill to function.
+- Names are lowercase, hyphenated, prefixed `omeka-s-`, and match the directory.
+
+Prefer fewer, excellent skills to many shallow ones. Unfinished ideas go in [docs/roadmap.md](docs/roadmap.md), not in `skills/`.
+
+## Implementing
+
+1. Fork, branch from `main`.
+2. Read [AGENTS.md](AGENTS.md); it applies to humans too.
+3. Research upstream first (docs, source at the target tag). Record sources in `docs/sources.json` and the skill's `references/`.
+4. Write `skills/<name>/SKILL.md` (frontmatter limits: name <= 64 chars, description <= 1024, only supported fields) and move detail into `references/`. Keep `SKILL.md` concise (< 500 lines).
+5. Add helper scripts only when they save real effort; standard library only; documented; read-only by default.
+6. Add an eval scenario in `tests/evals/scenarios/` (an expected activation plus the guidance that must be present).
+7. Run:
+
+   ```bash
+   make generate   # README catalog and sources table
+   make check      # lint, validate, tests, generated files
+   ```
+
+   Optionally install `requirements-dev.txt` (Python 3.11+) for `skills-ref` and Blueprint schema validation.
+
+## Pull requests and review
+
+- One focused change per pull request; use the template.
+- Explain how you verified claims (links to source files and versions; commands you ran). Say what you could not verify.
+- CI must pass. Reviewers check accuracy against upstream first, then activation wording, then style.
+- Do not include credentials, personal data, or content you do not have the right to share. Vendored upstream files keep their licence and a provenance note.
+
+## Maintaining skills
+
+- Upstream changes arrive as a maintenance issue from the scheduled workflow. Review the linked diffs, update affected skills in a pull request, then record the review with `python3 scripts/upstream_check.py mark-reviewed <id>`.
+- Never push technical guidance straight to `main`.
+- Releases follow semantic versioning (see AGENTS.md). Breaking changes (renaming or removing a skill, changing a script's interface) need a major or, before 1.0, a minor bump and a changelog note.
+
+## What `make check` verifies (and does not)
+
+It checks frontmatter and specification limits, name/directory consistency, version consistency, size limits, relative links and referenced files, script syntax, unsafe execution patterns and accidental secrets, markdown hygiene, generated files, the source manifest, unit tests and eval scenarios. It does **not** prove that the guidance is technically correct or that an agent will use it well; reviewers and real-world use do that.

@@ -1,0 +1,16 @@
+{
+  "id": "activation-module-listener",
+  "category": "module-development",
+  "prompt": "Add a listener to my Omeka S module's Module.php that shows extra information on the admin item show page, and register a settings form in module.config.php.",
+  "expect_skill": "omeka-s-module-development",
+  "must_mention": [
+    {
+      "skill": "omeka-s-module-development",
+      "text": "Check the exact event name and payload"
+    },
+    {
+      "skill": "omeka-s-module-development",
+      "text": "parent::onBootstrap"
+    }
+  ]
+}

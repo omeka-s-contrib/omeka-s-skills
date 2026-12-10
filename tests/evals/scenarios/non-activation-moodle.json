@@ -1,0 +1,7 @@
+{
+  "id": "non-activation-moodle",
+  "category": "non-activation",
+  "prompt": "Create a Moodle activity plugin with a PHPUnit test and AMD JavaScript module.",
+  "expect_skill": null,
+  "must_mention": []
+}

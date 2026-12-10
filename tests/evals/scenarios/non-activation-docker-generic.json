@@ -1,0 +1,7 @@
+{
+  "id": "non-activation-docker-generic",
+  "category": "non-activation",
+  "prompt": "Write a Dockerfile for a Go web service with a multi-stage build.",
+  "expect_skill": null,
+  "must_mention": []
+}

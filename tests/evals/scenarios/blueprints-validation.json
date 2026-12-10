@@ -1,0 +1,20 @@
+{
+  "id": "blueprints-validation",
+  "category": "blueprints-validation",
+  "prompt": "Review this *.blueprint.json for an Omeka S demo site and validate it with the schema before deploying it.",
+  "expect_skill": "omeka-s-blueprints",
+  "must_mention": [
+    {
+      "skill": "omeka-s-blueprints",
+      "text": "blueprint:validate"
+    },
+    {
+      "skill": "omeka-s-blueprints",
+      "text": "--dry-run"
+    },
+    {
+      "skill": "omeka-s-blueprints",
+      "text": "Never point at `main`"
+    }
+  ]
+}

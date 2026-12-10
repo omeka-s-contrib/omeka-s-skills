@@ -1,0 +1,12 @@
+{
+  "id": "blueprints-legacy-keys",
+  "category": "blueprints-validation",
+  "prompt": "My Playground blueprint uses the old top-level login and landingPage keys. Convert it to the shared Omeka S Blueprint format with x-playground.",
+  "expect_skill": "omeka-s-blueprints",
+  "must_mention": [
+    {
+      "skill": "omeka-s-blueprints",
+      "text": "x-playground"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "testing-phpunit",
+  "category": "testing",
+  "prompt": "Set up PHPUnit for my Omeka S module and run integration tests against the core test database.",
+  "expect_skill": "omeka-s-testing",
+  "must_mention": [
+    {
+      "skill": "omeka-s-testing",
+      "text": "drops every table"
+    },
+    {
+      "skill": "omeka-s-testing",
+      "text": "dedicated"
+    }
+  ]
+}

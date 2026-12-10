@@ -1,0 +1,16 @@
+{
+  "id": "missing-info-version",
+  "category": "missing-information",
+  "prompt": "Make this Omeka S module compatible with the latest Omeka S, but I do not know which version it targets and there is no module.ini.",
+  "expect_skill": "omeka-s-router",
+  "must_mention": [
+    {
+      "skill": "omeka-s-router",
+      "text": "state the version you are assuming"
+    },
+    {
+      "skill": "omeka-s-router",
+      "text": "ask"
+    }
+  ]
+}

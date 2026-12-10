@@ -1,0 +1,422 @@
+{
+  "schemaVersion": 1,
+  "description": "Upstream sources monitored by scripts/upstream_check.py. 'reviewed' is recorded only after a human review (mark-reviewed).",
+  "sources": [
+    {
+      "id": "omeka-s-core",
+      "title": "Omeka S core",
+      "kind": "github-repo",
+      "repo": "omeka/omeka-s",
+      "url": "https://github.com/omeka/omeka-s",
+      "note": "Official. Skills verified against v4.2.1; files tracked on develop to preview upcoming changes.",
+      "track": {
+        "release": true,
+        "ref": "develop",
+        "files": [
+          "composer.json",
+          "application/config/module.config.php",
+          "application/config/routes.config.php",
+          "application/src/Module/AbstractModule.php",
+          "application/src/Permissions/Acl.php",
+          "application/src/Service/AclFactory.php",
+          "application/src/Mvc/MvcListeners.php",
+          "application/src/Controller/ApiController.php",
+          "application/src/Api/Adapter/AbstractEntityAdapter.php",
+          "application/src/Api/Adapter/AbstractResourceEntityAdapter.php",
+          "application/src/Form/Initializer/Csrf.php",
+          "application/src/Test/DbTestCase.php"
+        ]
+      },
+      "affects": [
+        "omeka-s-router",
+        "omeka-s-module-development",
+        "omeka-s-theme-development",
+        "omeka-s-rest-api",
+        "omeka-s-testing",
+        "omeka-s-security",
+        "omeka-s-docker"
+      ],
+      "reviewed": {
+        "release": "v4.2.1",
+        "files": {
+          "composer.json": "cefabd508a1412f5306e7448b29a0bc3d157a2d6",
+          "application/config/module.config.php": "2e2a70d668a54981604c9f948e6cf3c27e5c0b5c",
+          "application/config/routes.config.php": "0bcf0eeaa1b80faa4d33b0086036be1f68626e83",
+          "application/src/Module/AbstractModule.php": "34d71034602dcead7de34831afa0e17e6af9e712",
+          "application/src/Permissions/Acl.php": "346d654f497f81f6e5c97b448d83ca8111cabd84",
+          "application/src/Service/AclFactory.php": "feefd9d4d3ce2d3990af1b3e3bc5db680621ab28",
+          "application/src/Mvc/MvcListeners.php": "00b6b0267abb2e8f20c271b22b30f44f3e39a268",
+          "application/src/Controller/ApiController.php": "0f5c9d489962d27b75b0a050dcaa49677bb951a1",
+          "application/src/Api/Adapter/AbstractEntityAdapter.php": "62353aeea5476b8beb22ec940bb0deba026f7e16",
+          "application/src/Api/Adapter/AbstractResourceEntityAdapter.php": "51e52bab9da8bfffdd2d86814a2b1835e44a858f",
+          "application/src/Form/Initializer/Csrf.php": "5db9a8fbf162d8019ab2473c2bc9514c71fea2c6",
+          "application/src/Test/DbTestCase.php": "d93864a5874cd91270d66c73e07e9b84890c9e07"
+        },
+        "date": "2026-12-10"
+      }
+    },
+    {
+      "id": "omeka-s-developer-docs",
+      "title": "Omeka S developer documentation (source)",
+      "kind": "github-repo",
+      "repo": "omeka/omeka-s-developer",
+      "url": "https://omeka.org/s/docs/developer/",
+      "note": "Official. Rendered at omeka.org; markdown source tracked in omeka/omeka-s-developer.",
+      "track": {
+        "head": "HEAD",
+        "files": [
+          "docs/api/rest_api.md",
+          "docs/api/api_reference.md",
+          "docs/events/server_events.md",
+          "docs/events/server_event_reference.md",
+          "docs/miscellaneous/acl.md",
+          "docs/miscellaneous/forms.md",
+          "docs/configuration/config_reference.md",
+          "docs/configuration/services_and_factories.md",
+          "docs/modules/data_model.md"
+        ]
+      },
+      "affects": [
+        "omeka-s-module-development",
+        "omeka-s-theme-development",
+        "omeka-s-rest-api",
+        "omeka-s-security",
+        "omeka-s-linked-data"
+      ],
+      "reviewed": {
+        "head": "b0a6bf36f2d2cb84edc1c837935f97e25ffbcea7",
+        "files": {
+          "docs/api/rest_api.md": "35e07d9c5d9e58c495057de845bc4fc693284673",
+          "docs/api/api_reference.md": "659f09ddbe6af8d8fc6f3d1968d3ae6b1f660195",
+          "docs/events/server_events.md": "3c79138e1e4f28d8623c029d7302605e62d6448c",
+          "docs/events/server_event_reference.md": "93beb91cd3e25cb3c74e29f3716004a62b14108f",
+          "docs/miscellaneous/acl.md": "3d7870cf5a7b24d6b3c7e79320ea7008fe1de10c",
+          "docs/miscellaneous/forms.md": "7167d0d92f8a984f183cb4202141a8ff5255c3fe",
+          "docs/configuration/config_reference.md": "8698c843aec0ee6a3bb859227f41c71b2370632b",
+          "docs/configuration/services_and_factories.md": "4de8d4b1eaf4a40adf328e3c4ce78d0824dbc819",
+          "docs/modules/data_model.md": "02331d04561c847423a66e9b1b42e4e8df85c19e"
+        },
+        "date": "2026-12-10"
+      }
+    },
+    {
+      "id": "omeka-s-cli",
+      "title": "Omeka-S-Cli",
+      "kind": "github-repo",
+      "repo": "GhentCDH/Omeka-S-Cli",
+      "url": "https://github.com/GhentCDH/Omeka-S-Cli",
+      "note": "Third-party tool. Docs: https://ghentcdh.github.io/Omeka-S-Cli/",
+      "track": {
+        "release": true,
+        "ref": "main",
+        "files": [
+          "composer.json",
+          "docs/usage.md",
+          "docs/commands/core.md",
+          "docs/commands/modules.md",
+          "docs/commands/blueprints.md",
+          "docs/commands/items.md",
+          "docs/automation/blueprints.md",
+          "docs/extensions.md",
+          "docs/examples/usage.sh",
+          "docs/examples/blueprints.sh"
+        ]
+      },
+      "affects": [
+        "omeka-s-cli",
+        "omeka-s-blueprints",
+        "omeka-s-linked-data",
+        "omeka-s-cli-extension",
+        "omeka-s-docker",
+        "omeka-s-router"
+      ],
+      "reviewed": {
+        "release": "v0.22.0",
+        "files": {
+          "composer.json": "fd0746ba5cbcb8e1cdd9a65b36f8912150076b3a",
+          "docs/usage.md": "3c5f56acf4f6246f14750f9600b85db7272f2274",
+          "docs/commands/core.md": "fcb5a0b4a687b2275d62f66df50cacf1b57c1759",
+          "docs/commands/modules.md": "6d43a034cf60b3de2a2e604d5536227c6a2274e3",
+          "docs/commands/blueprints.md": "b9ae5e14438c5b588084a5d4044eb7080b031c32",
+          "docs/commands/items.md": "2ac0518e9d009e04f527b6e7f8314fbc55101e98",
+          "docs/automation/blueprints.md": "7a699da77d7ff45a52eddc7da390319c7f87ea1a",
+          "docs/extensions.md": "d631f356d8580ef7bf75acf3354cfd889791ec88",
+          "docs/examples/usage.sh": "953f3d813c3d67d3d51a6285444a7069ffd4eba0",
+          "docs/examples/blueprints.sh": "01fa2a94c1980af6af30e35473abe9c8a22a87f9"
+        },
+        "date": "2026-12-10"
+      }
+    },
+    {
+      "id": "omeka-s-blueprints",
+      "title": "Omeka S Blueprints",
+      "kind": "github-repo",
+      "repo": "omeka-s-contrib/omeka-s-blueprints",
+      "url": "https://omeka-s-contrib.github.io/omeka-s-blueprints/",
+      "note": "Community specification. skills/omeka-s-blueprints/assets/schema is a vendored copy of the schema: refresh it on change.",
+      "track": {
+        "release": true,
+        "ref": "main",
+        "files": [
+          "assets/schema/blueprint-schema.json",
+          "docs/reference.md",
+          "docs/schema.md"
+        ]
+      },
+      "affects": [
+        "omeka-s-blueprints",
+        "omeka-s-playground",
+        "omeka-s-linked-data",
+        "omeka-s-cli",
+        "omeka-s-docker"
+      ],
+      "reviewed": {
+        "release": "v0.2.0",
+        "files": {
+          "assets/schema/blueprint-schema.json": "e16c2ffb2e995ddbf3d2da20bc4e0abf5d25526a",
+          "docs/reference.md": "9f8c705f877923a4af6ed01beb181cdfb6714f94",
+          "docs/schema.md": "ccd8f96c4c32dfa62d2cf2ad1bd89d7dd43d5e7a"
+        },
+        "date": "2026-12-10"
+      }
+    },
+    {
+      "id": "omeka-s-ref",
+      "title": "Omeka S references (o-ref)",
+      "kind": "github-repo",
+      "repo": "omeka-s-contrib/omeka-s-ref",
+      "url": "https://omeka-s-contrib.github.io/omeka-s-ref/",
+      "note": "Community vocabulary for portable references. No GitHub releases yet.",
+      "track": {
+        "tag": true,
+        "ref": "main",
+        "files": [
+          "ns.ttl",
+          "README.md"
+        ]
+      },
+      "affects": [
+        "omeka-s-linked-data",
+        "omeka-s-blueprints"
+      ],
+      "reviewed": {
+        "tag": null,
+        "files": {
+          "ns.ttl": "71a7d2b56c64029b6b1e6ee6e976feadbe556359",
+          "README.md": "bc3cda58f3abf4b9739cf87fb402905fe2b227bd"
+        },
+        "date": "2026-12-10"
+      }
+    },
+    {
+      "id": "omeka-s-cli-extension",
+      "title": "Omeka S CLI extension interfaces",
+      "kind": "github-repo",
+      "repo": "omeka-s-contrib/omeka-s-cli-extension",
+      "url": "https://github.com/omeka-s-contrib/omeka-s-cli-extension",
+      "note": "Community interfaces for module-provided CLI commands. Tags only.",
+      "track": {
+        "tag": true,
+        "ref": "main",
+        "files": [
+          "README.md",
+          "composer.json",
+          "src/Command.php",
+          "src/Definition.php"
+        ]
+      },
+      "affects": [
+        "omeka-s-cli-extension",
+        "omeka-s-cli"
+      ],
+      "reviewed": {
+        "tag": "v0.2.0",
+        "files": {
+          "README.md": "7744e3d101de08cde909b934ff433ec68f213331",
+          "composer.json": "85529ef164d1f6feb523c7a13131132c6ef8e70a",
+          "src/Command.php": "9fcf30cd6d880901bd698ae62384fee6f5e3fb4d",
+          "src/Definition.php": "c96d24fb3d69734970d13977f98ec2d050f33d88"
+        },
+        "date": "2026-12-10"
+      }
+    },
+    {
+      "id": "omeka-s-playground",
+      "title": "Omeka S Playground",
+      "kind": "github-repo",
+      "repo": "ateeducacion/omeka-s-playground",
+      "url": "https://github.com/ateeducacion/omeka-s-playground",
+      "note": "Community project; no GitHub releases yet, so commits and docs are tracked.",
+      "track": {
+        "ref": "main",
+        "files": [
+          "README.md",
+          "docs/blueprint-json.md",
+          "docs/getting-started.md",
+          "package.json"
+        ]
+      },
+      "affects": [
+        "omeka-s-playground",
+        "omeka-s-blueprints",
+        "omeka-s-testing"
+      ],
+      "reviewed": {
+        "files": {
+          "README.md": "c231e6ea6ea959e755bd41d75c320efc6d064ea5",
+          "docs/blueprint-json.md": "b7fad8adb36000de4c11400bc0cb90d03e2d5f7d",
+          "docs/getting-started.md": "38170b3d8d4bc5926a9afa47a9acae4d0821bb56",
+          "package.json": "bfa21b73d9af0d938a57d38e17dc53e1f42de190"
+        },
+        "date": "2026-12-10"
+      }
+    },
+    {
+      "id": "playground-pr-preview-action",
+      "title": "Omeka S Playground PR preview action",
+      "kind": "github-repo",
+      "repo": "ateeducacion/action-omeka-s-playground-pr-preview",
+      "url": "https://github.com/ateeducacion/action-omeka-s-playground-pr-preview",
+      "note": "Community GitHub Action used in the playground skill.",
+      "track": {
+        "tag": true,
+        "ref": "main",
+        "files": [
+          "README.md",
+          "action.yml"
+        ]
+      },
+      "affects": [
+        "omeka-s-playground"
+      ],
+      "reviewed": {
+        "tag": "v1.2.0",
+        "files": {
+          "README.md": "16e4b5b1e373b06b7c25dee082f11d2b9d4396d4",
+          "action.yml": "fd7e69aaaadb16b295f45dab7ed2f34204b8682e"
+        },
+        "date": "2026-12-10"
+      }
+    },
+    {
+      "id": "alpine-omeka-s",
+      "title": "alpine-omeka-s (container image)",
+      "kind": "github-repo",
+      "repo": "erseco/alpine-omeka-s",
+      "url": "https://github.com/erseco/alpine-omeka-s",
+      "note": "One community image; its variables are image-specific.",
+      "track": {
+        "release": true,
+        "ref": "main",
+        "files": [
+          "README.md",
+          "Dockerfile"
+        ]
+      },
+      "affects": [
+        "omeka-s-docker"
+      ],
+      "reviewed": {
+        "release": "v4.2.1",
+        "files": {
+          "README.md": "2c15e1a5d0df0bdfc4a6a95a1b2f744610882370",
+          "Dockerfile": "e950e7d16d7f2e989d535fe18ad9b2fe5fa59acd"
+        },
+        "date": "2026-12-10"
+      }
+    },
+    {
+      "id": "omeka-s-module-template",
+      "title": "Omeka S ModuleTemplate",
+      "kind": "github-repo",
+      "repo": "ateeducacion/omeka-s-ModuleTemplate",
+      "url": "https://github.com/ateeducacion/omeka-s-ModuleTemplate",
+      "note": "Community module template used as a reference for stubbed unit tests and packaging conventions.",
+      "track": {
+        "ref": "main",
+        "files": [
+          "Module.php",
+          "config/module.ini",
+          "config/module.config.php",
+          "test/phpunit.xml",
+          "test/bootstrap.php",
+          "Makefile"
+        ]
+      },
+      "affects": [
+        "omeka-s-module-development",
+        "omeka-s-testing"
+      ],
+      "reviewed": {
+        "files": {
+          "Module.php": "dd42e3520df3c6b37a63744c8ce5c56c79f839ae",
+          "config/module.ini": "05c159988ab9d43490883a097f8f24b14f76755a",
+          "config/module.config.php": "48e0c3272f0ffd3435160861495686a4f8103b4a",
+          "test/phpunit.xml": "fce44097816b7d6eacc2cfa21b87dab39be31c9f",
+          "test/bootstrap.php": "ba8440a921b06c0dc48641ef0c8212f35a24ac2d",
+          "Makefile": "08bf10168f06e06a1d61e187cb3990a4ab2128a4"
+        },
+        "date": "2026-12-10"
+      }
+    },
+    {
+      "id": "agentskills-spec",
+      "title": "Agent Skills specification",
+      "kind": "github-repo",
+      "repo": "agentskills/agentskills",
+      "url": "https://agentskills.io/specification",
+      "note": "Specification source: docs/specification.mdx. skills-ref reference validator lives in skills-ref/.",
+      "track": {
+        "head": "main",
+        "files": [
+          "docs/specification.mdx",
+          "docs/client-implementation/adding-skills-support.mdx",
+          "skills-ref/pyproject.toml"
+        ]
+      },
+      "affects": [
+        "*"
+      ],
+      "reviewed": {
+        "head": "83021e2be457a9b6679148719c1f6074f0ad975e",
+        "files": {
+          "docs/specification.mdx": "d9a2db099d905da8b879a5c6f996728073985279",
+          "docs/client-implementation/adding-skills-support.mdx": "6c784309faec4ea27715e57734e1e0b5929c1977",
+          "skills-ref/pyproject.toml": "26f0bd339ff79a1f51a9dbeb10c424fd9c09cb73"
+        },
+        "date": "2026-12-10"
+      }
+    },
+    {
+      "id": "skills-cli",
+      "title": "Skills CLI (vercel-labs/skills)",
+      "kind": "github-repo",
+      "repo": "vercel-labs/skills",
+      "url": "https://github.com/vercel-labs/skills",
+      "note": "Installer used in README instructions (npx skills ...). Also https://skills.sh/.",
+      "track": {
+        "release": true,
+        "ref": "main",
+        "files": [
+          "README.md",
+          "docs/commands.md",
+          "docs/creating-skills.md",
+          "docs/agents.md"
+        ]
+      },
+      "affects": [
+        "repo"
+      ],
+      "reviewed": {
+        "release": "v1.10.1",
+        "files": {
+          "README.md": "db9c6c7828f763628230842ca38a08db1ed809d4",
+          "docs/commands.md": "3238b336eb2c3d18510c17e88be3016e7f732bb8",
+          "docs/creating-skills.md": "453d8ffaaa05bbfad848b1681343e9150128e083",
+          "docs/agents.md": "28a977034ab3c8222d7d4927ffbb4e93822d715d"
+        },
+        "date": "2026-12-10"
+      }
+    }
+  ]
+}

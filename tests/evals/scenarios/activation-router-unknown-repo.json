@@ -1,0 +1,12 @@
+{
+  "id": "activation-router-unknown-repo",
+  "category": "activation",
+  "prompt": "I just cloned a repository that mentions Omeka S. What kind of project is it, and which Omeka S version does it target?",
+  "expect_skill": "omeka-s-router",
+  "must_mention": [
+    {
+      "skill": "omeka-s-router",
+      "text": "If the target version cannot be found, say so"
+    }
+  ]
+}

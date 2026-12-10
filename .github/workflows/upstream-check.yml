@@ -1,0 +1,62 @@
+name: Upstream check
+
+# Reports upstream changes for human review. It never edits skills or pushes to main.
+on:
+  schedule:
+    - cron: "17 6 * * 1"   # Mondays 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: upstream-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Compare upstream sources with the reviewed state
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/upstream_check.py check --output report.md --json report.json
+      - name: Upload report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: upstream-report
+          path: |
+            report.md
+            report.json
+          retention-days: 30
+      - name: Open or update the maintenance issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          changed=$(python -c "import json; print(sum(1 for r in json.load(open('report.json')) if r['changes']))")
+          if [ "$changed" -eq 0 ]; then
+            echo "No upstream changes since the last review."
+            exit 0
+          fi
+          label="upstream-change"
+          gh label create "$label" --color "5319e7" --description "Upstream change to review" 2>/dev/null || true
+          title="Upstream changes to review"
+          # GitHub caps issue bodies at 65536 characters.
+          { head -c 60000 report.md; echo; echo "_Updated by the Upstream check workflow: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}_"; } > body.md
+          existing=$(gh issue list --label "$label" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue edit "$existing" --body-file body.md
+            echo "Updated issue #$existing"
+          else
+            gh issue create --title "$title" --label "$label" --body-file body.md
+          fi

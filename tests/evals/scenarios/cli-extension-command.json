@@ -1,0 +1,16 @@
+{
+  "id": "cli-extension-command",
+  "category": "activation",
+  "prompt": "Add a custom omeka-s-cli command from my Omeka S module by implementing the Command interface and registering it under omeka_s_cli.",
+  "expect_skill": "omeka-s-cli-extension",
+  "must_mention": [
+    {
+      "skill": "omeka-s-cli-extension",
+      "text": "without constructor arguments"
+    },
+    {
+      "skill": "omeka-s-cli-extension",
+      "text": "--skip-extensions"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+name: New skill proposal
+description: Propose a new skill for the catalog
+labels: ["new-skill"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What task does it help with?
+      description: The concrete workflow an agent should be able to follow.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Authoritative sources
+      description: Official docs, source files, specifications, or tools (with versions). Say which are official, community, or third-party.
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Proposed skill name
+      description: lowercase, hyphenated, prefixed with `omeka-s-`
+      placeholder: omeka-s-example
+  - type: textarea
+    id: triggers
+    attributes:
+      label: When should it activate (and when not)?
+      description: Example user requests that should and should not trigger it.
+  - type: textarea
+    id: verification
+    attributes:
+      label: How can the guidance be verified?
+      description: Commands, a disposable Omeka S environment, upstream tests.
+  - type: checkboxes
+    id: willing
+    attributes:
+      label: Contribution
+      options:
+        - label: I can help write or review this skill

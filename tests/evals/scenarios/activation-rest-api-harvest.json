@@ -1,0 +1,16 @@
+{
+  "id": "activation-rest-api-harvest",
+  "category": "activation",
+  "prompt": "Write a script that harvests all public items from the Omeka S REST API with key_identity and key_credential, following pagination.",
+  "expect_skill": "omeka-s-rest-api",
+  "must_mention": [
+    {
+      "skill": "omeka-s-rest-api",
+      "text": "Omeka-S-Total-Results"
+    },
+    {
+      "skill": "omeka-s-rest-api",
+      "text": "pagination"
+    }
+  ]
+}

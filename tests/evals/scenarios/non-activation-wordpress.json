@@ -1,0 +1,7 @@
+{
+  "id": "non-activation-wordpress",
+  "category": "non-activation",
+  "prompt": "Write a WordPress plugin that registers a custom post type and a REST route.",
+  "expect_skill": null,
+  "must_mention": []
+}

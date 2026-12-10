@@ -1,0 +1,106 @@
+---
+name: omeka-s-rest-api
+description: Query and manipulate Omeka S content through its REST API and JSON-LD output. Use when calling /api/items, /api/item_sets, /api/media, /api/sites or other resources, authenticating with key_identity and key_credential, searching by property, paginating, creating or updating resources with POST/PUT/PATCH/DELETE, uploading media, or reading JSON-LD (@context, o:id, property values), or when writing scripts and integrations that harvest or sync Omeka S data.
+license: MIT
+metadata:
+  author: omeka-s-contrib
+  version: "0.1.0"
+---
+
+# Omeka S REST API
+
+Practical workflow for reading and writing Omeka S data over HTTP. Every Omeka S installation exposes the API at `<base>/api`.
+
+## When to use
+
+Scripts, integrations, migrations, harvesters, or debugging what the API returns. For shell administration (install, modules, users) prefer the CLI skill; for PHP code inside a module use `$this->api()` / `Omeka\ApiManager`, which is the same API without HTTP.
+
+## 1. Inspect first
+
+- Base URL and Omeka S version (`omeka-s-cli core:version`, or the admin footer). Do not assume a subdirectory install: the base may be `https://host/omeka-s`.
+- `GET <base>/api` (browser) lists the API resources available on this installation, including those added by modules.
+- Whether you need private data. Anonymous requests only see public resources; authenticated requests see what the key's user may see.
+- Never put real keys in files you commit or in shell history. Read them from environment variables.
+
+## 2. Authentication
+
+Pass the user's API key as query parameters (this is what core's `MvcListeners::authenticateApiKey` reads):
+
+```bash
+curl -s "$OMEKA_URL/api/items?key_identity=$OMEKA_KEY_IDENTITY&key_credential=$OMEKA_KEY_CREDENTIAL"
+```
+
+Keys are created per user (admin UI user edit page → API keys, or `omeka-s-cli user:create-api-key`). Keys act with the user's role; use the least-privileged user that can do the job. Query-string credentials appear in server logs: use HTTPS and a dedicated key you can revoke.
+
+## 3. Read and search
+
+```bash
+GET /api/items                       # search (collection)
+GET /api/items/123                   # read one
+GET /api/items?per_page=50&page=2&sort_by=created&sort_order=desc
+GET /api/items?fulltext_search=harbour
+GET /api/items?item_set_id=5&site_id=1&resource_class_id=40
+GET /api/items?property[0][property]=dcterms:identifier&property[0][type]=eq&property[0][text]=obj-1
+```
+
+Verified in 4.2.1 core (`AbstractEntityAdapter`, `AbstractResourceEntityAdapter`, `ApiController`):
+
+- Paging: `page` + `per_page` (default per_page is the installation's global "results per page" setting), or `limit` + `offset`. Responses carry a `Link` header (`first`, `prev`, `next`, `last`) and an `Omeka-S-Total-Results` header.
+- Sorting: `sort_by` (a sortable field of that resource, a property term for resources, or `random`) and `sort_order` (`asc`/`desc`; anything else becomes `ASC`; it only matters when `sort_by` is set). The REST API sorts by `id` when `sort_by` is omitted.
+- Generic filters (items, item sets, media): `id` (or `id[]`), `owner_id`, `is_public`, `resource_class_id`, `resource_class_label`, `resource_template_id`, `fulltext_search` (fulltext index), `search` (exact match in a value). Items add `item_set_id` (an array means any), `site_id`, `site_attachments_only`; media add `item_id`, `media_type`, `ingester`, `renderer`; item sets add `is_open`; vocabularies, classes and properties add `prefix`, `namespace_uri`, `term`, `local_name`, `vocabulary_id`, `used`; users add `email`, `name`, `role`, `is_active`.
+- Property filter rows: `property[N][property]` (term such as `dcterms:title`, or property id; empty means any property), `property[N][type]`, `property[N][text]`, optional `property[N][joiner]` (`and`/`or`). Types: `eq`, `in`, `sw`, `ew`, `res`, `ex`, `dt` and their negations `neq`, `nin`, `nsw`, `new`, `nres`, `nex`, `ndt`.
+- `pretty_print=1` pretty-prints JSON. Since Omeka S 4.1.0 a `format` parameter can request other serialisations: `jsonld` (default), `rdfxml`, `n3`, `turtle`, `ntriples` (official REST docs).
+- Available filters differ per resource and per installed module. Check the adapter's `buildQuery()` in the target version when unsure.
+
+Always paginate: loop on the `Link: rel="next"` header (or `page` until an empty list) rather than assuming one page.
+
+## 4. JSON-LD shape
+
+Items come back as JSON-LD: `@context`, `@id`, `@type`, `o:id`, `o:title`, `o:is_public`, relationships such as `o:item_set`, `o:media`, `o:site` as `{"o:id": N, "@id": url}` stubs, and one array per property term:
+
+```json
+"dcterms:title": [
+  {"type": "literal", "property_id": 1, "property_label": "Title", "is_public": true, "@value": "Mona Lisa"}
+]
+```
+
+Value objects use `@value` for literals, `@id`/`value_resource_id` for URI or resource links, and `@language` when set. The context is also served at `<base>/api-context`. For vocabularies and portable references see `omeka-s-linked-data`.
+
+## 5. Write
+
+```bash
+# create (property_id is required when sending raw values)
+curl -s -X POST "$OMEKA_URL/api/items?key_identity=...&key_credential=..." \
+  -H 'Content-Type: application/json' \
+  -d '{"dcterms:title":[{"type":"literal","property_id":1,"@value":"New item"}],"o:is_public":true}'
+
+PUT    /api/items/123     # full replace
+PATCH  /api/items/123     # partial update (core sets isPartial)
+DELETE /api/items/123
+```
+
+- `PUT` replaces the representation: omitted properties are removed. `PATCH` keeps unspecified keys, **but values count as one key**: sending any value for any property replaces all existing property values (official docs). So even with `PATCH`, read the current values, modify them, and send the complete set whenever you touch properties.
+- Property ids come from `GET /api/properties?term=...` (look the id up rather than hardcoding: ids differ between installations).
+- Media upload: `multipart/form-data` POST to `/api/items`. The `data` form field holds the item JSON with `"o:media": [{"o:ingester": "upload", "file_index": "0"}]`, and the file is sent as `file[0]` (core `ApiController::processPostData` and `Media\Ingester\Upload`). Other ingesters take a URL, HTML, etc.; list them with `omeka-s-cli media:ingesters`.
+- Test writes against a disposable instance first. Deletes are permanent.
+
+[scripts/omeka_api.py](scripts/omeka_api.py) is a small, dependency-free client (Python 3.8+) for paginated reads: `python3 scripts/omeka_api.py items --per-page 50 --max-pages 2` reading `OMEKA_URL`, `OMEKA_KEY_IDENTITY`, `OMEKA_KEY_CREDENTIAL` from the environment. It only issues GET requests.
+
+## Common mistakes
+
+- Assuming `property_id`s or class ids are the same across installations.
+- Using `PUT` for a partial change and silently deleting fields.
+- Forgetting pagination; harvesting only the first page.
+- Treating anonymous results as complete (private items are hidden) or logging keys.
+- Expecting a filter to exist on every resource; module-added resources have their own.
+
+## Verify
+
+- Fetch one known record and compare `o:id`, title and visibility with the admin UI.
+- Check the `Omeka-S-Total-Results` header equals the number of records you paged through.
+- After a write, re-read the resource and diff against the intended state.
+
+## References
+
+- [references/api-notes.md](references/api-notes.md)
+- Official REST docs: <https://omeka.org/s/docs/developer/api/rest_api/>

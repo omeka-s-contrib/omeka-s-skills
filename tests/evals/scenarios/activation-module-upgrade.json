@@ -1,0 +1,12 @@
+{
+  "id": "activation-module-upgrade",
+  "category": "module-development",
+  "prompt": "My Omeka S module needs a new database table. Write the install and upgrade methods and the Doctrine entity registration.",
+  "expect_skill": "omeka-s-module-development",
+  "must_mention": [
+    {
+      "skill": "omeka-s-module-development",
+      "text": "upgrade("
+    }
+  ]
+}

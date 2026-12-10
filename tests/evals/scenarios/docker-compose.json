@@ -1,0 +1,16 @@
+{
+  "id": "docker-compose",
+  "category": "activation",
+  "prompt": "Write a docker compose file for Omeka S development with MariaDB where I can mount my module and see code changes immediately.",
+  "expect_skill": "omeka-s-docker",
+  "must_mention": [
+    {
+      "skill": "omeka-s-docker",
+      "text": "OPCACHE_ENABLE"
+    },
+    {
+      "skill": "omeka-s-docker",
+      "text": "down -v"
+    }
+  ]
+}

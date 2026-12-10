@@ -1,0 +1,20 @@
+{
+  "id": "security-review",
+  "category": "security-review",
+  "prompt": "Review this Omeka S module for XSS, CSRF, ACL and SQL injection problems and report findings with file and line.",
+  "expect_skill": "omeka-s-security",
+  "must_mention": [
+    {
+      "skill": "omeka-s-security",
+      "text": "escapeHtml"
+    },
+    {
+      "skill": "omeka-s-security",
+      "text": "severity"
+    },
+    {
+      "skill": "omeka-s-security",
+      "text": "not a registered ACL resource"
+    }
+  ]
+}

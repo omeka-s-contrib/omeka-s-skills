@@ -1,0 +1,29 @@
+name: Incorrect or outdated skill guidance
+description: A skill says something wrong, unsafe, or out of date
+labels: ["accuracy"]
+body:
+  - type: input
+    id: skill
+    attributes:
+      label: Skill and file
+      placeholder: omeka-s-cli (SKILL.md, references/commands.md)
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong or outdated?
+    validations:
+      required: true
+  - type: textarea
+    id: correct
+    attributes:
+      label: What is correct?
+      description: Link upstream documentation or source code, naming the version or tag.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Omeka S / tool versions affected
+      placeholder: Omeka S 4.2.1, Omeka-S-Cli 0.22.0

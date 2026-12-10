@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Validate, test, lint (Python 3.12 + reference validator)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install dev tooling (jsonschema, skills-ref)
+        run: python -m pip install --disable-pip-version-check -r requirements-dev.txt
+      - name: make check
+        run: make check
+      - name: Reference validator (skills-ref)
+        run: |
+          for dir in skills/*/; do
+            skills-ref validate "$dir"
+          done
+
+  portability:
+    name: Standard-library checks on Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: make validate test lint
+
+  install-discovery:
+    name: Skills CLI discovers and installs the skills
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DISABLE_TELEMETRY: "1"
+      SKILLS_CLI_VERSION: "1.10.1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: List skills
+        run: |
+          set -euo pipefail
+          npx --yes "skills@$SKILLS_CLI_VERSION" add . --list | tee list.txt
+          for dir in skills/*/; do
+            name=$(basename "$dir")
+            grep -q "$name" list.txt || { echo "::error::$name not listed"; exit 1; }
+          done
+      - name: Install one skill into a throwaway project and global home
+        run: |
+          set -euo pipefail
+          export HOME="$RUNNER_TEMP/home"; mkdir -p "$HOME" "$RUNNER_TEMP/project"
+          repo="$PWD"
+          cd "$RUNNER_TEMP/project"
+          npx --yes "skills@$SKILLS_CLI_VERSION" add "$repo" --skill omeka-s-router -a claude-code -y
+          test -f .claude/skills/omeka-s-router/SKILL.md
+          npx --yes "skills@$SKILLS_CLI_VERSION" add "$repo" --skill '*' -a codex -y
+          ls .agents/skills | sort
+          test $(ls .agents/skills | wc -l) -eq $(ls "$repo/skills" | wc -l)

@@ -1,0 +1,28 @@
+name: Bug report
+description: A script, validator, workflow, or installation problem in this repository
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Commands you ran (for example `npx skills add ...`, `make check`).
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: OS, Node/Python versions, agent and version, Skills CLI version.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output
+      description: Relevant output. Remove any credentials first.
+      render: shell

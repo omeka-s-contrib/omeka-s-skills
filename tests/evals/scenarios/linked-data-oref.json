@@ -1,0 +1,16 @@
+{
+  "id": "linked-data-oref",
+  "category": "activation",
+  "prompt": "Export items from one Omeka S installation and import them into another using portable o-ref references instead of internal ids, then import a vocabulary.",
+  "expect_skill": "omeka-s-linked-data",
+  "must_mention": [
+    {
+      "skill": "omeka-s-linked-data",
+      "text": "o-ref:ref"
+    },
+    {
+      "skill": "omeka-s-linked-data",
+      "text": "vocabulary:import"
+    }
+  ]
+}
