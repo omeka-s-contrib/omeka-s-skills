@@ -1,10 +1,11 @@
 ---
 name: omeka-s-cli
-description: Install, configure, administer, migrate, and automate Omeka S instances from the shell with Omeka-S-Cli (omeka-s-cli). Use when downloading or updating Omeka S core, creating config/database.ini, installing or updating modules and themes, managing users, API keys, sites, settings, vocabularies, resource templates, importing or exporting items, deploying Blueprints, scripting installs in Docker or CI, or checking core:status.
-license: MIT
+description: Install, configure, administer, migrate, and script Omeka S instances from the shell with the optional third-party Omeka-S-Cli (omeka-s-cli), including download or update core, create config/database.ini, install modules and themes, manage users, API keys, sites, settings, vocabularies and items, check core:status. Use when automating Omeka S administration in a terminal or CI. For Blueprint files use the blueprints skill; for containers use the Docker skill.
+license: MIT (complete terms in LICENSE.txt)
+compatibility: Needs a shell and the third-party Omeka-S-Cli (PHP 8.2+ per its documentation) installed; some commands need network access and a database.
 metadata:
   author: omeka-s-contrib
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Omeka S CLI (Omeka-S-Cli)

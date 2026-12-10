@@ -1,10 +1,10 @@
 ---
 name: omeka-s-router
-description: Detect what kind of Omeka S project a repository or directory is (core installation, module, theme, Blueprint, CLI extension, Docker setup) and route the task to the right workflow. Use when starting any Omeka S task, when the user mentions Omeka, Omeka S, omeka-s, modules or themes folders, config/module.ini, config/theme.ini, Module.php, or a blueprint.json, and you need to classify the project and pick versions, tooling and next steps.
-license: MIT
+description: Classify an Omeka S project (core installation, module, theme, Blueprint, CLI extension, Docker setup) and its target version when the repository type is unclear or a task spans several areas, for example a module that ships a theme, a Blueprint and a compose file. Use when asked to inspect, triage or get oriented in an unfamiliar Omeka S codebase, or when it is unclear which Omeka S skill applies. Not for Omeka Classic, or for tasks that already fit one specific Omeka S skill.
+license: MIT (complete terms in LICENSE.txt)
 metadata:
   author: omeka-s-contrib
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Omeka S router
@@ -13,8 +13,15 @@ Classify the working directory, check versions, and choose the right workflow be
 
 ## When to use
 
-- First step of any Omeka S task, especially when the repository type is unclear.
-- A request mentions Omeka S but not whether it concerns a module, theme, Blueprint, instance or container.
+- The repository type is unclear, or you are new to an Omeka S codebase and need to know what it is and which version it targets.
+- A task spans several areas (for example a module that also ships a theme, a Blueprint and a compose file) and you must decide the order of work.
+- A request says "Omeka" but not what it concerns, or it may be about Omeka Classic rather than Omeka S.
+
+Do **not** use this skill when the task already clearly fits one Omeka S skill (for example "add an event listener to this module"): go straight to that skill and check the version there.
+
+## Omeka S or Omeka Classic?
+
+Omeka S (multi-site, Laminas, `Module.php`, `config/module.ini`, `/api` with `key_identity`/`key_credential`) and Omeka Classic (single-site, `plugin.ini`, a `*Plugin.php` class and hooks) are different products. These skills cover **Omeka S only**. If the markers point to Classic (`plugin.ini` with a `*Plugin.php` class, `application/models/Item.php`), say so and do not apply Omeka S guidance.
 
 ## 1. Inspect
 
@@ -36,6 +43,7 @@ If the script is unavailable, look for these markers yourself:
 | Blueprint | `*.blueprint.json[c]`, `blueprint.json`, or a `$schema` pointing at `omeka-s-blueprints` |
 | CLI extension | `omeka_s_cli` key in `config/module.config.php`, or `omeka-s-contrib/omeka-s-cli-extension` in `composer.json` |
 | Docker | `Dockerfile` / `compose.yaml` that mention Omeka |
+| Omeka Classic (not covered) | `plugin.ini` with a `*Plugin.php` class, `application/models/Item.php` |
 
 ## 2. Determine versions
 

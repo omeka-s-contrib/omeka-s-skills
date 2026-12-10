@@ -302,6 +302,23 @@ def git_blob_sha(path: Path) -> str:
     return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
 
 
+def check_licenses(report: Report):
+    """Every skill ships the complete MIT notice (it is copied alone by installers); vendored files keep upstream attribution."""
+    root_license = (lib.REPO_ROOT / "LICENSE").read_text(encoding="utf-8")
+    for skill_dir in lib.discover_skill_dirs():
+        copy = skill_dir / "LICENSE.txt"
+        if not copy.is_file():
+            report.error(rel(skill_dir), "missing LICENSE.txt (copy of the repository LICENSE)")
+        elif copy.read_text(encoding="utf-8") != root_license:
+            report.error(rel(copy), "differs from the repository LICENSE; copy it again")
+    notice = lib.SKILLS_DIR / "omeka-s-blueprints" / "THIRD_PARTY_NOTICES.txt"
+    upstream = lib.SKILLS_DIR / "omeka-s-blueprints" / "assets" / "schema" / "LICENSE-omeka-s-blueprints.txt"
+    if (lib.SKILLS_DIR / "omeka-s-blueprints" / "assets" / "schema" / "blueprint-schema.json").is_file():
+        for needed in (notice, upstream):
+            if not needed.is_file():
+                report.error(rel(needed), "vendored schema requires upstream attribution file")
+
+
 def check_vendored_schema(manifest, report: Report):
     """The vendored Blueprint schema must equal the upstream file recorded as reviewed."""
     vendored = lib.SKILLS_DIR / "omeka-s-blueprints" / "assets" / "schema" / "blueprint-schema.json"
@@ -340,11 +357,15 @@ def main(argv=None):
     if not args.no_repo_checks:
         scan_text_files(lib.REPO_ROOT, report)
         validate_sources(set(names), report)
+        check_licenses(report)
         if not args.no_readme_check:
             sys.path.insert(0, str(Path(__file__).resolve().parent))
             import generate_readme  # noqa: WPS433
 
-            problem = generate_readme.check()
+            try:
+                problem = generate_readme.check()
+            except lib.FrontmatterError as error:
+                problem = "cannot generate the catalog because a SKILL.md frontmatter is invalid: %s" % error
             if problem:
                 report.error("README.md", problem)
         changelog = lib.REPO_ROOT / "CHANGELOG.md"

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://omeka-s-contrib.github.io/omeka-s-blueprints/schema/v0.1.0/blueprint-schema.json",
+  "meta": { "title": "Integration test content" },
+  "themes": ["default"],
+  "users": [{ "email": "it-editor@example.org", "role": "editor" }],
+  "sites": [{ "title": "Integration site", "slug": "it-site", "theme": "default", "isPublic": true }],
+  "itemSets": [{ "title": "Integration set" }]
+}

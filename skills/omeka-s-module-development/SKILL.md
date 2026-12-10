@@ -1,10 +1,10 @@
 ---
 name: omeka-s-module-development
-description: Develop, extend, debug, and maintain Omeka S modules. Use when working with Module.php, AbstractModule, config/module.ini, module.config.php, Laminas service factories, shared event listeners (attachListeners), API adapters, Doctrine entities, forms, controllers, routes, navigation, settings, ACL rules, jobs, install/uninstall/upgrade lifecycle, or module packaging.
-license: MIT
+description: Develop, extend, debug, and package Omeka S modules (PHP, Laminas, Doctrine), including Module.php and AbstractModule, config/module.ini, module.config.php, service factories, event listeners, API adapters, entities, forms, controllers, routes, jobs, and the install/upgrade lifecycle. Use when creating or changing code inside an Omeka S module. Not for Omeka Classic plugins, theme templates, or WordPress and Moodle plugins.
+license: MIT (complete terms in LICENSE.txt)
 metadata:
   author: omeka-s-contrib
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Omeka S module development

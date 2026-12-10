@@ -105,7 +105,7 @@
       "kind": "github-repo",
       "repo": "GhentCDH/Omeka-S-Cli",
       "url": "https://github.com/GhentCDH/Omeka-S-Cli",
-      "note": "Third-party tool. Docs: https://ghentcdh.github.io/Omeka-S-Cli/",
+      "note": "Third-party tool. Docs: https://ghentcdh.github.io/Omeka-S-Cli/ BlueprintValidator::SCHEMA_SOURCE pins the Blueprint schema version the CLI validates against (v0.1.0 in CLI 0.22.0).",
       "track": {
         "release": true,
         "ref": "main",
@@ -119,7 +119,8 @@
           "docs/automation/blueprints.md",
           "docs/extensions.md",
           "docs/examples/usage.sh",
-          "docs/examples/blueprints.sh"
+          "docs/examples/blueprints.sh",
+          "src/Blueprint/BlueprintValidator.php"
         ]
       },
       "affects": [
@@ -142,7 +143,8 @@
           "docs/automation/blueprints.md": "7a699da77d7ff45a52eddc7da390319c7f87ea1a",
           "docs/extensions.md": "d631f356d8580ef7bf75acf3354cfd889791ec88",
           "docs/examples/usage.sh": "953f3d813c3d67d3d51a6285444a7069ffd4eba0",
-          "docs/examples/blueprints.sh": "01fa2a94c1980af6af30e35473abe9c8a22a87f9"
+          "docs/examples/blueprints.sh": "01fa2a94c1980af6af30e35473abe9c8a22a87f9",
+          "src/Blueprint/BlueprintValidator.php": "2589aa449f555cc7ab343b9b3c412a852a0e38ee"
         },
         "date": "2026-12-10"
       }

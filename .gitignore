@@ -9,3 +9,4 @@ node_modules/
 .env
 .env.*
 skills-lock.json.bak
+agent-evals-workspace/

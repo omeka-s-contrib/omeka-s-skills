@@ -1,10 +1,11 @@
 ---
 name: omeka-s-playground
-description: Run Omeka S entirely in the browser with the Omeka S Playground (WebAssembly PHP) for demos, bug reproduction, module and theme previews, and pull request previews. Use when the user wants a no-install Omeka S, a shareable link, a Playground blueprint-url or blueprint-data link, x-playground settings, a GitHub pull request preview comment, or a disposable environment to try a module, theme, or Blueprint.
-license: MIT
+description: Run Omeka S in the browser with the third-party Omeka S Playground (WebAssembly PHP) for demos, bug reproduction, and module, theme or pull request previews. Use when the user wants a no-install Omeka S, a shareable demo link, a Playground blueprint-url or blueprint-data link, x-playground settings, or a disposable environment to try a module, theme or Blueprint.
+license: MIT (complete terms in LICENSE.txt)
+compatibility: Optional link-builder script needs Python 3.8+; the Playground itself needs a modern browser and network access.
 metadata:
   author: omeka-s-contrib
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Omeka S Playground

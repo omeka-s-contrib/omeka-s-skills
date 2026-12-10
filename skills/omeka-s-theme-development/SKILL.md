@@ -1,10 +1,10 @@
 ---
 name: omeka-s-theme-development
-description: Create, customize, debug, and maintain Omeka S themes. Use when working with config/theme.ini, theme settings, view/layout/layout.phtml, .phtml templates that override core site views, resource page blocks and regions, block templates, page templates, theme assets (CSS, JS, Sass), assetUrl, themeSetting, view helpers, child-theme style customization, or theme packaging.
-license: MIT
+description: Create, customize, and debug Omeka S themes, including config/theme.ini, theme settings, view/layout/layout.phtml, .phtml template overrides, resource page blocks, block templates, assets (CSS, JS, Sass), assetUrl, themeSetting, and packaging. Use when changing how an Omeka S site looks or renders. Not for Omeka Classic themes, WordPress themes, or module PHP logic.
+license: MIT (complete terms in LICENSE.txt)
 metadata:
   author: omeka-s-contrib
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Omeka S theme development

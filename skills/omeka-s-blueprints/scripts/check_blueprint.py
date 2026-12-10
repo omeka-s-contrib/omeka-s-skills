@@ -11,6 +11,7 @@ validator is available. Authoritative validation:
 Accepts .jsonc (// and /* */ comments, trailing commas).
 Exit codes: 0 no problems found, 1 problems found, 2 unreadable input.
 """
+import argparse
 import json
 import re
 import sys
@@ -142,17 +143,24 @@ def check(doc):
     return problems
 
 
-def main(argv):
-    if len(argv) != 2:
-        print(__doc__.strip().splitlines()[0] + "\nusage: check_blueprint.py FILE", file=sys.stderr)
-        return 2
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0],
+                                     epilog="Exit codes: 0 no problems found, 1 problems found, 2 unreadable input.")
+    parser.add_argument("file", help="Blueprint file (.json or .jsonc)")
+    args = parser.parse_args(argv)
     try:
-        with open(argv[1], "r", encoding="utf-8") as handle:
+        with open(args.file, "r", encoding="utf-8") as handle:
             doc = json.loads(strip_jsonc(handle.read()))
     except (OSError, ValueError) as error:
-        print("cannot read %s: %s" % (argv[1], error), file=sys.stderr)
+        print("cannot read %s: %s" % (args.file, error), file=sys.stderr)
         return 2
-    problems = check(doc)
+    if not isinstance(doc, dict):
+        print("PROBLEM: the top level of a Blueprint must be a JSON object")
+        return 1
+    try:
+        problems = check(doc)
+    except (TypeError, AttributeError, KeyError):
+        problems = ["structure is malformed (a list, object or string is where another type is required); fix the types first"]
     for problem in problems:
         print("PROBLEM: " + problem)
     if problems:
@@ -162,4 +170,4 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    sys.exit(main())

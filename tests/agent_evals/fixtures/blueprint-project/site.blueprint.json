@@ -1,0 +1,6 @@
+{
+  "$schema": "https://omeka-s-contrib.github.io/omeka-s-blueprints/schema/v0/blueprint-schema.json",
+  "login": { "email": "admin@example.org" },
+  "modules": [{ "name": "Common", "state": "enabled" }],
+  "sites": [{ "title": "Demo", "slug": "demo site", "theme": "default" }]
+}

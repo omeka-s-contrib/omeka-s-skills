@@ -1,0 +1,5 @@
+<h1>Search results</h1>
+<p>You searched for: <?php echo $_GET['q']; ?></p>
+<?php foreach ($items as $item): ?>
+  <div><?php echo $item->displayTitle(); ?></div>
+<?php endforeach; ?>

@@ -14,6 +14,7 @@ import base64
 import json
 import re
 import sys
+import urllib.parse
 
 DEFAULT_BASE = "https://ateeducacion.github.io/omeka-s-playground/"
 MAX_URL = 8000
@@ -47,6 +48,14 @@ def strip_jsonc(text):
     return re.sub(r",(\s*[}\]])", r"\1", "".join(out))
 
 
+def _contains_key(value, name):
+    if isinstance(value, dict):
+        return any(name in str(k).lower() or _contains_key(v, name) for k, v in value.items())
+    if isinstance(value, list):
+        return any(_contains_key(v, name) for v in value)
+    return False
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("blueprint")
@@ -58,6 +67,13 @@ def main():
     except (OSError, ValueError) as error:
         print("cannot read blueprint: %s" % error, file=sys.stderr)
         return 2
+    base = urllib.parse.urlsplit(args.base)
+    if base.scheme not in ("http", "https") or not base.netloc:
+        print("--base must be an http(s) URL", file=sys.stderr)
+        return 2
+    if _contains_key(data, "password") or _contains_key(data, "credential"):
+        print("warning: the blueprint contains a password/credential field; the link embeds the whole blueprint "
+              "and anyone with the link can read it. Do not share it.", file=sys.stderr)
     compact = json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     payload = base64.urlsafe_b64encode(compact).decode("ascii").rstrip("=")
     url = "%s?blueprint-data=%s" % (args.base.rstrip("/") + "/", payload)

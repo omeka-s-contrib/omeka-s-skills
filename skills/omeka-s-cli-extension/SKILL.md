@@ -1,10 +1,11 @@
 ---
 name: omeka-s-cli-extension
-description: Add commands to Omeka-S-Cli from an Omeka S module using the omeka-s-contrib/omeka-s-cli-extension interfaces. Use when writing a class that implements OSC\Extension\Command, declaring a Definition (name, arguments, options, output formats), registering commands under the omeka_s_cli key in module.config.php, using Context, Input, Output and Reporter, or testing and troubleshooting a module's CLI commands.
-license: MIT
+description: Add commands to the third-party Omeka-S-Cli from an Omeka S module using the omeka-s-contrib/omeka-s-cli-extension interfaces (implement OSC\Extension\Command, declare a Definition, register commands under the omeka_s_cli key in module.config.php, use Context, Input, Output and Reporter). Use when a module should expose shell commands through omeka-s-cli, or when testing or debugging such commands.
+license: MIT (complete terms in LICENSE.txt)
+compatibility: Needs PHP and the third-party Omeka-S-Cli to run the commands; the extension interfaces are a community specification.
 metadata:
   author: omeka-s-contrib
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Omeka-S-Cli extension commands

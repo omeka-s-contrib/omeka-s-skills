@@ -5,6 +5,9 @@ Read-only. Standard library only (Python 3.8+). Prints JSON to stdout.
 
 Usage: detect_omeka_project.py [PATH] [--max-depth N]
 
+Exit codes: 0 classified (kinds may be ["unknown"]), 2 invalid path or arguments.
+Omeka Classic (a different product) is reported as kind "omeka-classic" with no suggested skills.
+
 Heuristics are file-based and deliberately conservative. A directory can match
 several kinds at once (for example a module repository that ships a blueprint
 and a Dockerfile). Every finding lists the evidence that triggered it.
@@ -101,6 +104,19 @@ def detect_theme(root):
     }
 
 
+def detect_classic(root):
+    """Omeka Classic plugins have plugin.ini plus a *Plugin.php class; its core has application/models/Item.php."""
+    evidence = []
+    if exists(root, "plugin.ini") and any(n.endswith("Plugin.php") for n in os.listdir(root)):
+        evidence.append("plugin.ini + *Plugin.php")
+    if exists(root, "application", "models", "Item.php") and exists(root, "application", "libraries", "Omeka"):
+        evidence.append("application/models/Item.php + application/libraries/Omeka")
+    if not evidence:
+        return None
+    return {"kind": "omeka-classic", "evidence": evidence,
+            "note": "Omeka Classic is a different product. The omeka-s-* skills do not apply."}
+
+
 def looks_like_blueprint(path):
     name = os.path.basename(path).lower()
     if not name.endswith((".json", ".jsonc")):
@@ -190,7 +206,10 @@ def main():
     if not os.path.isdir(root):
         print(json.dumps({"error": "not a directory: " + root}), file=sys.stderr)
         return 2
-    findings = [f for f in (detect_core(root), detect_module(root), detect_theme(root)) if f]
+    if not 0 <= args.max_depth <= 10:
+        print(json.dumps({"error": "--max-depth must be between 0 and 10"}), file=sys.stderr)
+        return 2
+    findings = [f for f in (detect_core(root), detect_module(root), detect_theme(root), detect_classic(root)) if f]
     findings.extend(detect_misc(root, args.max_depth))
     kinds = [f["kind"] for f in findings]
     result = {
@@ -200,7 +219,9 @@ def main():
         "tooling": detect_tooling(root),
         "suggested_skills": route(kinds),
     }
-    if not kinds:
+    if kinds == ["omeka-classic"]:
+        result["hint"] = "This looks like Omeka Classic, not Omeka S. Do not apply Omeka S guidance."
+    elif not kinds:
         result["hint"] = (
             "No Omeka S markers found. Look for config/module.ini, config/theme.ini, "
             "bootstrap.php + application/, *.blueprint.json, or ask the user what this repository is."

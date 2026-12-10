@@ -4,7 +4,8 @@
 Commands
   check          Fetch the current state of every source, compare it with the reviewed
                  state, print a Markdown report (and optional JSON). Exit 0 always unless
-                 --fail-on-change is given (exit 3 when something changed, 2 on fetch errors).
+                 --fail-on-change (exit 3 when something changed) or --fail-on-error (exit 2 when a source could not be checked) is given.
+                 Report sections: changes, sources that could not be checked, reviews older than 120 days.
   mark-reviewed  Record the current upstream state as reviewed for the given source ids
                  (or --all). Run this only after a human has reviewed the upstream diff.
   render         Regenerate the generated table in docs/sources.md (--check to verify).
@@ -26,6 +27,7 @@ import hashlib
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -43,16 +45,28 @@ class FetchError(Exception):
     pass
 
 
-def http_get(url, headers=None, binary=False):
+RETRIES = 3
+STALE_DAYS = 120
+
+
+def http_get(url, headers=None, binary=False, sleep=time.sleep):
+    """GET with retries for transient failures (network errors, HTTP 429/5xx). Other 4xx fail at once."""
     request = urllib.request.Request(url, headers=dict({"User-Agent": "omeka-s-skills-upstream-check"}, **(headers or {})))
-    try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            data = response.read()
-            return data if binary else data.decode("utf-8", "replace")
-    except urllib.error.HTTPError as error:
-        raise FetchError("HTTP %s for %s" % (error.code, url))
-    except (urllib.error.URLError, OSError) as error:
-        raise FetchError("%s for %s" % (error, url))
+    last = None
+    for attempt in range(RETRIES):
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                data = response.read()
+                return data if binary else data.decode("utf-8", "replace")
+        except urllib.error.HTTPError as error:
+            last = FetchError("HTTP %s for %s" % (error.code, url))
+            if error.code != 429 and error.code < 500:
+                raise last
+        except (urllib.error.URLError, OSError) as error:
+            last = FetchError("%s for %s" % (error, url))
+        if attempt < RETRIES - 1:
+            sleep(2 ** attempt)
+    raise last
 
 
 def github_json(path):
@@ -167,8 +181,25 @@ def run_check(manifest, observer, skills):
         except FetchError as error:
             entry["error"] = str(error)
         entry["affects"] = expand_affects(source.get("affects", []), skills)
+        entry["stale_days"] = review_age_days(source)
+        entry["stale"] = entry["stale_days"] is None or entry["stale_days"] > STALE_DAYS
         results.append(entry)
     return results
+
+
+def review_age_days(source, today=None):
+    """Days since the recorded review, or None when there is no (valid) review date."""
+    date = (source.get("reviewed") or {}).get("date")
+    try:
+        reviewed = datetime.date.fromisoformat(date)
+    except (TypeError, ValueError):
+        return None
+    return ((today or datetime.date.today()) - reviewed).days
+
+
+def needs_attention(results):
+    """True when a human should look: upstream changes, sources that could not be checked, or stale reviews."""
+    return any(r["changes"] or r["error"] or r.get("stale") for r in results)
 
 
 def render_report(results):
@@ -191,9 +222,15 @@ def render_report(results):
     else:
         lines.append("No tracked upstream changes since the last review.")
     if errors:
-        lines.extend(["", "## Sources that could not be checked"])
+        lines.extend(["", "## Sources that could not be checked", "",
+                      "These are NOT confirmed unchanged: the check failed, so upstream may have changed. Re-run the workflow; if it keeps failing, check the URL or repository."])
         for r in errors:
             lines.append("- `%s`: %s" % (r["id"], r["error"]))
+    stale = [r for r in results if r.get("stale") and not r["error"]]
+    if stale:
+        lines.extend(["", "## Reviews older than %d days" % STALE_DAYS, ""])
+        for r in stale:
+            lines.append("- `%s`: %s" % (r["id"], "no review date recorded" if r["stale_days"] is None else "last reviewed %d days ago" % r["stale_days"]))
     lines.extend([
         "", "## Next steps", "",
         "1. Read the upstream diffs linked above; check each affected skill against the new behaviour.",
@@ -214,8 +251,8 @@ def cmd_check(args):
         sys.stdout.write(report)
     if args.json:
         Path(args.json).write_text(json.dumps(results, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    if any(r["error"] for r in results):
-        return 2 if args.fail_on_change else 0
+    if args.fail_on_error and any(r["error"] for r in results):
+        return 2
     if args.fail_on_change and any(r["changes"] for r in results):
         return 3
     return 0
@@ -295,7 +332,8 @@ def main(argv=None):
     check = sub.add_parser("check")
     check.add_argument("--output")
     check.add_argument("--json")
-    check.add_argument("--fail-on-change", action="store_true")
+    check.add_argument("--fail-on-change", action="store_true", help="exit 3 when upstream changed")
+    check.add_argument("--fail-on-error", action="store_true", help="exit 2 when any source could not be checked")
     check.set_defaults(func=cmd_check)
     mark = sub.add_parser("mark-reviewed")
     mark.add_argument("ids", nargs="*")

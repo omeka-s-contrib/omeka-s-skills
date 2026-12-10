@@ -1,0 +1,5 @@
+<?php
+$title = $item->displayTitle();
+?>
+<h1><?php echo $title; ?></h1>
+<?php echo $item->media() ? $this->thumbnail($item->primaryMedia()) : ""; ?>
