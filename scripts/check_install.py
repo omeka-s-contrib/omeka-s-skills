@@ -2,7 +2,7 @@
 """Verify that the Skills CLI installs these skills correctly. Standard library only.
 
 Usage:
-  check_install.py --source SRC --agent AGENT --scope project|global [--expect-version V]
+  check_install.py --source SRC --agent AGENT --scope project|global [--expect-version V] [--skills a,b]
                    [--skills-cli-version 1.10.1] [--npx npx]
 
 SRC is a local checkout path or any source the Skills CLI accepts (for example
@@ -65,6 +65,11 @@ def main(argv=None):
         action="store_true",
         help="also require LICENSE.txt in every installed skill (releases from 0.1.1)",
     )
+    parser.add_argument(
+        "--skills",
+        help="comma-separated skill names the source is expected to provide (default: every skill of this checkout); "
+        "use it when installing an older release tag that predates skills added since",
+    )
     parser.add_argument("--skills-cli-version", default="1.10.1")
     parser.add_argument("--npx", default="npx")
     args = parser.parse_args(argv)
@@ -72,6 +77,13 @@ def main(argv=None):
         print("npx not found (Node.js is required for the Skills CLI)", file=sys.stderr)
         return 2
     reference = source_skills(args.source)
+    if args.skills:
+        wanted = {n.strip() for n in args.skills.split(",") if n.strip()}
+        unknown = sorted(wanted - set(reference))
+        if unknown:
+            print("ERROR --skills names not in this checkout: %s" % ", ".join(unknown), file=sys.stderr)
+            return 2
+        reference = {n: d for n, d in reference.items() if n in wanted}
     work = Path(tempfile.mkdtemp(prefix="omeka-skills-install-"))
     try:
         home, project = work / "home", work / "project"
