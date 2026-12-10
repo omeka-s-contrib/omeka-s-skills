@@ -3,6 +3,7 @@
 [![CI](https://github.com/omeka-s-contrib/omeka-s-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/omeka-s-contrib/omeka-s-skills/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/github/license/omeka-s-contrib/omeka-s-skills)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/omeka-s-contrib/omeka-s-skills?sort=semver)](https://github.com/omeka-s-contrib/omeka-s-skills/releases)
+[![skills.sh](https://skills.sh/b/omeka-s-contrib/omeka-s-skills)](https://skills.sh/omeka-s-contrib/omeka-s-skills)
 
 Community-maintained Agent Skills for [Omeka S](https://omeka.org/s/), the open-source web publishing platform for universities, galleries, libraries, archives, and museums.
 
@@ -36,7 +37,7 @@ npx skills add omeka-s-contrib/omeka-s-skills --skill omeka-s-router -g -a claud
 
 Try a skill once without installing it: `npx skills use omeka-s-contrib/omeka-s-skills@omeka-s-router` prints a ready-made prompt that embeds the skill (pipe it to your agent if you like).
 
-> **skills.sh.** The directory at <https://skills.sh> builds its listing from installs reported by the Skills CLI. This repository was not listed there when this was written (<https://skills.sh/omeka-s-contrib/omeka-s-skills> returned 404), so there is no badge. Installing with `npx skills add` does not depend on the directory.
+> **skills.sh.** The directory at <https://skills.sh> builds its listing from installs reported by the Skills CLI; this repository's page is <https://skills.sh/omeka-s-contrib/omeka-s-skills>. The badge above is served by skills.sh and may show "resource not found" until its counters catch up. Installing with `npx skills add` does not depend on the directory.
 
 Install one skill, or target one agent:
 
