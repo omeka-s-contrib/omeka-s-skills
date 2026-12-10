@@ -89,7 +89,7 @@ All run from the module root (or inside the project's test container). Options c
 
 Notes:
 
-- **Do not use unlimited parallelism.** `--threads=2` is the default recommendation; `--threads=auto` is accepted by `--help`. Raise it only when tests do not share files or a database.
+- **Do not use unlimited parallelism.** `--threads=2` is the default recommendation. Without the option Infection uses `auto` and lets itself choose the count, and `max` uses every core but one (both from `--help` of 0.35.15), so always pass `--threads`. Raise it only when tests do not share files or a database, and count every other run on the same machine.
 - **Reusing coverage.** `--skip-initial-tests` requires `--coverage`. It is only valid while the source and tests have not changed since that coverage was produced.
 - **A mutant id is only valid while the source is unchanged** (`--help`: "If source code is changed, can be invalidated"). Verified: after adding tests, every id from the earlier run was still present in the later run, so you can re-run a survivor by id after strengthening a test. Editing the source invalidates ids.
 - **Escaped mutants on screen.** `--show-mutations` prints the diff of escaped mutants (and non-covered ones in verbose mode).

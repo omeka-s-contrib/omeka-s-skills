@@ -1,0 +1,16 @@
+{
+  "id": "mutation-testing-machine-budget",
+  "category": "mutation-testing",
+  "prompt": "Run Infection and StrykerJS on my Omeka S module with several agents in parallel, but do not let the mutation runs eat all the CPU and memory of my laptop.",
+  "expect_skill": "omeka-s-mutation-testing",
+  "must_mention": [
+    {
+      "skill": "omeka-s-mutation-testing",
+      "text": "--test-concurrency=1"
+    },
+    {
+      "skill": "omeka-s-mutation-testing",
+      "text": "half the logical CPUs"
+    }
+  ]
+}

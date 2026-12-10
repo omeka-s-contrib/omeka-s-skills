@@ -4,6 +4,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Changed
+
+- `omeka-s-mutation-testing`: budget the machine as well as the time. Both engines default to nearly every core (Infection `--threads=auto`, Stryker `cpuCount - 1`), each worker's test runner can start processes of its own (`node --test` runs test files in parallel; `--test-concurrency=1` runs them one at a time), and parallel agents add up. The skill now asks for the total of all mutation workers to stay at or below about half the logical CPUs, one engine at a time, a memory check before long runs, and treats a wall of timeouts as oversubscription (reproduced: 368 of 521 mutants timed out at 4 workers and none at 1).
+- `omeka-s-mutation-testing` troubleshooting: Infection aborting the initial run on any stderr output (code calling `error_log()`), and StrykerJS never switching on a mutant when tests load scripts into Node `vm` contexts, with verified workarounds that leave the project unchanged.
+
 ## [0.2.0] - 2026-12-10 - Mutation testing skill
 
 First new skill after the initial catalog, so a minor release.
