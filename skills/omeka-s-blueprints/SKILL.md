@@ -45,7 +45,7 @@ Details and edge cases: [references/format-notes.md](references/format-notes.md)
 2. Pin versions for reproducibility (`version` or a release ZIP/`#ref`), not branch heads.
 3. Put per-consumer settings in `x-*` blocks; do not invent top-level keys.
 4. Keep secrets out: pass admin passwords at deploy time (`--admin-password "$ADMIN_PASSWORD"`), not in the file.
-5. With schema v0.2.0 consumers, mark sample content `"onError": "skip"` so a broken link does not stop a demo. Omeka-S-Cli up to 0.22.0 rejects `onError` (see the version trap in section 4), so omit it there.
+5. Mark sample content `"onError": "skip"` so a broken link does not stop a demo. It needs a schema v0.2.0 consumer (see the version check in section 4).
 
 ## 4. Validate (do this before every deploy)
 
@@ -56,7 +56,7 @@ omeka-s-cli blueprint:validate partial.json --as modules          # validate an 
 omeka-s-cli blueprint:validate bundle/blueprint.json --self-contained
 ```
 
-**Version trap (verified by running Omeka-S-Cli 0.21.0 and 0.22.0 in a container, and in the 0.22.0 source: `BlueprintValidator::SCHEMA_SOURCE`):** `blueprint:validate` checks against the Blueprint schema **v0.1.0**, not the v0.2.0 copy bundled with this skill. v0.2.0 additions (`onError` on `items` and `itemSets`, `assignNewItems` on sites, and `{source}` entries for portable item and item-set files; a diff of the two published schemas shows only these property additions) are rejected by those CLI versions (`Additional object properties are not allowed: onError`). Decide which target you are writing for: use v0.1.0-compatible keys for Omeka-S-Cli up to 0.22.0, or v0.2.0 for consumers that support it, and say which you validated against. `blueprint:validate` exits non-zero (255) for an invalid file and prints `Blueprint validation failed`; always read its output, and use `--json` in scripts.
+**Version check (verified with Omeka-S-Cli 1.0.0, `BlueprintValidator::SCHEMA_SOURCE`):** Omeka-S-Cli 1.0.0 validates and deploys against Blueprint schema **v0.2.0**, the version bundled with this skill, including `onError` on `items` and `itemSets`, `assignNewItems` on sites, and `{source}` entries for portable item and item-set JSON-LD files. Releases up to 0.22.0, still bundled in some container images, validate against v0.1.0 and reject those keys (`Additional object properties are not allowed: onError`). Check `omeka-s-cli --version`: on an older CLI, update it or keep to v0.1.0 keys, and say which version you validated against. `blueprint:validate` exits non-zero (255) for an invalid file and prints `Blueprint validation failed`; always read its output, and use `--json` in scripts.
 
 Without the CLI, validate against the vendored schema (JSON Schema 2020-12). From this skill's directory:
 

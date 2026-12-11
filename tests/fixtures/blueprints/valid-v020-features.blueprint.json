@@ -1,0 +1,8 @@
+{
+  "$schema": "https://omeka-s-contrib.github.io/omeka-s-blueprints/schema/v0.2.0/blueprint-schema.json",
+  "meta": { "title": "Schema v0.2.0 additions" },
+  "themes": ["default"],
+  "sites": [{ "title": "Spec check", "slug": "spec-check", "theme": "default", "assignNewItems": false }],
+  "itemSets": [{ "title": "Checked set", "onError": "fail" }],
+  "items": [{ "title": "Plain item", "itemSets": ["Checked set"], "sites": ["spec-check"], "onError": "skip" }]
+}

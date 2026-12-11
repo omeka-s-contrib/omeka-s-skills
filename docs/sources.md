@@ -24,7 +24,7 @@ The table is generated from [`sources.json`](sources.json) (`make generate`). A 
 | --- | --- | --- | --- | --- |
 | [Omeka S core](https://github.com/omeka/omeka-s) | github-repo | releases, 12 file(s) | v4.2.1 (2026-12-10) | `omeka-s-router`, `omeka-s-module-development`, `omeka-s-theme-development`, `omeka-s-rest-api`, `omeka-s-testing`, `omeka-s-security`, `omeka-s-docker`, `omeka-s-mutation-testing` |
 | [Omeka S developer documentation (source)](https://omeka.org/s/docs/developer/) | github-repo | `HEAD` head, 9 file(s) | b0a6bf3 (2026-12-10) | `omeka-s-module-development`, `omeka-s-theme-development`, `omeka-s-rest-api`, `omeka-s-security`, `omeka-s-linked-data` |
-| [Omeka-S-Cli](https://github.com/GhentCDH/Omeka-S-Cli) | github-repo | releases, 11 file(s) | v0.22.0 (2026-12-10) | `omeka-s-cli`, `omeka-s-blueprints`, `omeka-s-linked-data`, `omeka-s-cli-extension`, `omeka-s-docker`, `omeka-s-router` |
+| [Omeka-S-Cli](https://github.com/GhentCDH/Omeka-S-Cli) | github-repo | releases, 19 file(s) | v0.22.0 (2026-12-10) | `omeka-s-cli`, `omeka-s-blueprints`, `omeka-s-linked-data`, `omeka-s-cli-extension`, `omeka-s-docker`, `omeka-s-router` |
 | [Omeka S Blueprints](https://omeka-s-contrib.github.io/omeka-s-blueprints/) | github-repo | releases, 3 file(s) | v0.2.0 (2026-12-10) | `omeka-s-blueprints`, `omeka-s-playground`, `omeka-s-linked-data`, `omeka-s-cli`, `omeka-s-docker` |
 | [Omeka S references (o-ref)](https://omeka-s-contrib.github.io/omeka-s-ref/) | github-repo | tags, 2 file(s) | - (2026-12-10) | `omeka-s-linked-data`, `omeka-s-blueprints` |
 | [Omeka S CLI extension interfaces](https://github.com/omeka-s-contrib/omeka-s-cli-extension) | github-repo | tags, 4 file(s) | v0.2.0 (2026-12-10) | `omeka-s-cli-extension`, `omeka-s-cli` |
