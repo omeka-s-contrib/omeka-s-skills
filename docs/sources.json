@@ -106,7 +106,7 @@
       "kind": "github-repo",
       "repo": "GhentCDH/Omeka-S-Cli",
       "url": "https://github.com/GhentCDH/Omeka-S-Cli",
-      "note": "Third-party tool. Docs: https://ghentcdh.github.io/Omeka-S-Cli/ BlueprintValidator::SCHEMA_SOURCE pins the Blueprint schema version the CLI validates against (v0.1.0 in CLI 0.22.0).",
+      "note": "Third-party tool. Docs: https://ghentcdh.github.io/Omeka-S-Cli/ BlueprintValidator::SCHEMA_SOURCE pins the Blueprint schema version the CLI validates against (v0.1.0 up to CLI 0.22.0, v0.2.0 in 1.0.0). db:export/db:import, core:update --migrate and the pending-migration gate arrived in 1.0.0.",
       "track": {
         "release": true,
         "ref": "main",
@@ -114,14 +114,22 @@
           "composer.json",
           "docs/usage.md",
           "docs/commands/core.md",
+          "docs/commands/database.md",
           "docs/commands/modules.md",
           "docs/commands/blueprints.md",
           "docs/commands/items.md",
           "docs/automation/blueprints.md",
           "docs/extensions.md",
+          "docs/installation.md",
           "docs/examples/usage.sh",
           "docs/examples/blueprints.sh",
-          "src/Blueprint/BlueprintValidator.php"
+          "docs/examples/core.sh",
+          "docs/examples/database.sh",
+          "src/Blueprint/BlueprintValidator.php",
+          "src/Commands/Core/UpdateCommand.php",
+          "src/Commands/Database/ExportCommand.php",
+          "src/Commands/Database/ImportCommand.php",
+          "src/Omeka/OmekaInstance.php"
         ]
       },
       "affects": [
@@ -269,7 +277,7 @@
       "kind": "github-repo",
       "repo": "erseco/alpine-omeka-s",
       "url": "https://github.com/erseco/alpine-omeka-s",
-      "note": "One community image; its variables are image-specific.",
+      "note": "One community image; its variables are image-specific. The Dockerfile pins OMEKA_CLI_VERSION and installs no MariaDB/MySQL client tools (needed by Omeka-S-Cli db:*).",
       "track": {
         "release": true,
         "ref": "main",

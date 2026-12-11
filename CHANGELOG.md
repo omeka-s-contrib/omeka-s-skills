@@ -4,6 +4,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Changed
+
+- `omeka-s-cli`: verified against Omeka-S-Cli 1.0.0. New: database backup, restore and copy with `db:export` and `db:import` (client tools, dump privacy, `--exclude-data`, gzip versus plain SQL, the warnings after an import), and core updates in depth: `core:update --migrate`, `--stage-dir`, what is replaced and kept, staging and rollback, `.htaccess.bak-*`, `--backup` covering core files only, and the 1.0.0 migration gate (`Run core:migrate first.`). New reference `references/backup-and-update.md`; the description now names backup, restore and SQL dumps. Export, import, stdin import, the refusals, the migration gate and `core:migrate` were run with 1.0.0 against a disposable instance.
+- `omeka-s-docker`: `erseco/alpine-omeka-s` bumps its bundled CLI after each Omeka-S-Cli release but installs no MariaDB/MySQL client tools, so `db:*` needs a derived image with `mariadb-client`; streaming a dump to the host with `docker compose exec -T` (verified).
+- `omeka-s-blueprints`: Omeka-S-Cli 1.0.0 validates and deploys against Blueprint schema v0.2.0 (`onError`, `assignNewItems`, `{source}` item and item-set entries, `install.source`); the version trap now applies only to releases up to 0.22.0. Validation and a deploy with `onError: skip` verified in a container. New fixture `valid-v020-features.blueprint.json`; the integration test checks it against the CLI version it finds.
+- `omeka-s-router`: `db:import` listed with the destructive commands.
+- Upstream tracking for the Omeka-S-Cli database and update sources; two keyword-proxy scenarios and two real-agent evaluation cases for backup, restore and core update.
+
 ## [0.2.1] - 2026-12-10 - Mutation testing machine budget
 
 ### Changed

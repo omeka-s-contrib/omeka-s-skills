@@ -57,7 +57,7 @@ services:
 volumes: {mariadb_data: {}, omeka_data: {}}
 ```
 
-Image-specific facts (README at v4.2.1): installation runs only when `OMEKA_ADMIN_EMAIL`, `OMEKA_ADMIN_PASSWORD` and `OMEKA_SITE_TITLE` are all set; other variables: `OMEKA_ADMIN_NAME`, `OMEKA_TIMEZONE`, `OMEKA_LOCALE`, `OMEKA_THEMES`, `OMEKA_MODULES` (space-separated names), `OMEKA_CSV_IMPORT_FILE`, `OMEKA_BLUEPRINT` (+ `OMEKA_BLUEPRINT_ON_ERROR`: `abort`|`warn`, `OMEKA_BLUEPRINT_SKIP`), `DB_HOST/PORT/NAME/USER/PASSWORD`, `PRE_CONFIGURE_COMMANDS`, `POST_CONFIGURE_COMMANDS`. Tags: `4.2` follows the newest 4.2.x; `vX.Y.Z` pins one release; `develop` tracks the development branch. The image bundles a pinned `omeka-s-cli`; blueprint support depends on that CLI version.
+Image-specific facts (README at v4.2.1): installation runs only when `OMEKA_ADMIN_EMAIL`, `OMEKA_ADMIN_PASSWORD` and `OMEKA_SITE_TITLE` are all set; other variables: `OMEKA_ADMIN_NAME`, `OMEKA_TIMEZONE`, `OMEKA_LOCALE`, `OMEKA_THEMES`, `OMEKA_MODULES` (space-separated names), `OMEKA_CSV_IMPORT_FILE`, `OMEKA_BLUEPRINT` (+ `OMEKA_BLUEPRINT_ON_ERROR`: `abort`|`warn`, `OMEKA_BLUEPRINT_SKIP`), `DB_HOST/PORT/NAME/USER/PASSWORD`, `PRE_CONFIGURE_COMMANDS`, `POST_CONFIGURE_COMMANDS`. Tags: `4.2` follows the newest 4.2.x; `vX.Y.Z` pins one release; `develop` tracks the development branch. The image bundles a pinned `omeka-s-cli` (Dockerfile `OMEKA_CLI_VERSION`, bumped by the maintainer after each Omeka-S-Cli release, so a rebuilt tag may carry a newer CLI); blueprint support and `db:*` commands depend on that version: check `docker compose exec omeka-s omeka-s-cli --version`.
 
 - Development: `APPLICATION_ENV=development` (or `OPCACHE_ENABLE=0`) makes OPcache validate timestamps so mounted module code changes show immediately.
 - Experimental SQLite mode (`DB_DRIVER=pdo_sqlite`) is for development, demos and CI only; modules with MySQL-specific SQL may fail, and blueprint deployment was documented as unsupported in that mode.
@@ -67,11 +67,25 @@ Image-specific facts (README at v4.2.1): installation runs only when `OMEKA_ADMI
 
 - Secrets via environment from the shell, an `.env` file that is git-ignored, or Docker secrets; never in the compose file in version control.
 - Do not run `docker compose down -v` (deletes volumes) or recreate the database container on an instance with data unless the user confirms.
-- Back up the database and `files/` before upgrading the image tag; run `omeka-s-cli core:migrate` / the admin "Update database" step as needed after a core upgrade.
+- Back up the database and `files/` before upgrading the image tag; run `omeka-s-cli core:migrate` / the admin "Update database" step as needed after a core upgrade; until then Omeka-S-Cli refuses most commands.
 - Verify image provenance and licence before using third-party images in production.
 - For custom images: multi-stage build, pin the Omeka S release and verify its checksum, no credentials in layers, `.dockerignore` for `.git` and local config.
 
-## 5. Common mistakes
+## 5. Database backups in containers
+
+Omeka-S-Cli's `db:export`/`db:import` need the MariaDB or MySQL client tools in the Omeka S container. `erseco/alpine-omeka-s` does not install them (Dockerfile at commit 0fdc70e; verified: `db:export` fails with `Neither mariadb-dump and mariadb nor mysqldump and mysql were found`). Add `mariadb-client` in a derived image (`USER root`, `RUN apk add --no-cache mariadb-client`, then back to the image's user), or dump from the database container with its own tools.
+
+Stream the dump to the host, since `db:export` refuses a path inside the Omeka S folder (`/var/www/html`, which includes the image's `volume/`):
+
+```bash
+umask 077   # the host file gets your umask, not the 600 the CLI uses for files it writes
+docker compose exec -T omeka-s omeka-s-cli db:export --gzip - > omeka-"$(date +%F)".sql.gz
+docker compose exec -T omeka-s omeka-s-cli db:import - --force < omeka-2026-12-09.sql.gz   # replaces the whole database
+```
+
+`db:import` is destructive: ask first. Back up the `files/` data volume as well.
+
+## 6. Common mistakes
 
 - Starting Omeka before the database accepts connections (use healthchecks or retries).
 - Losing uploads because `files/` is not a volume.
@@ -79,7 +93,7 @@ Image-specific facts (README at v4.2.1): installation runs only when `OMEKA_ADMI
 - `latest` tags changing under a reproducible build.
 - Editing code with OPcache timestamp validation disabled and wondering why nothing changes.
 
-## 6. Verify
+## 7. Verify
 
 ```bash
 docker compose config -q                                  # compose file parses

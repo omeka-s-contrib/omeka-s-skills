@@ -79,7 +79,7 @@ These are separate skills. If one is not installed, continue with the general gu
 - Extend Omeka S through modules, themes and configuration; do not patch `application/` core.
 - Distinguish official Omeka S behaviour (core source and omeka.org docs) from community conventions (Blueprints, `o-ref`, Omeka-S-Cli) and from project-specific conventions (a particular Docker image or module template). Say which one you are relying on.
 - Verify claims against the target version's source (`application/src/...`) when documentation is ambiguous.
-- Do not run destructive commands (`core:update`, `module:delete --force`, `blueprint:deploy --force`, database drops) on an instance you have not been told is disposable. Prefer `--dry-run` first.
+- Do not run destructive commands (`core:update`, `db:import`, `module:delete --force`, `blueprint:deploy --force`, database drops) on an instance you have not been told is disposable. Prefer `--dry-run` first.
 - Never print or commit credentials, API keys (`key_identity` / `key_credential`) or `config/database.ini`.
 
 ## Verification

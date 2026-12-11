@@ -37,7 +37,10 @@ class SchemaScriptTests(TempDirTestCase):
             self.skipTest("neither uv nor jsonschema is available")
 
     def test_valid_documents_exit_zero(self):
-        for path in list(EXAMPLES.glob("*.json")) + [FIXTURES / "valid-demo.blueprint.jsonc"]:
+        for path in list(EXAMPLES.glob("*.json")) + [
+            FIXTURES / "valid-demo.blueprint.jsonc",
+            FIXTURES / "valid-v020-features.blueprint.json",
+        ]:
             with self.subTest(path.name):
                 result = run(self.prefix, str(path))
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
