@@ -1,11 +1,11 @@
 # Omeka-S-Cli command index
 
-Extracted from the command names registered in the Omeka-S-Cli source at v1.0.0 (`src/Commands/**`). Run `omeka-s-cli` with no arguments for the list your installed version supports.
+Extracted from the command names registered in the Omeka-S-Cli source at v1.0.1 (`src/Commands/**`). Run `omeka-s-cli` with no arguments for the list your installed version supports.
 
 | Domain | Commands |
 |---|---|
 | core | `core:download`, `core:install`, `core:status`, `core:version`, `core:update`, `core:migrate` |
-| db | `db:export`, `db:import` (need the MariaDB or MySQL client tools; see [backup-and-update.md](backup-and-update.md)) |
+| db | `db:export`, `db:import` (need the MariaDB or MySQL client tools), `db:clear` (empties the database); MySQL/MariaDB only; see [backup-and-update.md](backup-and-update.md) |
 | config | `config:create-db-ini`, `config:get`, `config:set`, `config:list`, `config:export`, `config:import`, `config:modules`, `config:themes` |
 | module | `module:search`, `module:repositories`, `module:download`, `module:install`, `module:list`, `module:status`, `module:enable`, `module:disable`, `module:update`, `module:upgrade`, `module:uninstall`, `module:delete` |
 | theme | `theme:search`, `theme:download`, `theme:list`, `theme:status`, `theme:update`, `theme:delete` |

@@ -23,6 +23,10 @@
     {
       "skill": "omeka-s-docker",
       "text": "db:export --gzip -"
+    },
+    {
+      "skill": "omeka-s-cli",
+      "text": "exit 255"
     }
   ]
 }

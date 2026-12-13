@@ -1,0 +1,20 @@
+{
+  "id": "blueprints-reset",
+  "category": "blueprints-validation",
+  "prompt": "Reset our Omeka S test instance and deploy the blueprint again from scratch, including the core phase.",
+  "expect_skill": "omeka-s-blueprints",
+  "must_mention": [
+    {
+      "skill": "omeka-s-blueprints",
+      "text": "db:clear --force"
+    },
+    {
+      "skill": "omeka-s-blueprints",
+      "text": "deprecated"
+    },
+    {
+      "skill": "omeka-s-cli",
+      "text": "db:clear"
+    }
+  ]
+}

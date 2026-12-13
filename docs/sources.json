@@ -106,7 +106,7 @@
       "kind": "github-repo",
       "repo": "GhentCDH/Omeka-S-Cli",
       "url": "https://github.com/GhentCDH/Omeka-S-Cli",
-      "note": "Third-party tool. Docs: https://ghentcdh.github.io/Omeka-S-Cli/ BlueprintValidator::SCHEMA_SOURCE pins the Blueprint schema version the CLI validates against (v0.1.0 up to CLI 0.22.0, v0.2.0 in 1.0.0). db:export/db:import, core:update --migrate and the pending-migration gate arrived in 1.0.0.",
+      "note": "Third-party tool. Docs: https://ghentcdh.github.io/Omeka-S-Cli/ BlueprintValidator::SCHEMA_SOURCE pins the Blueprint schema version the CLI validates against (v0.1.0 up to CLI 0.22.0, v0.2.0 in 1.0.0). db:export/db:import, core:update --migrate and the pending-migration gate arrived in 1.0.0; db:clear and the deprecation of the core phase's --force reset in 1.0.1.",
       "track": {
         "release": true,
         "ref": "main",
@@ -129,6 +129,8 @@
           "src/Commands/Core/UpdateCommand.php",
           "src/Commands/Database/ExportCommand.php",
           "src/Commands/Database/ImportCommand.php",
+          "src/Commands/Database/ClearCommand.php",
+          "src/Blueprint/CoreInstaller.php",
           "src/Omeka/OmekaInstance.php"
         ]
       },

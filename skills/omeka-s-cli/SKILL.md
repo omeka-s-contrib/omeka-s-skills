@@ -2,7 +2,7 @@
 name: omeka-s-cli
 description: Install, configure, administer, back up, migrate, and script Omeka S instances from the shell with the optional third-party Omeka-S-Cli (omeka-s-cli), including download or update core to the latest release (core:update, core:migrate), back up and restore SQL dumps (db:export, db:import), copy an instance to a new server, create config/database.ini, install modules and themes, manage users, API keys, sites, settings, vocabularies and items, check core:status. Use when automating Omeka S administration in a terminal or CI, or when backing up, restoring or updating an instance. For Blueprint files use the blueprints skill; for containers use the Docker skill.
 license: MIT (complete terms in LICENSE.txt)
-compatibility: Needs a shell and the third-party Omeka-S-Cli (PHP 8.2+ per its documentation) installed; some commands need network access and a database; db:export, db:import and core:update --migrate need Omeka-S-Cli 1.0.0 or later, and db:* also the MariaDB or MySQL client tools.
+compatibility: Needs a shell and the third-party Omeka-S-Cli (PHP 8.2+ per its documentation) installed; some commands need network access and a database; db:export, db:import and core:update --migrate need Omeka-S-Cli 1.0.0 or later, db:clear 1.0.1; db:export and db:import also need the MariaDB or MySQL client tools.
 metadata:
   author: omeka-s-contrib
   version: "0.2.1"
@@ -10,7 +10,7 @@ metadata:
 
 # Omeka S CLI (Omeka-S-Cli)
 
-`omeka-s-cli` is a community command line tool from GhentCDH (<https://github.com/GhentCDH/Omeka-S-Cli>). It is third-party tooling, not part of Omeka S core. Commands here were checked against release v1.0.0. Command sets change between releases: confirm with `omeka-s-cli --help` and `omeka-s-cli <command> --help` on the installed version before relying on an option.
+`omeka-s-cli` is a community command line tool from GhentCDH (<https://github.com/GhentCDH/Omeka-S-Cli>). It is third-party tooling, not part of Omeka S core. Commands here were checked against release v1.0.1. Command sets change between releases: confirm with `omeka-s-cli --help` and `omeka-s-cli <command> --help` on the installed version before relying on an option.
 
 ## When to use
 
@@ -49,7 +49,12 @@ omeka-s-cli core:install --title "Digital Collections" --admin-email admin@examp
   --admin-password "$ADMIN_PASSWORD" --time-zone Europe/Brussels --locale en_US
 ```
 
-Idempotent provisioning: `omeka-s-cli core:status --is-installed || omeka-s-cli core:install ...` (the `--is-installed`, `--needs-migration`, `--is-ready` flags answer by exit code).
+Idempotent provisioning: the `--is-installed`, `--needs-migration` and `--is-ready` flags answer by exit code: 0 yes, 1 no, and exit 255 when the database can't be reached (a host that does not answer takes up to 10 seconds). Install only on 1, so an unreachable database is not mistaken for an empty one:
+
+```bash
+rc=0; omeka-s-cli core:status --is-installed || rc=$?
+if [ "$rc" -eq 1 ]; then omeka-s-cli core:install ...; elif [ "$rc" -ne 0 ]; then exit "$rc"; fi
+```
 
 Modules and themes:
 
@@ -75,6 +80,8 @@ omeka-s-cli db:export --gzip - | omeka-s-cli --base-path /srv/omeka-new db:impor
 - The dump holds password hashes and API keys: the CLI writes it mode 600 and refuses a path inside the Omeka S folder. Keep it private; a dump redirected from stdout gets your umask, not 600.
 - `db:import` drops every table, view, routine and event first. Export the current database before importing, and act on its warnings afterwards (`run core:migrate`, `run module:upgrade <Name>`, missing modules or themes).
 - Use `.gz` dumps and `--gzip` in pipes: a cut-short gzip is refused, cut-short plain SQL loads in part.
+- `db:clear --force` empties the database (every table, view, routine and event; no client tools needed). Omeka S is then no longer installed: reinstall with `core:install` or a blueprint deploy with the core phase. No undo: export first.
+- The `db:*` commands work on MySQL and MariaDB only; they refuse a `database.ini` with another driver (such as `pdo_sqlite`).
 
 Update core (back up first):
 
@@ -107,11 +114,11 @@ Blueprints (declarative whole-instance setup): see `omeka-s-blueprints`. Vocabul
 ## 4. Decision rules
 
 - Prefer `--json` plus `jq` over parsing tables.
-- Destructive commands (`db:import`, `db:export --force` over an existing file, `module:delete --force`, `user:delete`, `site:delete`, `core:update`, `blueprint:deploy --force`, `core:download --force`) need explicit user approval on anything that is not a throwaway instance. Run the `--dry-run` form first when one exists.
-- `core:update` and `db:import` have no `--dry-run`: the backup taken before them is the safety net.
+- Destructive commands (`db:import`, `db:clear`, `db:export --force` over an existing file, `module:delete --force`, `user:delete`, `site:delete`, `core:update`, `blueprint:deploy --force`, `core:download --force`) need explicit user approval on anything that is not a throwaway instance. Run the `--dry-run` form first when one exists.
+- `core:update`, `db:import` and `db:clear` have no `--dry-run`: the backup taken before them is the safety net.
 - Pin versions (`core:download DIR 4.2.1`, `module:download name:1.2.3`) in reproducible scripts and CI.
 - `module:download` checks compatibility with the installed Omeka S version; `--force` overrides it. Do not use `--force` just to silence an error: read the message.
-- Before `core:update`, `module:update --upgrade`, `db:import` or `blueprint:deploy` on a real instance, take a `db:export` and a copy of `files/` (or confirm a recent backup exists).
+- Before `core:update`, `module:update --upgrade`, `db:import`, `db:clear` or `blueprint:deploy` on a real instance, take a `db:export` and a copy of `files/` (or confirm a recent backup exists).
 - Cache lives in `~/.cache/omeka-s-cli`; core file backups (`core:update --backup`) in `~/.omeka-s-cli/backups`.
 
 ## 5. Common mistakes
@@ -124,7 +131,8 @@ Blueprints (declarative whole-instance setup): see `omeka-s-blueprints`. Vocabul
 - Treating a `.sql` dump as a complete backup: `files/` holds the media.
 - Reading `Run core:migrate first.` as a broken instance: it is the migration gate after a core update.
 - `db:export` failing with `Neither mariadb-dump and mariadb nor mysqldump and mysql were found`: install the client tools.
-- Assuming a command exists in the installed release: `db:*` and `core:update --migrate` need 1.0.0 or later. Check `--version` and `--help`.
+- Treating every non-zero exit of `core:status --is-installed` as "not installed": exit 255 means the database can't be reached.
+- Assuming a command exists in the installed release: `db:export`, `db:import` and `core:update --migrate` need 1.0.0 or later, `db:clear` 1.0.1. Check `--version` and `--help`.
 
 ## 6. Verify
 
@@ -138,5 +146,5 @@ Report which commands you actually ran and their exit codes.
 ## References
 
 - [references/commands.md](references/commands.md): command index and install notes.
-- [references/backup-and-update.md](references/backup-and-update.md): `db:export`/`db:import` and `core:update`/`core:migrate` in detail.
+- [references/backup-and-update.md](references/backup-and-update.md): `db:export`/`db:import`/`db:clear` and `core:update`/`core:migrate` in detail.
 - Docs: <https://ghentcdh.github.io/Omeka-S-Cli/>

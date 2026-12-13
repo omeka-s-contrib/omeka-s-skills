@@ -60,7 +60,7 @@ volumes: {mariadb_data: {}, omeka_data: {}}
 Image-specific facts (README at v4.2.1): installation runs only when `OMEKA_ADMIN_EMAIL`, `OMEKA_ADMIN_PASSWORD` and `OMEKA_SITE_TITLE` are all set; other variables: `OMEKA_ADMIN_NAME`, `OMEKA_TIMEZONE`, `OMEKA_LOCALE`, `OMEKA_THEMES`, `OMEKA_MODULES` (space-separated names), `OMEKA_CSV_IMPORT_FILE`, `OMEKA_BLUEPRINT` (+ `OMEKA_BLUEPRINT_ON_ERROR`: `abort`|`warn`, `OMEKA_BLUEPRINT_SKIP`), `DB_HOST/PORT/NAME/USER/PASSWORD`, `PRE_CONFIGURE_COMMANDS`, `POST_CONFIGURE_COMMANDS`. Tags: `4.2` follows the newest 4.2.x; `vX.Y.Z` pins one release; `develop` tracks the development branch. The image bundles a pinned `omeka-s-cli` (Dockerfile `OMEKA_CLI_VERSION`, bumped by the maintainer after each Omeka-S-Cli release, so a rebuilt tag may carry a newer CLI); blueprint support and `db:*` commands depend on that version: check `docker compose exec omeka-s omeka-s-cli --version`.
 
 - Development: `APPLICATION_ENV=development` (or `OPCACHE_ENABLE=0`) makes OPcache validate timestamps so mounted module code changes show immediately.
-- Experimental SQLite mode (`DB_DRIVER=pdo_sqlite`) is for development, demos and CI only; modules with MySQL-specific SQL may fail, and blueprint deployment was documented as unsupported in that mode.
+- Experimental SQLite mode (`DB_DRIVER=pdo_sqlite`, an Omeka S patched at build time) is for development, demos and CI only; modules with MySQL-specific SQL may fail. The image README says `OMEKA_BLUEPRINT` fails there (`The database name is required.`): that was an Omeka-S-Cli check, fixed in 1.0.1 (verified: `blueprint:deploy --skip core --force` fails in SQLite mode with CLI 1.0.0 and works with 1.0.1). Check the bundled CLI version. Omeka-S-Cli's `db:*` commands refuse a SQLite `database.ini`.
 - Mount a module or theme under development read-write into `/var/www/html/modules/<Name>` (or `themes/`), then install it: `docker compose exec omeka-s omeka-s-cli module:install <Name>`.
 
 ## 4. Decision rules
@@ -73,7 +73,7 @@ Image-specific facts (README at v4.2.1): installation runs only when `OMEKA_ADMI
 
 ## 5. Database backups in containers
 
-Omeka-S-Cli's `db:export`/`db:import` need the MariaDB or MySQL client tools in the Omeka S container. `erseco/alpine-omeka-s` does not install them (Dockerfile at commit 0fdc70e; verified: `db:export` fails with `Neither mariadb-dump and mariadb nor mysqldump and mysql were found`). Add `mariadb-client` in a derived image (`USER root`, `RUN apk add --no-cache mariadb-client`, then back to the image's user), or dump from the database container with its own tools.
+Omeka-S-Cli's `db:export`/`db:import` need the MariaDB or MySQL client tools in the Omeka S container. `erseco/alpine-omeka-s` does not install them (Dockerfile at commit 85d3ce0; verified: `db:export` fails with `Neither mariadb-dump and mariadb nor mysqldump and mysql were found`). Add `mariadb-client` in a derived image (`USER root`, `RUN apk add --no-cache mariadb-client`, then back to the image's user), or dump from the database container with its own tools.
 
 Stream the dump to the host, since `db:export` refuses a path inside the Omeka S folder (`/var/www/html`, which includes the image's `volume/`):
 

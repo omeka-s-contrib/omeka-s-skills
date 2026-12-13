@@ -1,6 +1,6 @@
 # erseco/alpine-omeka-s notes
 
-Source: repository README at commit d4d16aa (latest release v4.2.1); Dockerfile at commit 0fdc70e. Project-specific conventions, not Omeka S standards.
+Source: repository README at commit d4d16aa (latest release v4.2.1); Dockerfile and the README's SQLite section at commit 85d3ce0 (bundles Omeka-S-Cli 1.0.0). Project-specific conventions, not Omeka S standards.
 
 - Base: `erseco/alpine-php-webserver`; PHP-FPM `ondemand`; non-privileged user; logs to STDOUT; multi-arch.
 - Build args: `OMEKA_VERSION` (tag or `develop`), `OMEKA_CLI_VERSION`, `OMEKA_CLI_SHA256` (build fails on mismatch).

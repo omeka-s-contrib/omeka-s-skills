@@ -1,19 +1,21 @@
 # Back up, restore, copy and update with Omeka-S-Cli
 
-Source: Omeka-S-Cli v1.0.0 `docs/commands/database.md`, `docs/commands/core.md`, their tested examples
+Source: Omeka-S-Cli v1.0.1 `docs/commands/database.md`, `docs/commands/core.md`, their tested examples
 (`docs/examples/database.sh`, `docs/examples/core.sh`) and `src/Commands/Database/`, `src/Commands/Core/UpdateCommand.php`.
-`db:*`, `core:update --migrate` and the migration gate need Omeka-S-Cli 1.0.0 or later: check `omeka-s-cli --version`
-first.
+`db:export`, `db:import`, `core:update --migrate` and the migration gate need Omeka-S-Cli 1.0.0 or later, `db:clear`
+1.0.1: check `omeka-s-cli --version` first.
 
-## Database: `db:export` and `db:import`
+## Database: `db:export`, `db:import` and `db:clear`
 
-They run the MariaDB or MySQL client tools with the credentials in `config/database.ini` and never start Omeka S, so they
-also work on an instance that is broken.
+They use the credentials in `config/database.ini` and never start Omeka S, so they also work on an instance that is
+broken. `db:export` and `db:import` run the MariaDB or MySQL client tools; `db:clear` works over PDO and needs none. All
+three refuse a `database.ini` whose driver is not MySQL's (for example `pdo_sqlite` on a patched Omeka S).
 
 | Command | Arguments and options |
 |---|---|
 | `db:export <file>` | `-` for standard output; a name ending in `.gz` is compressed. `--exclude-data t1,t2` (rows left out, tables kept), `-z --gzip` (compress, also on standard output), `-f --force` (overwrite an existing file, allow a file inside the Omeka S folder) |
 | `db:import <file>` | plain or gzipped dump, `-` for standard input. `-f --force` (do not ask; required without a terminal) |
+| `db:clear` | `-f --force` (do not ask; required without a terminal) |
 
 Back up (database and media):
 
@@ -58,9 +60,20 @@ Act on each warning. The version warning compares for equality only: when the du
 code, it still says `run core:migrate`, which cannot help. Bring the code to the dump's version instead
 (`core:update <version> --migrate`), and match module versions the same way.
 
+Empty the database:
+
+```bash
+omeka-s-cli db:clear --force
+```
+
+- It drops every table, view, routine and event; the database itself stays. There is no undo: export first.
+- Omeka S is then no longer installed (`core:status --is-installed` exits 1). Install it again with `core:install`, or
+  with a `blueprint:deploy` that runs the core phase. This is the way to reset an instance before a fresh blueprint deploy.
+- On a terminal it asks for confirmation; in scripts it needs `--force`.
+
 Requirements and limits:
 
-- Client tools: `mariadb-dump` and `mariadb`, else `mysqldump` and `mysql`. Only MariaDB's tools can leave out rows: without
+- Client tools (`db:export`, `db:import`): `mariadb-dump` and `mariadb`, else `mysqldump` and `mysql`. Only MariaDB's tools can leave out rows: without
   them `--exclude-data` is refused and `session` rows are included. Install with `apt install mariadb-client`
   (Debian, Ubuntu), `dnf install mariadb` (Fedora, RHEL) or `apk add mariadb-client` (Alpine).
 - The database user needs all rights on its own database, and should have rights on that database only: an import runs the

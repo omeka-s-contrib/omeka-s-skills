@@ -1,6 +1,6 @@
 # Blueprint format notes
 
-Source: omeka-s-contrib/omeka-s-blueprints at commit 9a49c1d (schema v0.2.0), `docs/reference.md`, plus the Omeka-S-Cli v1.0.0 and Omeka S Playground docs for consumer behaviour. These are community specifications.
+Source: omeka-s-contrib/omeka-s-blueprints at commit 9a49c1d (schema v0.2.0), `docs/reference.md`, plus the Omeka-S-Cli v1.0.1 and Omeka S Playground docs for consumer behaviour. These are community specifications.
 
 ## Identity and merging
 
