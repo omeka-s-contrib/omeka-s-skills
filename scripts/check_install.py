@@ -3,7 +3,7 @@
 
 Usage:
   check_install.py --source SRC --agent AGENT --scope project|global [--expect-version V] [--skills a,b]
-                   [--skills-cli-version 1.10.1] [--npx npx]
+                   [--skills-cli-version 1.11.0] [--npx npx]
 
 SRC is a local checkout path or any source the Skills CLI accepts (for example
 omeka-s-contrib/omeka-s-skills@v0.1.0). The check runs `npx skills add SRC --skill '*' -a AGENT -y --copy`
@@ -27,7 +27,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import skills_lib as lib  # noqa: E402
 
-# Observed with skills 1.10.1 (project dir / global dir relative to HOME); see README.
+# Observed with skills 1.10.1 and 1.11.0 (project dir / global dir relative to HOME); see README.
 LAYOUT = {
     "claude-code": (".claude/skills", ".claude/skills"),
     "codex": (".agents/skills", ".agents/skills"),
@@ -70,7 +70,7 @@ def main(argv=None):
         help="comma-separated skill names the source is expected to provide (default: every skill of this checkout); "
         "use it when installing an older release tag that predates skills added since",
     )
-    parser.add_argument("--skills-cli-version", default="1.10.1")
+    parser.add_argument("--skills-cli-version", default="1.11.0")
     parser.add_argument("--npx", default="npx")
     args = parser.parse_args(argv)
     if not shutil.which(args.npx):

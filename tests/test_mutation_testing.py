@@ -571,6 +571,16 @@ class DetectSetupTests(TempDirTestCase):
         self.write("node_modules/mocha/package.json", json.dumps({"version": "12.0.3"}))
         self.assertTrue(any("Mocha 12" in n for n in self.detect(self.tmp)["notes"]))
 
+    def test_mocha_12_warning_depends_on_the_mocha_runner_version(self):
+        self.write("package.json", json.dumps({"devDependencies": {"mocha": "^12.0.0"}}))
+        self.write("node_modules/mocha/package.json", json.dumps({"version": "12.0.3"}))
+        self.write("node_modules/@stryker-mutator/mocha-runner/package.json", json.dumps({"version": "10.1.1"}))
+        self.assertTrue(any("Mocha 12" in n for n in self.detect(self.tmp)["notes"]))
+        self.write("node_modules/@stryker-mutator/mocha-runner/package.json", json.dumps({"version": "10.2.0"}))
+        report = self.detect(self.tmp)
+        self.assertEqual(report["js"]["installed_versions"]["@stryker-mutator/mocha-runner"], "10.2.0")
+        self.assertFalse(any("Mocha 12" in n for n in report["notes"]))
+
     def test_package_manager_comes_from_the_lockfile(self):
         self.write("package.json", json.dumps({"devDependencies": {"jest": "^30.0.0"}}))
         self.write("pnpm-lock.yaml", "lockfileVersion: 9\n")

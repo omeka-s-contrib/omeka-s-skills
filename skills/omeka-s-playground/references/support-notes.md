@@ -2,7 +2,7 @@
 
 Source: `ateeducacion/omeka-s-playground` docs (`docs/blueprint-json.md`, `README.md`, `docs/getting-started.md`) at commit 540a75e. Re-check on update.
 
-- Runtime: `@php-wasm/web` in a Service Worker architecture; Omeka core extracted to an in-memory filesystem; SQLite in memory; no persistence.
+- Runtime: `@php-wasm/web` in a Service Worker architecture; Omeka core extracted to an in-memory filesystem; SQLite in memory; no persistence. Stock Omeka S has no SQLite support: each Omeka version is built from its own SQLite branch of `ateeducacion/omeka-s` (`feature/experimental-sqlite-support-4.3`, `-4.2`, `-4.1`; develop from `feature/experimental-sqlite-support`), per the Playground README.
 - Boot order: install metadata and admin; users; modules/themes; vocabularies and templates; settings; sites; then content (once per scope).
 - Schema validation: strict when `$schema` is the shared `v0` schema; other blueprints (legacy format) only warn.
 - Legacy Playground-format keys (`login`, `landingPage`, `debug`, `phpConstants` at the top level) still load but should move to `install.admin` / `x-playground`.

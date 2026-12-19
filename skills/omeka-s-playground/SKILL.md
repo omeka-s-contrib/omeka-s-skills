@@ -56,7 +56,7 @@ Start from the shared format (see `omeka-s-blueprints`), then add:
 - `debug.enabled` turns on diagnostics while troubleshooting; `phpConstants` defines PHP constants before boot.
 - Modules and themes: ZIP URLs, GitHub repositories, or the omeka.org catalogue; other git hosts are rejected. Remote GitHub archive ZIPs need an explicit `name`.
 - Content (`itemSets`, `items`) is seeded once per scope, so reloads do not duplicate it.
-- Key differences from Omeka-S-Cli (for example `assignNewItems` ignored; existing users updated on every boot) are listed in the Playground's support matrix: read it before assuming parity.
+- Key differences from Omeka-S-Cli (for example existing users updated on every boot; `assignNewItems` was ignored until the Playground's `main` of December 2026 and now applies when a site is created) are listed in the Playground's support matrix: read it before assuming parity.
 
 ## 4. Pull request previews
 

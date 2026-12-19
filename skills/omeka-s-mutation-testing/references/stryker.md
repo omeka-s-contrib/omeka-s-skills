@@ -12,10 +12,10 @@ Install only what the detected runner needs, from the project's own package mana
 | --- | --- | --- |
 | Vitest | `@stryker-mutator/vitest-runner` (peer `vitest >= 2.0.0`) | verified with Vitest 5.1.2 |
 | Jest | `@stryker-mutator/jest-runner` | verified with Jest 30.5.2 (CommonJS test) |
-| Mocha | `@stryker-mutator/mocha-runner` (peer `mocha >= 7.2 < 13`) | verified with Mocha 11.8.0. **Failed with Mocha 12.0.3** (see below) |
+| Mocha | `@stryker-mutator/mocha-runner` (peer `mocha >= 7.2 < 13`) | verified with Mocha 11.8.0 (runner 10.1.1) and Mocha 12.0.3 (runner 10.2.0). **Runner 10.1.1 fails with Mocha 12** (see below) |
 | TypeScript type checking | `@stryker-mutator/typescript-checker` | listed by Stryker, not run here |
 
-Mocha 12.0.3 with `@stryker-mutator/mocha-runner` 10.1.1 fails to load the plugin although 12 is inside the declared peer range:
+Mocha 12.0.3 with `@stryker-mutator/mocha-runner` 10.1.1 fails to load the plugin although 12 is inside the declared peer range (reproduced again on 2026-12-19):
 
 ```text
 WARN PluginLoader Error during loading "@stryker-mutator/mocha-runner" plugin:
@@ -23,7 +23,7 @@ WARN PluginLoader Error during loading "@stryker-mutator/mocha-runner" plugin:
 ERROR Stryker ... Cannot find TestRunner plugin "mocha". In fact, no TestRunner plugins were loaded.
 ```
 
-If you meet it, run `npx --no-install stryker run --logLevel debug` to see the real load error, and use Mocha 11 (verified) or a newer Stryker release if one fixes it. Do not change the project's Mocha version without asking.
+StrykerJS 10.2.0 fixes it ("mocha-runner: load mocha cli internals correctly up to v12"): the same project with `@stryker-mutator/core` and `mocha-runner` 10.2.0 and Mocha 12.0.3 ran to the end (7 killed, 3 survived). If you meet the error, run `npx --no-install stryker run --logLevel debug` to see the real load error, then propose updating both Stryker packages to 10.2.0 or newer, or use Mocha 11. Either changes `package.json` and the lockfile: ask first, and do not change the project's Mocha version without asking.
 
 Package managers: only npm ran Stryker here. The configuration is the same with pnpm, Yarn or Bun. Run the **locally installed** binary with the project's manager and keep its lockfile. Forms that cannot download:
 
