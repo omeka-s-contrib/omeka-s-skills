@@ -2,7 +2,7 @@
 # The standard-library path (make check-core) works without any of it.
 #
 # Python linting and formatting:
-ruff==0.17.6
+ruff==0.17.7
 # Extra skill-specific checks (advisory beyond skills-ref):
 skillscheck==0.9.7
 # JSON Schema validation of Blueprint examples against the vendored upstream schema:
