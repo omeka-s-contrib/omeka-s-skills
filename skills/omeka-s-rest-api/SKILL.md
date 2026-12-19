@@ -91,6 +91,8 @@ DELETE /api/items/123
 - `PUT` replaces the representation: omitted properties are removed. `PATCH` keeps unspecified keys, **but values count as one key**: sending any value for any property replaces all existing property values (official docs). So even with `PATCH`, read the current values, modify them, and send the complete set whenever you touch properties.
 - Property ids come from `GET /api/properties?term=...` (look the id up rather than hardcoding: ids differ between installations).
 - Media upload: `multipart/form-data` POST to `/api/items`. The `data` form field holds the item JSON with `"o:media": [{"o:ingester": "upload", "file_index": "0"}]`, and the file is sent as `file[0]` (core `ApiController::processPostData` and `Media\Ingester\Upload`). Other ingesters take a URL, HTML, etc.; list them with `omeka-s-cli media:ingesters`.
+- **Item sets (4.3.0+):** a user without the `can-assign-items` privilege on an item set can only add items to item sets that are open (`o:is_open`) or that they own. Any other item set in `o:item_set` is **dropped without an error**: the request returns 200 and the item is saved without it (`ItemAdapter::hydrate`, core commit `04f8837a`; verified: an `editor` key assigning a closed admin-owned set and an open one gets only the open one). `global_admin` and `site_admin` keep every item set; `editor`, `reviewer`, `author` and `researcher` do not have the privilege, and neither do module roles that inherit from them unless the module grants it. Item sets already on the item are kept. 4.2.x assigned any item set the user could read. After a write, compare the returned `o:item_set` with what you sent.
+- **Media (4.3.0+):** `o:primary_media` and the entries of `o:media` on an item update must be media of that item; others are now rejected with a validation error (`Primary media must belong to this item.`, `Media must belong to this item.`; core commit `09b132c2`).
 - Test writes against a disposable instance first. Deletes are permanent.
 
 [scripts/omeka_api.py](scripts/omeka_api.py) is a small, dependency-free, read-only client (Python 3.8+). From this skill's directory:
@@ -109,6 +111,7 @@ It only issues GET requests, validates the URL and arguments, refuses to send cr
 - Forgetting pagination; harvesting only the first page.
 - Treating anonymous results as complete (private items are hidden) or logging keys.
 - Expecting a filter to exist on every resource; module-added resources have their own.
+- Trusting a 200 after a write on 4.3.0+: item sets the key's user may not assign are left out silently.
 
 ## Verify
 

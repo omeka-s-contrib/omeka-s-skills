@@ -24,6 +24,10 @@ Source: Omeka S v4.2.1, re-checked against v4.3.0 (`application/config/routes.co
 
 Adapters fire `api.search.query`, `api.hydrate.pre|post`, `api.execute.pre|post` etc. Modules can add JSON-LD context terms with `api.context` and extra output formats with `api.output.formats`. See `omeka-s-module-development`.
 
+## Item set assignment (4.3.0)
+
+`ItemAdapter::hydrate()` checks `$acl->userIsAllowed($itemSet, 'can-assign-items')` for each item set that is not already on the item and skips it with `continue` when the check fails: no error, no message. `AclFactory` allows `can-assign-items` on `Omeka\Entity\ItemSet` to everyone when `OwnsEntityAssertion` or `ItemSetIsOpenAssertion` holds; `global_admin` and `site_admin` are allowed everything. Verified on the 4.3 image and the 4.2 image (where both item sets are assigned) by the opt-in integration test.
+
 ## Version caveats
 
 - Filters and fields are version dependent. When a parameter is rejected or ignored, read the adapter's `buildQuery()` in the installed version.

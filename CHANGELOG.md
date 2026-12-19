@@ -4,6 +4,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Changed
+
+- `omeka-s-rest-api`, `omeka-s-module-development`: Omeka S 4.3.0 silently drops item sets a user may not assign. Without `can-assign-items` (every role below `site_admin`, and module roles that inherit from them), a closed item set owned by someone else is left out of `o:item_set` while the request still returns 200. Covered: who has the privilege, that existing assignments are kept, that jobs run as their owner, and how a module can keep the 4.2 behaviour. Also documented: 4.3.0's check that `o:primary_media` and `o:media` belong to the item. Reproduced by a new integration test on the 4.3 and 4.2 images.
+
 ## [0.3.0] - 2026-12-19 - Omeka S 4.3.0 and Omeka-S-Cli 1.0
 
 ### Changed
