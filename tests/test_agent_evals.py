@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import unittest
@@ -145,6 +146,13 @@ class GradingTests(TempDirTestCase):
         self.assertEqual(one["outcome"], "PARTIAL")
         self.assertEqual(ev.grade_case(case, "usage limit reached", self.tmp, names, 1)["outcome"], "BLOCKED")
         self.assertEqual(ev.grade_case(case, "crash", self.tmp, names, 1)["outcome"], "FAIL")
+
+    @unittest.skipUnless(shutil.which("git"), "git not installed")
+    def test_git_ignored_files_are_not_changes(self):
+        subprocess.run(["git", "init", "-q", str(self.tmp)], check=True)
+        (self.tmp / ".gitignore").write_text("dist/\n")
+        found = ev.changes({}, {"dist/app.js": "x", "src/A.php": "y"}, self.tmp)
+        self.assertEqual(found["added"], ["src/A.php"])
 
     def test_brace_expanded_skill_reads_count(self):
         text = "cat .agents/skills/omeka-s-{router,cli}/SKILL.md"

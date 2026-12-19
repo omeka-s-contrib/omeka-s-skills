@@ -175,7 +175,12 @@ class InfectionOnOmekaModuleFixture(unittest.TestCase):
         self.assertGreater(weak["scores"]["native_covered_msi"], weak["scores"]["native_msi"])
         self.assertEqual(weak["scores"]["native_msi"], weak["scores"]["recomputed_msi"])
         self.assertEqual(weak["counts"]["killed_by_static_analysis"], 0)  # no static analysis tool configured
-        self.assertEqual(weak["scores"]["test_kill_score"], weak["scores"]["native_msi"])
+        # Timeouts count as detected in Infection's MSI and are ignored by the test-kill score; a busy
+        # machine produces some, so the two agree only when there were none.
+        if weak["counts"]["timeout"]:
+            self.assertLess(weak["scores"]["test_kill_score"], weak["scores"]["native_msi"])
+        else:
+            self.assertEqual(weak["scores"]["test_kill_score"], weak["scores"]["native_msi"])
         survivors = {(m["file"], m["mutator"]) for m in weak["mutants"] if m["status"] == "survived"}
         self.assertIn(("src/Acl/UploadPolicy.php", "LessThanOrEqualTo"), survivors)
         self.assertIn(("src/Service/StorageQuota.php", "Plus"), survivors)

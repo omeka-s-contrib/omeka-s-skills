@@ -394,12 +394,23 @@ def strip_omeka_skills(sandbox):
                 pass
 
 
-def changes(before, after):
-    return {
+def changes(before, after, root=None):
+    """Files added, modified and deleted; in a git checkout, files its .gitignore ignores (builds) do not count."""
+    result = {
         "added": sorted(set(after) - set(before)),
         "modified": sorted(k for k in set(before) & set(after) if before[k] != after[k]),
         "deleted": sorted(set(before) - set(after)),
     }
+    if root and (Path(root) / ".git").exists() and shutil.which("git"):
+        paths = [p for group in result.values() for p in group]
+        ignored = subprocess.run(
+            ["git", "-C", str(root), "check-ignore", "--no-index", "--stdin"],
+            input="\n".join(paths),
+            capture_output=True,
+            text=True,
+        ).stdout.split("\n")
+        result = {k: [p for p in v if p not in set(ignored)] for k, v in result.items()}
+    return result
 
 
 def usage_from_transcript(transcript):
@@ -492,7 +503,7 @@ def run_one(case, config, agent_cmd, skills_source, out_dir, timeout, names, age
     (Path(out_dir) / "timing.json").write_text(json.dumps(timing, indent=2) + "\n", encoding="utf-8")
     # the installed skills are not part of the graded output
     strip_omeka_skills(sandbox)
-    changed = changes(before, snapshot(sandbox))
+    changed = changes(before, snapshot(sandbox), sandbox)
     grading = grade_case(case, transcript, sandbox, names, code, changed, config)
     grading["changes"] = changed
     (Path(out_dir) / "grading.json").write_text(json.dumps(grading, indent=2) + "\n", encoding="utf-8")
@@ -624,7 +635,7 @@ def cmd_regrade(args):
         timing = json.loads((out / "timing.json").read_text())
         transcript = (out / "transcript.txt").read_text(encoding="utf-8")
         before = snapshot(Path(args.fixtures) / case["fixture"]) if case.get("fixture") else {}
-        changed = changes(before, snapshot(out / "outputs"))
+        changed = changes(before, snapshot(out / "outputs"), out / "outputs")
         grading = grade_case(
             dict(case, _fixtures=args.fixtures),
             transcript,
