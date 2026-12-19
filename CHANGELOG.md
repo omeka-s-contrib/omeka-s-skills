@@ -4,6 +4,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-19 - Omeka S 4.3.0 and Omeka-S-Cli 1.0
+
 ### Changed
 
 - `scripts/upstream_check.py mark-reviewed` writes `docs/sources.json` the way Biome formats it (objects expanded, arrays of scalars on one line when they fit in 120 columns), so `make check` passes without a separate `biome format` step. Checked against `biome format` output, including the 120/121-column boundary.
