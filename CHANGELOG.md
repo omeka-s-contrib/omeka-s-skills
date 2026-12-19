@@ -22,9 +22,9 @@ First stable release. The 13 skills are unchanged in name and layout; 1.0.0 adds
 - `omeka-s-linked-data`: export and import item sets as well as items; always pass `--reference-by` (the default is `dcterms:title`).
 - `omeka-s-playground`: the real provisioning order; `?blueprint=` (`?blueprint-data=` is deprecated); give the autologin user's password; permissions for the PR preview action. `make_playground_url.py` now emits `?blueprint=` and handles escaped quotes in strings.
 - `omeka-s-blueprints`: re-deploys rewrite settings and files; `check_blueprint.py` reports a user password as a warning instead of a problem (exit 0), since Playground demos need one.
-- `omeka-s-cli`: the complete list of commands that need approval, including `module:uninstall` and `item:delete --force`.
+- `omeka-s-cli`: the complete list of commands that need approval, including `module:uninstall` and `item:delete --force`; when the instance is out of reach, give the exact command sequence instead of only asking where it is (seen in the evaluations).
 - `omeka-s-cli-extension`: Omeka-S-Cli 1.0.x bundles extension API 0.2.0; reserved flags; `usage()`.
-- `omeka-s-security`: the Verify greps could never match (`$` reached grep as an anchor); where upload validation really runs.
+- `omeka-s-security`: the Verify greps could never match (`$` reached grep as an anchor); where upload validation really runs; leave a regression check with every fix (seen in the evaluations).
 - `omeka-s-testing`: rebuild `Omeka\Acl` before asserting permissions in `DbTestCase` (the test application allows everything); controller tests commit their writes.
 - `omeka-s-theme-development`: an INI check that works with repeated keys; which block and page templates need theme files.
 - `omeka-s-docker`: no hard-coded database passwords in the example; the migration gate applies to commands that start Omeka S.

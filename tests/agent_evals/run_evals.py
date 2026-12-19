@@ -56,6 +56,7 @@ Exit codes: 0 ok, 1 validation problems or failed assertions with --fail-on-fail
 """
 
 import argparse
+import fnmatch
 import json
 import os
 import re
@@ -215,6 +216,9 @@ def activated_skills(transcript, names):
         for prefix, alts in re.findall(r"([\w-]*)\{([^{}/\s]+)\}/SKILL\.md", transcript)
         for alt in alts.split(",")
     )
+    # A wildcard read (cat .agents/skills/omeka-s-*/SKILL.md) loads every installed skill it matches.
+    for pattern in re.findall(r"([\w*?-]*[*?][\w*?-]*)/SKILL\.md", transcript):
+        transcript += "".join("\n%s/SKILL.md" % n for n in fnmatch.filter(names, pattern))
     found = []
     for name in names:
         quoted = re.escape(name)
@@ -238,6 +242,8 @@ def global_skill_dirs(home=None):
 
 def grade_case(case, transcript, sandbox, names, exit_code=0, changed=None, config=None):
     full_transcript, transcript = transcript, agent_text(transcript)
+    if config == "single_skill":
+        names = [n for n in names if n in expected_skills(case)]  # the only skills installed
     results = []
     lowered = transcript.lower()
     for item in case["assertions"]:

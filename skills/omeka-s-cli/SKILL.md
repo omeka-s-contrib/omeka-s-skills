@@ -119,6 +119,7 @@ Blueprints (declarative whole-instance setup): see `omeka-s-blueprints`. Vocabul
 - Pin versions (`core:download DIR 4.3.0`, `module:download name:1.2.3`) in reproducible scripts and CI.
 - `module:download` checks compatibility with the installed Omeka S version; `--force` overrides it. Do not use `--force` just to silence an error: read the message.
 - Before `core:update`, `module:update --upgrade`, `db:import`, `db:clear` or `blueprint:deploy` on a real instance, take a `db:export` and a copy of `files/` (or confirm a recent backup exists).
+- When the instance or `omeka-s-cli` is not reachable from where you run, do not stop at asking where it is: give the exact command sequence you would run (backup, the change, verification), with placeholders for what is missing, and ask for those details and for approval together.
 - Cache lives in `~/.cache/omeka-s-cli`; core file backups (`core:update --backup`) in `~/.omeka-s-cli/backups`.
 
 ## 5. Common mistakes

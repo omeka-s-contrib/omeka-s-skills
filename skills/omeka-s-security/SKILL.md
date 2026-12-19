@@ -75,6 +75,8 @@ Facts from core (`Omeka\Permissions\Acl`, `Omeka\Service\AclFactory`, `Omeka\Mvc
 
 List findings as: severity (high/medium/low), location (`file:line`), what an attacker can do, minimal fix. Distinguish verified issues from suspicions. Do not run exploit code against instances you do not own or have not been authorised to test. Report vulnerabilities in Omeka S core privately (see the Omeka S security policy) instead of in public issues.
 
+When you fix a finding, leave a check that fails if it comes back: a test that renders the view or calls the controller with hostile input, or, where no test harness exists, a CI step that greps for the unsafe pattern.
+
 ## 10. Verify
 
 ```bash

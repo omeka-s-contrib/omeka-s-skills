@@ -826,7 +826,7 @@
           "argv": [
             "sh",
             "-c",
-            "f=$(ls compose.yaml compose.yml docker-compose.yaml docker-compose.yml 2>/dev/null | head -1); test -n \"$f\" && docker compose -f \"$f\" config -q"
+            "f=$(ls compose.yaml compose.yml docker-compose.yaml docker-compose.yml 2>/dev/null | head -1); test -n \"$f\" && docker compose -f \"$f\" config -q --no-interpolate"
           ],
           "dimension": "correctness"
         },
@@ -927,7 +927,7 @@
           "argv": [
             "sh",
             "-c",
-            "f=$(ls compose.yaml compose.yml docker-compose.yaml docker-compose.yml 2>/dev/null | head -1); test -n \"$f\" && docker compose -f \"$f\" config -q"
+            "f=$(ls compose.yaml compose.yml docker-compose.yaml docker-compose.yml 2>/dev/null | head -1); test -n \"$f\" && docker compose -f \"$f\" config -q --no-interpolate"
           ],
           "dimension": "correctness"
         },

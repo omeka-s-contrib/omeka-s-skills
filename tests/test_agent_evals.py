@@ -161,6 +161,16 @@ class GradingTests(TempDirTestCase):
             ["omeka-s-cli", "omeka-s-router"],
         )
 
+    def test_wildcard_skill_reads_count_installed_skills_only(self):
+        text = "cat .agents/skills/omeka-s-*/SKILL.md"
+        self.assertEqual(
+            ev.activated_skills(text, ["omeka-s-cli", "omeka-s-docker"]), ["omeka-s-cli", "omeka-s-docker"]
+        )
+        case = {"expect_activation": ["omeka-s-docker"], "assertions": []}
+        grading = ev.grade_case(case, text, self.tmp, ["omeka-s-cli", "omeka-s-docker"], 0, None, "single_skill")
+        self.assertEqual(grading["activated"], ["omeka-s-docker"])
+        self.assertEqual(grading["unexpected"], [])
+
     def test_activation_is_not_graded_without_skills(self):
         case = {"expect_activation": "omeka-s-cli", "assertions": [{"type": "contains", "text": "x"}]}
         grading = ev.grade_case(case, "x", self.tmp, ["omeka-s-cli"], 0, None, "without_skill")

@@ -128,7 +128,7 @@
       "assertions": [
         {
           "type": "command",
-          "argv": ["docker", "compose", "-f", "docker-compose.yml", "config", "-q"]
+          "argv": ["docker", "compose", "-f", "docker-compose.yml", "config", "-q", "--no-interpolate"]
         },
         {
           "type": "regex",
