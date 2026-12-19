@@ -38,22 +38,22 @@
         "omeka-s-mutation-testing"
       ],
       "reviewed": {
-        "release": "v4.2.1",
+        "release": "v4.3.0",
         "files": {
-          "composer.json": "cefabd508a1412f5306e7448b29a0bc3d157a2d6",
-          "application/config/module.config.php": "2e2a70d668a54981604c9f948e6cf3c27e5c0b5c",
+          "composer.json": "f2cae1fdae225659317378a850a918d967002ff7",
+          "application/config/module.config.php": "90a0f6f0b1ceab84261936320149e27e919aa406",
           "application/config/routes.config.php": "0bcf0eeaa1b80faa4d33b0086036be1f68626e83",
           "application/src/Module/AbstractModule.php": "34d71034602dcead7de34831afa0e17e6af9e712",
           "application/src/Permissions/Acl.php": "346d654f497f81f6e5c97b448d83ca8111cabd84",
-          "application/src/Service/AclFactory.php": "feefd9d4d3ce2d3990af1b3e3bc5db680621ab28",
-          "application/src/Mvc/MvcListeners.php": "00b6b0267abb2e8f20c271b22b30f44f3e39a268",
+          "application/src/Service/AclFactory.php": "48989e42ec6881fe260abfa601792c68c0c396e8",
+          "application/src/Mvc/MvcListeners.php": "d861e677442a4cc1c8047ba7969cd5e5846626d7",
           "application/src/Controller/ApiController.php": "0f5c9d489962d27b75b0a050dcaa49677bb951a1",
           "application/src/Api/Adapter/AbstractEntityAdapter.php": "62353aeea5476b8beb22ec940bb0deba026f7e16",
           "application/src/Api/Adapter/AbstractResourceEntityAdapter.php": "51e52bab9da8bfffdd2d86814a2b1835e44a858f",
           "application/src/Form/Initializer/Csrf.php": "5db9a8fbf162d8019ab2473c2bc9514c71fea2c6",
           "application/src/Test/DbTestCase.php": "d93864a5874cd91270d66c73e07e9b84890c9e07"
         },
-        "date": "2026-12-10"
+        "date": "2026-12-19"
       }
     },
     {
@@ -85,7 +85,7 @@
         "omeka-s-linked-data"
       ],
       "reviewed": {
-        "head": "b0a6bf36f2d2cb84edc1c837935f97e25ffbcea7",
+        "head": "62b78135fdf7792bd016eaf91e67a33db56af05c",
         "files": {
           "docs/api/rest_api.md": "35e07d9c5d9e58c495057de845bc4fc693284673",
           "docs/api/api_reference.md": "659f09ddbe6af8d8fc6f3d1968d3ae6b1f660195",
@@ -97,7 +97,7 @@
           "docs/configuration/services_and_factories.md": "4de8d4b1eaf4a40adf328e3c4ce78d0824dbc819",
           "docs/modules/data_model.md": "02331d04561c847423a66e9b1b42e4e8df85c19e"
         },
-        "date": "2026-12-10"
+        "date": "2026-12-19"
       }
     },
     {
@@ -143,21 +143,31 @@
         "omeka-s-router"
       ],
       "reviewed": {
-        "release": "v0.22.0",
+        "release": "v1.0.1",
         "files": {
-          "composer.json": "fd0746ba5cbcb8e1cdd9a65b36f8912150076b3a",
-          "docs/usage.md": "3c5f56acf4f6246f14750f9600b85db7272f2274",
-          "docs/commands/core.md": "fcb5a0b4a687b2275d62f66df50cacf1b57c1759",
+          "composer.json": "42a4c7acf2da3484695747d651cc1a6a89cf0ac2",
+          "docs/usage.md": "facf7e48c935afb1e5b7fe874aaafd29f46038dc",
+          "docs/commands/core.md": "4234ac48bb90d1df05f6733b8d8ff154701f7242",
+          "docs/commands/database.md": "c814e3d620961225ded6440845fcfe6ce0ea4371",
           "docs/commands/modules.md": "6d43a034cf60b3de2a2e604d5536227c6a2274e3",
-          "docs/commands/blueprints.md": "b9ae5e14438c5b588084a5d4044eb7080b031c32",
+          "docs/commands/blueprints.md": "04d9260ebf608ce1bedfeca7ac0aba97a40e235e",
           "docs/commands/items.md": "2ac0518e9d009e04f527b6e7f8314fbc55101e98",
-          "docs/automation/blueprints.md": "7a699da77d7ff45a52eddc7da390319c7f87ea1a",
+          "docs/automation/blueprints.md": "293552a0574d2aa5236ed68b0311766a952c6e61",
           "docs/extensions.md": "d631f356d8580ef7bf75acf3354cfd889791ec88",
-          "docs/examples/usage.sh": "953f3d813c3d67d3d51a6285444a7069ffd4eba0",
-          "docs/examples/blueprints.sh": "01fa2a94c1980af6af30e35473abe9c8a22a87f9",
-          "src/Blueprint/BlueprintValidator.php": "2589aa449f555cc7ab343b9b3c412a852a0e38ee"
+          "docs/installation.md": "3c656cbdd35ce531236f9994e8d9104701fadb83",
+          "docs/examples/usage.sh": "83a3be659b9edf1697aa67a055aa6ffaad18a621",
+          "docs/examples/blueprints.sh": "ac07d76776e60663b82c9e128045ff56ffe39e7e",
+          "docs/examples/core.sh": "92e0cf60ccae60a6a110ca6be272017edc66e81e",
+          "docs/examples/database.sh": "38120bbba9391ff6f1ec4c82b128a15707c61377",
+          "src/Blueprint/BlueprintValidator.php": "e2194e914b8f4fb5a50112059417cad5a269d924",
+          "src/Commands/Core/UpdateCommand.php": "aada4a2fd07d3f007e28a56bfd6ca67cddf7eccc",
+          "src/Commands/Database/ExportCommand.php": "2c41709ed7bc6edae9f9b8ce0528b84957e1f69b",
+          "src/Commands/Database/ImportCommand.php": "cd5b98b013cca24cd5579ecfe32f3ee1dcc3d3d7",
+          "src/Commands/Database/ClearCommand.php": "36eda2492c6f0f020503c7f23f4a45aaf1b56e74",
+          "src/Blueprint/CoreInstaller.php": "f61cf6c9b6907f04fd7f506af97cc2d0380e5796",
+          "src/Omeka/OmekaInstance.php": "a9f3b86718047920efa0844ba29093adeb3e5e85"
         },
-        "date": "2026-12-10"
+        "date": "2026-12-19"
       }
     },
     {
@@ -243,12 +253,12 @@
       "affects": ["omeka-s-playground", "omeka-s-blueprints", "omeka-s-testing"],
       "reviewed": {
         "files": {
-          "README.md": "c231e6ea6ea959e755bd41d75c320efc6d064ea5",
-          "docs/blueprint-json.md": "b7fad8adb36000de4c11400bc0cb90d03e2d5f7d",
+          "README.md": "9a40a4c5a456e00ab4079c34d8d76d50753172f8",
+          "docs/blueprint-json.md": "504665b5c199c4fdedae01f2e25d2900bcf88833",
           "docs/getting-started.md": "38170b3d8d4bc5926a9afa47a9acae4d0821bb56",
-          "package.json": "bfa21b73d9af0d938a57d38e17dc53e1f42de190"
+          "package.json": "0ddb613872631d24368377e2cdce820004f01c6a"
         },
-        "date": "2026-12-10"
+        "date": "2026-12-19"
       }
     },
     {
@@ -287,12 +297,12 @@
       },
       "affects": ["omeka-s-docker"],
       "reviewed": {
-        "release": "v4.2.1",
+        "release": "v4.3.0",
         "files": {
-          "README.md": "2c15e1a5d0df0bdfc4a6a95a1b2f744610882370",
-          "Dockerfile": "e950e7d16d7f2e989d535fe18ad9b2fe5fa59acd"
+          "README.md": "f41c2c3a842a2cfca953c1d293a8bd355ff62d0b",
+          "Dockerfile": "b941c5b00de1e5fc7052f84f11e2943753621c86"
         },
-        "date": "2026-12-10"
+        "date": "2026-12-19"
       }
     },
     {
@@ -321,9 +331,9 @@
           "config/module.config.php": "48e0c3272f0ffd3435160861495686a4f8103b4a",
           "test/phpunit.xml": "fce44097816b7d6eacc2cfa21b87dab39be31c9f",
           "test/bootstrap.php": "ba8440a921b06c0dc48641ef0c8212f35a24ac2d",
-          "Makefile": "08bf10168f06e06a1d61e187cb3990a4ab2128a4"
+          "Makefile": "3f39e8545bae4295629cf50fe09112b1b59c49a0"
         },
-        "date": "2026-12-10"
+        "date": "2026-12-19"
       }
     },
     {
@@ -366,14 +376,14 @@
       },
       "affects": ["repo"],
       "reviewed": {
-        "release": "v1.10.1",
+        "release": "v1.11.0",
         "files": {
-          "README.md": "db9c6c7828f763628230842ca38a08db1ed809d4",
-          "docs/commands.md": "3238b336eb2c3d18510c17e88be3016e7f732bb8",
-          "docs/creating-skills.md": "453d8ffaaa05bbfad848b1681343e9150128e083",
-          "docs/agents.md": "28a977034ab3c8222d7d4927ffbb4e93822d715d"
+          "README.md": "952bdb6beacf673f67e29eccd2dff1166eddbf4c",
+          "docs/commands.md": "306735a679d6ef7d280423c9a1e6dcebb8bf0143",
+          "docs/creating-skills.md": "ae63fe1751e93871a1a313b3eac348739ca81955",
+          "docs/agents.md": "e5fc903b1080d58a6e48a229e4d279d94a88c41b"
         },
-        "date": "2026-12-10"
+        "date": "2026-12-19"
       }
     },
     {
@@ -398,17 +408,17 @@
       },
       "affects": ["omeka-s-mutation-testing"],
       "reviewed": {
-        "release": "0.35.15",
+        "release": "0.35.16",
         "files": {
           "composer.json": "3c5780f8373567be0c64ccc37bff99199e3108e1",
-          "resources/schema.json": "8fd29baf6b290bdf9fffffcd53560958947e6694",
+          "resources/schema.json": "493827788d1d26b01a0528ee17483e6962555ee9",
           "src/Metrics/Calculator.php": "dbf29113f71919d4a67ad27f6951ca715f8aa2ed",
-          "src/Metrics/MetricsCalculator.php": "d0d031063f0aaf2a8188ed355d62fccad727af1b",
+          "src/Metrics/MetricsCalculator.php": "3746cd248f9d60b39f07b1dc90148d11c640c96b",
           "src/Reporter/JsonReporter.php": "eb2819b252533c4e850d7b9f1423c6779b255c09",
-          "src/Mutator/ProfileList.php": "8ec993f5d55cdfed0ecb340b240625e64d854909",
+          "src/Mutator/ProfileList.php": "0828391d8f97efbd25f1c61586bb846772a0dbf2",
           "src/Command/Option/SourceFilterOptions.php": "f09af1f96a9b639bd90f089b66f3ac4e98d7d3e8"
         },
-        "date": "2026-12-10"
+        "date": "2026-12-19"
       }
     },
     {
@@ -432,16 +442,16 @@
       },
       "affects": ["omeka-s-mutation-testing"],
       "reviewed": {
-        "release": "v10.1.1",
+        "release": "v10.2.0",
         "files": {
-          "docs/configuration.md": "ea5efbf828091491de102cf846ae1a2169de6b51",
+          "docs/configuration.md": "9ab0d43b53c9fb0eca6fe7d76920380a583dcdd0",
           "docs/incremental.md": "2ca0cec50d1395b956826bee5aeb5b113ae9f5e0",
           "docs/disable-mutants.md": "b9162d2413e4bf2408b214e1fa62b14314c489f3",
-          "packages/core/package.json": "87ae283db2529775c6d5449e66fa7c9c66b2e625",
-          "packages/mocha-runner/package.json": "b2a7bc18edd39553e10e378c7553bb146a127308",
-          "packages/vitest-runner/package.json": "1eebdc063086905f55e4d2cfc1bf15e5ab9ffbf2"
+          "packages/core/package.json": "22fb718d40e63d1301967e50e20d83065ca038ab",
+          "packages/mocha-runner/package.json": "dc8962128d6f8d2111dc1d333e74de60cc9f98d2",
+          "packages/vitest-runner/package.json": "81568ebf1d51f8899fc8b2c65a2f14d593df4ed2"
         },
-        "date": "2026-12-10"
+        "date": "2026-12-19"
       }
     },
     {
@@ -478,11 +488,11 @@
       },
       "affects": ["omeka-s-mutation-testing"],
       "reviewed": {
-        "head": "6e368f64fed849966541bfdc1736b8180309343c",
+        "head": "c5e5b0ca379ca5f9cd24a25cb0630a2dd18b8bdf",
         "files": {
           "mutation-testing.md": "64913f53ee03d7a3e0b50390ae7fc32e0e3c23c8"
         },
-        "date": "2026-12-10"
+        "date": "2026-12-19"
       }
     }
   ]
