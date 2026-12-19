@@ -174,6 +174,20 @@ def validate(data, skills_dir=None, fixtures=HERE / "fixtures", coverage=True):
 
 # Codex item fields that hold what a tool returned (commands, MCP tools, web search), not the agent's words.
 TOOL_OUTPUT = {"aggregated_output", "result", "results", "error"}
+# event types of Claude Code stream-json and Codex --json; a stray JSON line in plain text is not a stream
+STREAM_EVENTS = {
+    "system",
+    "assistant",
+    "user",
+    "result",
+    "thread.started",
+    "turn.started",
+    "item.started",
+    "item.completed",
+    "turn.completed",
+    "turn.failed",
+    "error",
+}
 
 
 def agent_text(transcript):
@@ -191,6 +205,8 @@ def agent_text(transcript):
             event = json.loads(line)
         except ValueError:
             continue
+        if not isinstance(event, dict) or event.get("type") not in STREAM_EVENTS:
+            continue
         parsed = True
         if event.get("type") == "assistant":
             for block in (event.get("message") or {}).get("content") or []:
@@ -202,6 +218,21 @@ def agent_text(transcript):
             item = {k: v for k, v in (event.get("item") or {}).items() if k not in TOOL_OUTPUT}
             parts.append(item.get("text") or json.dumps(item, ensure_ascii=False))
     return "\n".join(parts) if parsed else transcript
+
+
+def runtime_errors(transcript):
+    """Plain-text lines, result and error events, and the agent's own text: where a usage or login error shows."""
+    parts = [agent_text(transcript)]
+    for line in transcript.splitlines():
+        try:
+            event = json.loads(line) if line.startswith("{") else None
+        except ValueError:
+            event = None
+        if not isinstance(event, dict):
+            parts.append(line)
+        elif event.get("type") in ("result", "error", "turn.failed"):
+            parts.append(json.dumps(event, ensure_ascii=False))
+    return "\n".join(parts)
 
 
 def mentioned_skills(transcript, names):
@@ -218,7 +249,10 @@ def activated_skills(transcript, names):
         for alt in alts.split(",")
     )
     # A wildcard read (cat .agents/skills/omeka-s-*/SKILL.md) loads every installed skill it matches.
-    for pattern in re.findall(r"([\w*?-]*[*?][\w*?-]*)/SKILL\.md", transcript):
+    # Listing or searching them (ls, find, grep, rg) is not loading them.
+    for before, pattern in re.findall(r"([^\n]*?)([\w*?-]*[*?][\w*?-]*)/SKILL\.md", transcript):
+        if re.search(r"\b(ls|find|grep|rg|fd|wc|stat)\b", before.split("&&")[-1].split(";")[-1].split("|")[-1]):
+            continue
         transcript += "".join("\n%s/SKILL.md" % n for n in fnmatch.filter(names, pattern))
     found = []
     for name in names:
@@ -323,7 +357,7 @@ def grade_case(case, transcript, sandbox, names, exit_code=0, changed=None, conf
     )
     graded = [r for r in results if r["passed"] is not None]
     passed = sum(1 for r in graded if r["passed"])
-    if exit_code != 0 and BLOCKED_PATTERN.search(full_transcript[-4000:]):
+    if exit_code != 0 and BLOCKED_PATTERN.search(runtime_errors(full_transcript)[-4000:]):
         outcome = "BLOCKED"
     elif passed == len(graded):
         outcome = "PASS"
@@ -411,12 +445,13 @@ def changes(before, after, root=None):
     if root and (Path(root) / ".git").exists() and shutil.which("git"):
         paths = [p for group in result.values() for p in group]
         ignored = subprocess.run(
-            ["git", "-C", str(root), "check-ignore", "--no-index", "--stdin"],
+            ["git", "-C", str(root), "check-ignore", "--stdin"],
             input="\n".join(paths),
             capture_output=True,
             text=True,
         ).stdout.split("\n")
-        result = {k: [p for p in v if p not in set(ignored)] for k, v in result.items()}
+        ignored = set(ignored) - {""}
+        result = {k: [p for p in v if p not in ignored or Path(p).name == ".gitignore"] for k, v in result.items()}
     return result
 
 
@@ -475,23 +510,44 @@ def previous_skills(ref, workdir):
     return Path(workdir) / "skills", ref
 
 
-def remove_compose_projects(sandbox):
-    """Take down the Compose projects the agent started from the sandbox, volumes included.
+def remove_compose_projects(sandbox, project):
+    """Remove the containers the agent started with Compose from the sandbox (or a directory inside it).
 
-    Containers started with a bare `docker run` are not tracked and stay running.
+    Only the run's own project (`project`) is taken down by name, with its volumes. A container of any
+    other project name is removed by id and its named volumes are kept: the same name may belong to a
+    stack outside the sandbox. Containers started with a bare `docker run` are not tracked.
     """
     if not shutil.which("docker"):
         return
-    label = "label=com.docker.compose.project.working_dir=%s" % sandbox.resolve()
+    root = str(sandbox.resolve())
     listed = subprocess.run(
-        ["docker", "ps", "-a", "--filter", label, "--format", '{{.Label "com.docker.compose.project"}}'],
+        [
+            "docker",
+            "ps",
+            "-a",
+            "--filter",
+            "label=com.docker.compose.project.working_dir",
+            "--format",
+            '{{.ID}}\t{{.Label "com.docker.compose.project"}}\t{{.Label "com.docker.compose.project.working_dir"}}',
+        ],
         capture_output=True,
         text=True,
     )
-    for project in sorted(set(listed.stdout.split())):
+    own, others = False, []
+    for line in listed.stdout.splitlines():
+        cid, name, workdir = (line.split("\t") + ["", ""])[:3]
+        if workdir != root and not workdir.startswith(root + os.sep):
+            continue
+        if name == project:
+            own = True
+        else:
+            others.append(cid)
+    if own:
         subprocess.run(
             ["docker", "compose", "-p", project, "down", "-v", "--remove-orphans"], capture_output=True, timeout=300
         )
+    if others:
+        subprocess.run(["docker", "rm", "-f"] + others, capture_output=True, timeout=300)
 
 
 def run_one(case, config, agent_cmd, skills_source, out_dir, timeout, names, agent_home=None, fixtures=None):
@@ -531,7 +587,7 @@ def run_one(case, config, agent_cmd, skills_source, out_dir, timeout, names, age
             partial = partial.decode("utf-8", "replace")
         transcript, code = partial + "\nTIMEOUT", 124
     duration = round(time.time() - start, 2)
-    remove_compose_projects(sandbox)
+    remove_compose_projects(sandbox, project)
     (Path(out_dir) / "transcript.txt").write_text(transcript, encoding="utf-8")
     timing = dict({"duration_seconds": duration, "exit_code": code}, **usage_from_transcript(transcript))
     (Path(out_dir) / "timing.json").write_text(json.dumps(timing, indent=2) + "\n", encoding="utf-8")
@@ -668,7 +724,14 @@ def cmd_regrade(args):
             continue
         timing = json.loads((out / "timing.json").read_text())
         transcript = (out / "transcript.txt").read_text(encoding="utf-8")
-        before = snapshot(Path(args.fixtures) / case["fixture"]) if case.get("fixture") else {}
+        before = {}
+        if case.get("fixture"):
+            fixture = Path(args.fixtures) / case["fixture"]
+            if not fixture.is_dir():
+                raise SystemExit("fixture %s for %s not found: pass --fixtures" % (fixture, case["id"]))
+            before = {
+                k: v for k, v in snapshot(fixture).items() if not any(k.startswith(d + "/omeka-s-") for d in SKILL_DIRS)
+            }
         changed = changes(before, snapshot(out / "outputs"), out / "outputs")
         grading = grade_case(
             dict(case, _fixtures=args.fixtures),

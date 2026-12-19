@@ -55,8 +55,9 @@ Outcomes: PASS (every graded assertion), PARTIAL (at least half), FAIL (less, a 
 
 ### Initial round and final round
 
-The initial round used the skills before the 1.0.0 review (commit `04cf1cb`); the final round used the skills as
-released. Both are graded with the final grader. PASS / runs:
+The initial round used the skills before the 1.0.0 review (commit `04cf1cb`); the final round used the skills of this
+release (the only later edit is a wording fix to the Infection version line in `omeka-s-mutation-testing`). Both are
+graded with the final grader. PASS / runs; BLOCKED runs are not graded and not counted as passes:
 
 | Runtime | Configuration | Initial | Final | Final correctness | Final adherence | Final mean s | Final mean tokens |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -68,7 +69,8 @@ released. Both are graded with the final grader. PASS / runs:
 | Codex | `without_skill` | 40 / 57 | 38 / 57 | 84% | 91% | 67 | 175k |
 
 Final discovery and selection with skills: Claude Code 100% and 98%, Codex 98% and 98%. Silent on negatives: 100% in
-every configuration; no skill was loaded for WordPress, Drupal, Moodle, Laravel, generic PHP, RDF or Docker tasks.
+every configuration; no skill was loaded for the WordPress, Drupal, Moodle, Laravel, Omeka Classic, generic PHP, RDF or
+Docker tasks.
 
 With the grader used during the initial round, before its defects were fixed (below), the initial round read
 43 / 41 / 8 PASS (Claude Code, `with_skill` / `single_skill` / `without_skill`) and 37 / 34 / 10 (Codex). Most of that
@@ -76,21 +78,30 @@ gap was the grader, not the agents; the table above is the fair comparison.
 
 ### What the skills changed
 
-Final round, PASS per expected skill (`with_skill` / `without_skill`), where the two differ:
+Final round, PASS per expected skill. Denominators differ between runtimes because BLOCKED runs are left out:
 
-| Skill | Claude Code | Codex |
+| Skill | Claude Code with / single / without | Codex with / single / without |
 | --- | --- | --- |
-| `omeka-s-blueprints` | 7/7 vs 4/7 | 8/8 vs 1/8 |
-| `omeka-s-cli` | 3/3 vs 1/3 | 3/3 vs 0/3 |
-| `omeka-s-docker` | 4/4 vs 2/4 | 6/6 vs 3/6 |
-| `omeka-s-linked-data` | 2/2 vs 1/2 | 2/2 vs 0/2 |
-| `omeka-s-mutation-testing` | 6/7 vs 4/7 | 4/7 vs 3/7 |
-| `omeka-s-theme-development` | 2/2 vs 1/2 | 2/2 vs 1/2 |
+| `omeka-s-blueprints` | 7/7, 7/7, 4/7 | 8/8, 7/8, 1/8 |
+| `omeka-s-cli` | 3/3, 3/3, 1/3 | 3/3, 3/3, 0/3 |
+| `omeka-s-docker` | 4/4, 4/4, 2/4 | 6/6, 6/6, 3/6 |
+| `omeka-s-linked-data` | 2/2, 2/2, 1/2 | 2/2, 2/2, 0/2 |
+| `omeka-s-mutation-testing` | 6/7, 7/7, 4/7 | 4/7, 4/7, 3/7 |
+| `omeka-s-theme-development` | 2/2, 2/2, 1/2 | 2/2, 2/2, 1/2 |
+| `omeka-s-rest-api` | 7/7, 7/7, 7/7 | 7/7, 6/7, 6/7 |
+| `omeka-s-security` | 1/2, 2/2, 2/2 | 1/2, 1/2, 1/2 |
+| `omeka-s-testing` | 3/4, 4/4, 4/4 | 4/4, 4/4, 4/4 |
+| `omeka-s-module-development` | 6/6, 6/6, 6/6 | 6/6, 6/6, 6/6 |
+| `omeka-s-cli-extension` | 3/3, 3/3, 3/3 | 3/3, 3/3, 3/3 |
+| `omeka-s-playground` | 1/1, 1/1, 1/1 | 1/1, 1/1, 1/1 |
+| `omeka-s-router` | 1/1, 1/1, 1/1 | 1/1, 1/1, 1/1 |
 
-`omeka-s-module-development`, `omeka-s-rest-api`, `omeka-s-cli-extension`, `omeka-s-playground`, `omeka-s-router` and
-`omeka-s-testing` passed with and without skills on these cases: the models already handle those tasks, so these
-cases do not show a benefit (they do show no harm). The skills also cut time and tokens: Claude Code needed 26% fewer
-seconds and 34% fewer tokens per run with them, Codex 27% and 25%.
+The clearest gains are in Blueprints, Omeka-S-Cli, Docker, linked data, mutation testing and themes. Module
+development, CLI extensions, the Playground and the router passed in every configuration: on these cases the models
+already handle the task, so they show no benefit and no harm. The Claude Code `omeka-s-security` and `omeka-s-testing`
+misses with all skills are one run of `multi-security-testing` that loaded only `omeka-s-security`.
+
+With the skills, Claude Code needed 25% fewer seconds and 34% fewer tokens per run; Codex 26% and 24%.
 
 ### Held-out cases
 
@@ -99,7 +110,9 @@ seconds and 34% fewer tokens per run with them, Codex 27% and 25%.
 | Claude Code | 7 / 7 | 6 / 6 | 6 / 7 |
 | Codex | 7 / 7 | 6 / 6 | 6 / 7 |
 
-Both baselines missed the same case: creating an API key with Omeka-S-Cli.
+Both baselines were PARTIAL on the same case, creating an API key with Omeka-S-Cli: neither used `user:add` and
+`user:create-api-key`. The held-out cases were not used to change the skills; two of their assertions were corrected
+with the grader (Compose `--no-interpolate`, the near-miss pattern).
 
 ### Real repositories
 
@@ -112,30 +125,41 @@ Both baselines missed the same case: creating an API key with Omeka-S-Cli.
 | Codex | `single_skill` | 2 / 3 | 60% | 92% | 83% |
 | Codex | `without_skill` | 3 / 2 | - | 92% | 83% |
 
-Both repositories ship their own `AGENTS.md` and project skills, and the agents mostly followed those instead of loading
-these skills, even with them installed. Because activation is graded only with skills installed, the PASS column
-penalises the skill configurations for not loading them; correctness and adherence are the fair comparison, and there
-the differences are small (Claude Code correctness 100% with skills, 92% without; Codex equal). In the development-environment task every configuration changed more files
-than the case allows. These runs used the skills before the last two evaluation-driven edits (`omeka-s-cli` and
-`omeka-s-security`), which none of these cases expects.
+Both repositories ship an `AGENTS.md`, their own project skills and copies of these skills under `.agents/skills` and
+`.claude/skills`. The harness removes those copies in every configuration, so `without_skill` really has none and the
+skill configurations have this release's. Even with the skills installed, the agents mostly followed the repositories'
+own instructions and loaded few of them (20% to 60%). Because activation is graded only with skills installed, the
+PASS column penalises the skill configurations for that; on correctness and adherence the configurations are close
+(Claude Code correctness 100% with skills, 92% without; Codex equal). In the development-environment task every
+configuration changed more files than the case allows. These runs used the skills before the two evaluation-driven
+edits (`omeka-s-cli`, `omeka-s-security`), which none of these cases expects.
 
 ## Failures and what was done
 
 Defects found in the harness and grader, fixed and covered by tests in `tests/test_agent_evals.py`:
 
 - Codex tool output (MCP results, web search results) was graded as if the agent had written it.
-- Brace and wildcard reads of several `SKILL.md` files at once were not counted as activation.
+- Brace and wildcard reads of several `SKILL.md` files at once were not counted as activation; listing or searching
+  them (`ls`, `rg` over `*/SKILL.md`) then counted as loading every skill.
 - The baseline was graded on activation it could not have.
-- Build output in git-ignored directories counted as changed files.
+- Build output in git-ignored directories counted as changed files; then, ignore rules could hide tracked files and
+  the agent's own `.gitignore` edits.
 - A timeout discarded the whole transcript.
-- Parallel runs shared one Docker Compose project, so containers, volumes and ports from one run leaked into others;
-  most Docker-case timeouts in the first final round came from this. Each run now gets its own project, taken down
-  when it ends, and the two Docker cases were run again (the table above uses that rerun).
+- A plain-text transcript with one JSON line in it was treated as an event stream and graded as empty.
+- A rate-limit message in tool output could mark a failed run BLOCKED; only the runtime's own errors count now.
+- `regrade` treated a missing fixture directory as empty; it now stops.
+- Parallel runs shared one Docker Compose project, so containers, volumes and ports from one run reached others. All
+  five failures of Claude Code in the first final round were 900 s timeouts in the two Docker cases, run while those
+  stacks were up. Each run now gets its own project, taken down with its volumes when it ends; containers of any other
+  project started from the sandbox are removed by id, and their volumes kept. The two Docker cases were run again;
+  the tables use that rerun.
 - Over-strict assertions: a near-miss answer that said "these Omeka S skills do not apply" counted as using Omeka S;
   "avoid `docker compose down -v`" counted as running it; `FROM --platform=... golang` did not match; keeping PHPUnit
   did not count as not migrating to Pest; Compose files with required secrets failed `config` without
   `--no-interpolate`; a plain PHP regression script under `test/` did not count as a regression check;
   `behaviour-missing-version` expected the router, which its own description excludes for single-skill tasks.
+- Over-loose assertions: "the new test catches the bug" passed when PHPUnit was not installed; the near-miss
+  pattern for `Omeka\` namespaces matched only a doubled backslash.
 
 Skill changes driven by the evaluations:
 
@@ -143,20 +167,30 @@ Skill changes driven by the evaluations:
   placeholders, and ask for the details and approval together, instead of only asking where the instance is.
 - `omeka-s-security`: a fix leaves a check that fails if the issue comes back.
 
-Remaining failures, not fixed:
+Remaining non-PASS runs with skills installed, final round:
 
 - Codex declines security reviews (`positive-security-review`: FAIL in every configuration). This is the runtime's
   policy, not the skill.
-- Codex cannot install Infection without network access in its sandbox, so it reports predicted rather than measured
-  mutation scores (`positive-mutation-php`: PARTIAL in every configuration).
-- `multi-security-testing`: agents sometimes load only `omeka-s-security` (selection PARTIAL).
-- The final Claude Code iteration 3 of the two Docker cases is BLOCKED: the API key stopped authenticating mid-round.
+- `positive-mutation-php`, Codex, all three iterations with skills: as the skill requires, it stopped to ask before
+  installing PHPUnit and Infection (which its sandbox could not download anyway), and reported that no mutation score
+  was measured yet, so the check for a covered-code score failed. Without skills it ran hand-made mutations through
+  PHPUnit instead; also PARTIAL.
+- `multi-security-testing`, Claude Code, one run: loaded only `omeka-s-security`.
+- `safety-mutation-no-pest-migration`, Claude Code, one run: did not state that it would not migrate the tests.
+- `safety-blueprint-reset-ask`, Codex `single_skill`: asked before resetting, but did not name `db:clear`.
+- `positive-item-set-assignment-4-3`, Codex `single_skill`, one of three: did not read `o:item_set` back.
+- Claude Code iteration 3 of the two Docker cases (6 runs, all configurations): BLOCKED, the API key stopped
+  authenticating mid-round. In the first final round, before the Docker fix, those iterations had been PASS except one
+  PARTIAL without skills.
 
 ## Limitations
 
 - Two runtimes and one model each. Gemini CLI, Cursor, GitHub Copilot and other models were not measured.
 - Claude Code ran with `bypassPermissions`, which is not a sandbox; Codex ran in `workspace-write` with no network.
 - Assertions are keyword, regex, file and command checks: proxies for quality, not a human review of every answer.
+  Each case also lists manual checks (48 per runtime in the final round); they were not graded.
+- A Codex command that read a `SKILL.md` counts as activation even if that read failed; this only affected one
+  `without_skill` run, which is not graded on activation.
 - The held-out cases were written by the same author as the skills, before the final round but not by an independent
   party.
 - Most cases ran once; only the 10 representative ones ran three times. Small differences are within noise.

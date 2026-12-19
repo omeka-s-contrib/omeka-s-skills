@@ -131,7 +131,7 @@ Releases follow [Semantic Versioning](https://semver.org/). From 1.0.0 the **pub
 | Backward-compatible improvements: new skills, new script options or JSON fields, broader guidance | MINOR |
 | Renaming or removing a skill, a script or a documented option; changing an exit code or the meaning of a JSON field; changing the archive layout | MAJOR |
 
-Not part of the contract: the wording of `SKILL.md` and references, examples, which upstream versions the guidance targets (it follows Omeka S, Omeka-S-Cli and the other tools as they release), and repository tooling under `scripts/` and `tests/`. Skills guide agents; they do not make an agent's behaviour deterministic, and no compatibility with every agent is promised beyond the tested matrix below.
+Not part of the contract: the wording of `SKILL.md` and references, examples, which upstream versions the guidance targets (it follows Omeka S, Omeka-S-Cli and the other tools as they release), and repository tooling under `scripts/` and `tests/`. Skills guide agents; they do not make an agent's behaviour deterministic, and no compatibility with every agent is promised beyond the tested matrix above.
 
 ## Updating and removing
 

@@ -177,6 +177,9 @@ class InfectionOnOmekaModuleFixture(unittest.TestCase):
         self.assertEqual(weak["counts"]["killed_by_static_analysis"], 0)  # no static analysis tool configured
         # Timeouts count as detected in Infection's MSI and are ignored by the test-kill score; a busy
         # machine produces some, so the two agree only when there were none.
+        c = weak["counts"]
+        kill_score = 100 * c["killed"] / (c["killed"] + c["survived"] + c["not_covered"])
+        self.assertAlmostEqual(weak["scores"]["test_kill_score"], kill_score, delta=0.01)
         if weak["counts"]["timeout"]:
             self.assertLess(weak["scores"]["test_kill_score"], weak["scores"]["native_msi"])
         else:

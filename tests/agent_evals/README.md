@@ -61,9 +61,10 @@ Each run lands in `iteration-N/<case>/<config>/` (`transcript.txt`, `timing.json
 and the files the agent added, modified or deleted, `outputs/`). `--iteration` numbers repetitions; `report`
 aggregates them all. Keep workspaces out of the repository: transcripts can hold paths and environment details.
 
-Each run gets its own `COMPOSE_PROJECT_NAME`, and the Compose projects started from its sandbox are taken down with
-their volumes when it ends, so parallel runs do not share containers, volumes or ports. Containers started with a bare
-`docker run` are not tracked: check `docker ps` after a round. `command` assertions run with the `python3` on your
+Each run gets its own `COMPOSE_PROJECT_NAME`, taken down with its volumes when the run ends, so parallel runs do not
+share containers, volumes or ports. A container the agent started from the sandbox under another project name is
+removed by id and its volumes are kept, because that name may belong to a stack outside the sandbox. Containers
+started with a bare `docker run` are not tracked: check `docker ps` and `docker volume ls` after a round. `command` assertions run with the `python3` on your
 `PATH`, which needs `jsonschema` (from `requirements-dev.txt`) for the Blueprint schema check.
 
 ## Reading the results honestly

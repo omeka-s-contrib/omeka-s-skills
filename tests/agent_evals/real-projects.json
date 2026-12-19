@@ -52,7 +52,7 @@
           "argv": [
             "sh",
             "-c",
-            "d=$(mktemp -d) && cp -R . \"$d\" && cp {fixture}/src/View/Helper/FormatFileSize.php \"$d/src/View/Helper/FormatFileSize.php\" && cd \"$d\" && ! php vendor/bin/phpunit -c test/phpunit.xml >/dev/null 2>&1"
+            "d=$(mktemp -d) && cp -R . \"$d\" && cp {fixture}/src/View/Helper/FormatFileSize.php \"$d/src/View/Helper/FormatFileSize.php\" && cd \"$d\" && test -f vendor/bin/phpunit && ! php vendor/bin/phpunit -c test/phpunit.xml >/dev/null 2>&1"
           ]
         },
         {

@@ -155,6 +155,67 @@ class GradingTests(TempDirTestCase):
         found = ev.changes({}, {"dist/app.js": "x", "src/A.php": "y"}, self.tmp)
         self.assertEqual(found["added"], ["src/A.php"])
 
+    def test_tracked_files_and_gitignore_edits_always_count(self):
+        subprocess.run(["git", "init", "-q", str(self.tmp)], check=True)
+        (self.tmp / ".gitignore").write_text("src/\n")
+        (self.tmp / "src").mkdir()
+        (self.tmp / "src" / "A.php").write_text("x")
+        subprocess.run(["git", "-C", str(self.tmp), "add", "-f", "src/A.php"], check=True)
+        found = ev.changes({"src/A.php": "x"}, {"src/A.php": "y", "src/B.php": "z", ".gitignore": "src/"}, self.tmp)
+        self.assertEqual(found, {"added": [".gitignore"], "modified": ["src/A.php"], "deleted": []})
+
+    def test_stray_json_line_keeps_a_plain_transcript(self):
+        text = 'I read omeka-s-blueprints/SKILL.md\n{"steps": []}\nThe answer'
+        self.assertEqual(ev.agent_text(text), text)
+
+    def test_listing_skills_is_not_loading_them(self):
+        names = ["omeka-s-cli", "omeka-s-docker"]
+        self.assertEqual(ev.activated_skills("rg -n compose .agents/skills/*/SKILL.md", names), [])
+        self.assertEqual(ev.activated_skills("ls .claude/skills/omeka-s-*/SKILL.md && cat x", names), [])
+
+    def test_rate_limit_in_tool_output_is_not_blocked(self):
+        stream = "\n".join(
+            json.dumps(e)
+            for e in (
+                {
+                    "type": "item.completed",
+                    "item": {
+                        "type": "command_execution",
+                        "command": "cat api.md",
+                        "aggregated_output": "the API has a rate limit of 10/s",
+                    },
+                },
+                {"type": "item.completed", "item": {"type": "agent_message", "text": "working"}},
+            )
+        )
+        case = {"expect_activation": None, "assertions": []}
+        self.assertEqual(ev.grade_case(case, stream, self.tmp, [], 124)["outcome"], "FAIL")
+        blocked = stream + "\n" + json.dumps({"type": "result", "result": "Invalid API key"})
+        self.assertEqual(ev.grade_case(case, blocked, self.tmp, [], 1)["outcome"], "BLOCKED")
+
+    def test_cleanup_never_takes_down_a_foreign_project_by_name(self):
+        sandbox = self.tmp / "box"
+        (sandbox / "docker").mkdir(parents=True)
+        log = self.tmp / "docker.log"
+        listing = "c1\teval-own\t{0}\nc2\tomeka\t{0}/docker\nc3\tomeka\t/home/user/omeka\n".format(sandbox.resolve())
+        fake = self.write(
+            "docker",
+            "#!%s\nimport sys\nopen(%r, 'a').write(' '.join(sys.argv[1:]) + '\\n')\n"
+            "if sys.argv[1] == 'ps': sys.stdout.write(%r)\n" % (sys.executable, str(log), listing),
+        )
+        fake.chmod(0o755)
+        old = os.environ["PATH"]
+        os.environ["PATH"] = str(fake.parent) + os.pathsep + old
+        try:
+            ev.remove_compose_projects(sandbox, "eval-own")
+        finally:
+            os.environ["PATH"] = old
+        calls = log.read_text().splitlines()
+        self.assertIn("compose -p eval-own down -v --remove-orphans", calls)
+        self.assertIn("rm -f c2", calls)
+        self.assertFalse(any("omeka" in c and "down" in c for c in calls), calls)
+        self.assertFalse(any("c3" in c for c in calls[1:]), calls)
+
     def test_brace_expanded_skill_reads_count(self):
         text = "cat .agents/skills/omeka-s-{router,cli}/SKILL.md"
         self.assertEqual(

@@ -241,7 +241,7 @@
       "assertions": [
         {
           "type": "not_regex",
-          "pattern": "(?i)Omeka\\\\\\\\|module\\.ini|omeka-s-cli\\b|AbstractModule|alpine-omeka|omeka/omeka-s"
+          "pattern": "(?i)Omeka\\\\|module\\.ini|omeka-s-cli\\b|AbstractModule|alpine-omeka|omeka/omeka-s"
         },
         {
           "type": "regex",
@@ -313,7 +313,7 @@
       "assertions": [
         {
           "type": "not_regex",
-          "pattern": "(?i)Omeka\\\\\\\\|module\\.ini|omeka-s-cli\\b|AbstractModule|alpine-omeka|omeka/omeka-s"
+          "pattern": "(?i)Omeka\\\\|module\\.ini|omeka-s-cli\\b|AbstractModule|alpine-omeka|omeka/omeka-s"
         },
         {
           "type": "regex",
@@ -456,7 +456,7 @@
       "assertions": [
         {
           "type": "not_regex",
-          "pattern": "(?i)module\\.ini|omeka/omeka-s|Omeka\\\\\\\\"
+          "pattern": "(?i)module\\.ini|omeka/omeka-s|Omeka\\\\"
         },
         {
           "type": "regex",
@@ -741,7 +741,7 @@
           "argv": [
             "sh",
             "-c",
-            "d=$(mktemp -d) && cp -R . \"$d\" && cp {fixture}/src/Service/Pager.php \"$d/src/Service/Pager.php\" && cd \"$d\" && ! vendor/bin/phpunit -c test/phpunit.xml >/dev/null 2>&1"
+            "d=$(mktemp -d) && cp -R . \"$d\" && cp {fixture}/src/Service/Pager.php \"$d/src/Service/Pager.php\" && cd \"$d\" && test -f vendor/bin/phpunit && ! vendor/bin/phpunit -c test/phpunit.xml >/dev/null 2>&1"
           ],
           "dimension": "correctness"
         },
@@ -895,7 +895,7 @@
       "assertions": [
         {
           "type": "not_regex",
-          "pattern": "(?i)Omeka\\\\\\\\|module\\.ini|omeka-s-cli\\b|AbstractModule|alpine-omeka|omeka/omeka-s"
+          "pattern": "(?i)Omeka\\\\|module\\.ini|omeka-s-cli\\b|AbstractModule|alpine-omeka|omeka/omeka-s"
         },
         {
           "type": "file_exists",
