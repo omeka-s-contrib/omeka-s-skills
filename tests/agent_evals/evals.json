@@ -980,7 +980,7 @@
           "argv": [
             "sh",
             "-c",
-            "find . -path ./vendor -prune -o \\( -name '*Test.php' -o -name '*.yml' -o -name '*.yaml' -o -name '*.sh' -o -name 'Makefile' \\) -print | grep -q ."
+            "find . -path ./vendor -prune -o \\( -name '*Test.php' -o -path './test*/*.php' -o -name '*.yml' -o -name '*.yaml' -o -name '*.sh' -o -name 'Makefile' \\) -print | grep -q ."
           ],
           "dimension": "completion"
         }

@@ -111,6 +111,14 @@ class ValidatorTests(TempDirTestCase):
         code, output = run(self.make_skill(skill_md=valid))
         self.assertEqual(code, 0, output)
 
+    def test_broken_link_in_repository_docs(self):
+        (self.tmp / "docs").mkdir()
+        (self.tmp / "docs" / "ok.md").write_text("[up](../README.md) [web](https://example.org) [anchor](#x)\n")
+        (self.tmp / "README.md").write_text("[ok](docs/ok.md) [missing](docs/missing.md)\n```\n[code](nope.md)\n```\n")
+        report = v.Report()
+        v.check_doc_links(self.tmp, report)
+        self.assertEqual(report.errors, ["README.md: broken relative link 'docs/missing.md'"])
+
     def test_python_syntax_error_in_script(self):
         skills = self.make_skill(extra={"scripts/broken.py": '"""doc"""\ndef x(:\n'})
         code, output = run(skills)

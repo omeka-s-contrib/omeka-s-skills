@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -287,6 +288,18 @@ class RunTests(TempDirTestCase):
         )
         self.assertEqual(grading["outcome"], "FAIL")
         self.assertIn("partial output", (sandbox_parent / "transcript.txt").read_text())
+
+    def test_each_run_gets_its_own_compose_project(self):
+        agent = self.write("env_agent.py", "import os\nprint('project=' + os.environ['COMPOSE_PROJECT_NAME'])\n")
+        case = {"id": "t", "prompt": "p", "expect_activation": None, "assertions": []}
+        names = set()
+        for run in ("a", "b"):
+            ev.run_one(
+                case, "without_skill", "%s %s" % (sys.executable, agent), ROOT / "skills", self.tmp / run, 10, []
+            )
+            names.add((self.tmp / run / "transcript.txt").read_text().split("project=")[1].split()[0])
+        self.assertEqual(len(names), 2)
+        self.assertTrue(all(re.fullmatch(r"eval-[0-9a-f]{12}", n) for n in names), names)
 
     def test_with_and_without_skill(self):
         result = self.run_cli("--case", "context-only-module-no-keywords", "--case", "near-miss-wordpress")

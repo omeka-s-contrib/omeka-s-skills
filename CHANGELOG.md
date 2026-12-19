@@ -11,9 +11,9 @@ First stable release. The 13 skills are unchanged in name and layout; 1.0.0 adds
 ### Added
 
 - Stability contract (README, "Versioning and stability"): skill names, installation paths and mechanisms, documented script interfaces and the archive layout are what versions protect.
-- Real-agent evaluations with Claude Code and Codex, without skills, with all skills and with only the relevant skill, on fixtures, held-out cases and two real module repositories ([docs/evaluation.md](docs/evaluation.md)). The opt-in harness gains an isolated agent home, a `single_skill` configuration, command assertions (PHP lint, PHPUnit, `docker compose config`, the Blueprint schema), multi-skill cases, a changed-files limit, per-run outcomes and token usage, `report` and `regrade` commands, and grades only what the agent wrote, never tool output.
+- Real-agent evaluations with Claude Code and Codex, without skills, with all skills and with only the relevant skill, on fixtures, held-out cases and two real module repositories ([docs/evaluation.md](docs/evaluation.md)). The opt-in harness gains an isolated agent home, a `single_skill` configuration, command assertions (PHP lint, PHPUnit, `docker compose config`, the Blueprint schema), multi-skill cases, a changed-files limit, per-run outcomes and token usage, a Docker Compose project per run that is taken down when the run ends, `report` and `regrade` commands, and grades only what the agent wrote, never tool output.
 - New evaluation cases for routing, item set assignment in 4.3, linked data, regression tests, CLI extensions, the Playground, Docker, theme settings, a generic PHP near miss and multi-skill tasks.
-- `scripts/validate_skills.py` checks that every `php` code block in the skills is valid PHP.
+- `scripts/validate_skills.py` checks that every `php` code block in the skills is valid PHP, and that relative links in the repository's own documentation resolve.
 
 ### Changed
 
@@ -30,6 +30,7 @@ First stable release. The 13 skills are unchanged in name and layout; 1.0.0 adds
 - `omeka-s-docker`: no hard-coded database passwords in the example; the migration gate applies to commands that start Omeka S.
 - `omeka-s-mutation-testing`: Stryker's real default concurrency, Infection PHP ranges, third-party reports labelled as such, skill-relative script paths, clearer detector and summary wording; shorter.
 - `omeka-s-rest-api`, `omeka-s-module-development`: Omeka S 4.3.0 silently drops item sets a user may not assign. Without `can-assign-items` (every role below `site_admin`, and module roles that inherit from them), a closed item set owned by someone else is left out of `o:item_set` while the request still returns 200. Covered: who has the privilege, that existing assignments are kept, that jobs run as their owner, and how a module can keep the 4.2 behaviour. Also documented: 4.3.0's check that `o:primary_media` and `o:media` belong to the item. Reproduced by a new integration test on the 4.3 and 4.2 images.
+- `scripts/check_install.py` accepts a relative `--source` path; the Skills CLI runs from a temporary directory and used to find no skills.
 
 ## [0.3.0] - 2026-12-19 - Omeka S 4.3.0 and Omeka-S-Cli 1.0
 

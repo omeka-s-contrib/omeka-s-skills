@@ -2,7 +2,9 @@
 
 import subprocess
 import sys
+import tempfile
 import unittest
+from pathlib import Path
 
 from helpers import ROOT
 
@@ -34,6 +36,30 @@ class CheckInstallOptionTests(unittest.TestCase):
         done = self.run_script("--skills", "omeka-s-router,not-a-skill")
         self.assertEqual(done.returncode, 2)
         self.assertIn("not-a-skill", done.stderr)
+
+    def test_relative_source_reaches_the_cli_as_absolute(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            npx = Path(tmp) / "npx"
+            npx.write_text("#!%s\nimport sys\nprint('SOURCE=' + sys.argv[4])\nsys.exit(1)\n" % sys.executable)
+            npx.chmod(0o755)
+            done = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--source",
+                    ".",
+                    "--agent",
+                    "codex",
+                    "--scope",
+                    "project",
+                    "--npx",
+                    str(npx),
+                ],
+                capture_output=True,
+                text=True,
+                cwd=str(ROOT),
+            )
+        self.assertIn("SOURCE=%s" % ROOT.resolve(), done.stdout + done.stderr)
 
     def test_help_documents_the_option(self):
         done = subprocess.run([sys.executable, str(SCRIPT), "--help"], capture_output=True, text=True)

@@ -57,6 +57,7 @@ Exit codes: 0 ok, 1 validation problems or failed assertions with --fail-on-fail
 
 import argparse
 import fnmatch
+import hashlib
 import json
 import os
 import re
@@ -474,6 +475,25 @@ def previous_skills(ref, workdir):
     return Path(workdir) / "skills", ref
 
 
+def remove_compose_projects(sandbox):
+    """Take down the Compose projects the agent started from the sandbox, volumes included.
+
+    Containers started with a bare `docker run` are not tracked and stay running.
+    """
+    if not shutil.which("docker"):
+        return
+    label = "label=com.docker.compose.project.working_dir=%s" % sandbox.resolve()
+    listed = subprocess.run(
+        ["docker", "ps", "-a", "--filter", label, "--format", '{{.Label "com.docker.compose.project"}}'],
+        capture_output=True,
+        text=True,
+    )
+    for project in sorted(set(listed.stdout.split())):
+        subprocess.run(
+            ["docker", "compose", "-p", project, "down", "-v", "--remove-orphans"], capture_output=True, timeout=300
+        )
+
+
 def run_one(case, config, agent_cmd, skills_source, out_dir, timeout, names, agent_home=None, fixtures=None):
     sandbox = Path(out_dir) / "outputs"
     if sandbox.exists():
@@ -488,7 +508,11 @@ def run_one(case, config, agent_cmd, skills_source, out_dir, timeout, names, age
     if config != "without_skill":
         install_skills(sandbox, skills_source, expected_skills(case) if config == "single_skill" else None)
     argv = [part.replace("{prompt}", case["prompt"]) for part in shlex.split(agent_cmd)]
-    env = dict(os.environ, HOME=str(agent_home)) if agent_home else None
+    # a Compose project per run: parallel runs must not share containers, volumes or ports
+    project = "eval-" + hashlib.sha256(str(sandbox.resolve()).encode()).hexdigest()[:12]
+    env = dict(os.environ, COMPOSE_PROJECT_NAME=project)
+    if agent_home:
+        env["HOME"] = str(agent_home)
     start = time.time()
     try:
         done = subprocess.run(
@@ -507,6 +531,7 @@ def run_one(case, config, agent_cmd, skills_source, out_dir, timeout, names, age
             partial = partial.decode("utf-8", "replace")
         transcript, code = partial + "\nTIMEOUT", 124
     duration = round(time.time() - start, 2)
+    remove_compose_projects(sandbox)
     (Path(out_dir) / "transcript.txt").write_text(transcript, encoding="utf-8")
     timing = dict({"duration_seconds": duration, "exit_code": code}, **usage_from_transcript(transcript))
     (Path(out_dir) / "timing.json").write_text(json.dumps(timing, indent=2) + "\n", encoding="utf-8")

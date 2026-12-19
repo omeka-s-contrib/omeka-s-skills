@@ -304,6 +304,18 @@ def validate_skill(skill_dir: Path, version: str, report: Report, names: dict):
                 report.error(rel(path), "links into another skill (%r); skills must not depend on each other" % target)
 
 
+def check_doc_links(root: Path, report: Report):
+    """Relative links in the repository's own Markdown (README, docs/, test READMEs) must resolve."""
+    files = sorted(root.glob("*.md")) + sorted(root.glob("docs/**/*.md")) + sorted(root.glob("tests/**/README.md"))
+    for path in files:
+        for target in LINK_RE.findall(strip_code(path.read_text(encoding="utf-8"))):
+            if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", target) or target.startswith("#"):
+                continue
+            clean = target.split("#", 1)[0].split("?", 1)[0]
+            if clean and not (path.parent / clean).exists():
+                report.error(str(path.relative_to(root)), "broken relative link %r" % target)
+
+
 def validate_sources(skill_names, report: Report):
     path = lib.REPO_ROOT / "docs" / "sources.json"
     if not path.is_file():
@@ -405,6 +417,7 @@ def main(argv=None):
     if not args.no_repo_checks:
         scan_text_files(lib.REPO_ROOT, report)
         validate_sources(set(names), report)
+        check_doc_links(lib.REPO_ROOT, report)
         check_licenses(report)
         if not args.no_readme_check:
             sys.path.insert(0, str(Path(__file__).resolve().parent))
