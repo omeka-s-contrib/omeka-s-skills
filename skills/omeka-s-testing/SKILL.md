@@ -5,7 +5,7 @@ license: MIT (complete terms in LICENSE.txt)
 compatibility: Needs PHP 8.1+ (8.2+ for Omeka S 4.3) and Composer; integration tests need a dedicated MySQL or MariaDB database (the test bootstrap drops its tables).
 metadata:
   author: omeka-s-contrib
-  version: "0.3.0"
+  version: "1.0.0"
 ---
 
 # Omeka S testing

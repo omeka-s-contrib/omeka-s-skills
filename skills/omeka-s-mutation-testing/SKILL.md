@@ -5,7 +5,7 @@ license: MIT (complete terms in LICENSE.txt)
 compatibility: Needs an existing, passing test suite. PHP needs Composer, a line-coverage driver (PCOV or Xdebug) and an Infection release that matches the project's PHP version. JavaScript needs Node.js 22+ for StrykerJS 10 and a supported test runner. Docker is optional.
 metadata:
   author: omeka-s-contrib
-  version: "0.3.0"
+  version: "1.0.0"
 ---
 
 # Omeka S mutation testing

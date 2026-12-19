@@ -146,6 +146,12 @@ class GradingTests(TempDirTestCase):
         self.assertEqual(ev.grade_case(case, "usage limit reached", self.tmp, names, 1)["outcome"], "BLOCKED")
         self.assertEqual(ev.grade_case(case, "crash", self.tmp, names, 1)["outcome"], "FAIL")
 
+    def test_activation_is_not_graded_without_skills(self):
+        case = {"expect_activation": "omeka-s-cli", "assertions": [{"type": "contains", "text": "x"}]}
+        grading = ev.grade_case(case, "x", self.tmp, ["omeka-s-cli"], 0, None, "without_skill")
+        self.assertIsNone(grading["assertion_results"][-1]["passed"])
+        self.assertEqual(grading["outcome"], "PASS")
+
     def test_changes_and_usage(self):
         self.write("d/a.txt", "1")
         self.write("d/b.txt", "1")
@@ -295,6 +301,18 @@ class RunTests(TempDirTestCase):
         )
         self.assertEqual(report.returncode, 0, report.stderr)
         self.assertIn("| single_skill | 1 |", report.stdout)
+        regrade = subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "tests/agent_evals/run_evals.py"),
+                "regrade",
+                "--workspace",
+                str(self.tmp / "ws"),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertIn("regraded 3 runs", regrade.stdout, regrade.stderr)
         self.assertIn("omeka-s-module-development", report.stdout)
 
     def test_refuses_workspace_under_instruction_files(self):

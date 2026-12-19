@@ -11,6 +11,7 @@ Commands
   list                         print the cases
   run   --agent-cmd CMD ...    run cases and grade them, write benchmark.json
   report --workspace DIR       aggregate every run in a workspace (all iterations) as Markdown or JSON
+  regrade --workspace DIR      grade stored runs again after the cases or the grading changed
 
 Agent command: a shell-free argv template. {prompt} is replaced by the prompt (one argument);
 the agent runs in a temporary copy of the case fixture. That is a separate working directory,
@@ -225,7 +226,7 @@ def global_skill_dirs(home=None):
     return found
 
 
-def grade_case(case, transcript, sandbox, names, exit_code=0, changed=None):
+def grade_case(case, transcript, sandbox, names, exit_code=0, changed=None, config=None):
     full_transcript, transcript = transcript, agent_text(transcript)
     results = []
     lowered = transcript.lower()
@@ -292,6 +293,8 @@ def grade_case(case, transcript, sandbox, names, exit_code=0, changed=None):
     found = activated_skills(transcript, names)
     expected = expected_skills(case)
     activation = set(expected) <= set(found) if expected else not found
+    if config == "without_skill" and expected:
+        activation = None  # nothing to load: not graded, so the baseline is not penalised for it
     results.append(
         {
             "type": "activation",
@@ -480,7 +483,7 @@ def run_one(case, config, agent_cmd, skills_source, out_dir, timeout, names, age
     # the installed skills are not part of the graded output
     strip_omeka_skills(sandbox)
     changed = changes(before, snapshot(sandbox))
-    grading = grade_case(case, transcript, sandbox, names, code, changed)
+    grading = grade_case(case, transcript, sandbox, names, code, changed, config)
     grading["changes"] = changed
     (Path(out_dir) / "grading.json").write_text(json.dumps(grading, indent=2) + "\n", encoding="utf-8")
     return grading
@@ -599,6 +602,35 @@ def cmd_run(args):
         shutil.rmtree(str(tmp), ignore_errors=True)
 
 
+def cmd_regrade(args):
+    """Grade stored runs again (after a change to the cases or to the grading); changes are recomputed from the fixture."""
+    cases = {c["id"]: c for path in (args.cases, HOLDOUT_FILE, REAL_FILE) for c in load_cases(path)["cases"]}
+    names, count = skill_names(), 0
+    for grading_path in sorted(Path(args.workspace).glob("iteration-*/*/*/grading.json")):
+        out = grading_path.parent
+        case = cases.get(out.parent.name)
+        if case is None:
+            continue
+        timing = json.loads((out / "timing.json").read_text())
+        transcript = (out / "transcript.txt").read_text(encoding="utf-8")
+        before = snapshot(Path(args.fixtures) / case["fixture"]) if case.get("fixture") else {}
+        changed = changes(before, snapshot(out / "outputs"))
+        grading = grade_case(
+            dict(case, _fixtures=args.fixtures),
+            transcript,
+            out / "outputs",
+            names,
+            timing.get("exit_code", 0),
+            changed,
+            out.name,
+        )
+        grading["changes"] = changed
+        grading_path.write_text(json.dumps(grading, indent=2) + "\n", encoding="utf-8")
+        count += 1
+    print("regraded %d runs" % count)
+    return 0
+
+
 def collect(workspace, cases):
     """One record per run found in the workspace (every iteration)."""
     expected = {c["id"]: expected_skills(c) for c in cases}
@@ -641,7 +673,7 @@ def summarise(runs):
     graded = [r for r in runs if r["outcome"] != "BLOCKED"]
     out = {o: sum(1 for r in runs if r["outcome"] == o) for o in ("PASS", "PARTIAL", "FAIL", "BLOCKED")}
     out["runs"] = len(runs)
-    positive = [r for r in graded if r["skills"]]
+    positive = [r for r in graded if r["skills"] and r["config"] != "without_skill"]
     negative = [r for r in graded if not r["skills"]]
     if positive:
         out["discovery"] = sum(1 for r in positive if r["activated"]) / len(positive)
@@ -736,6 +768,10 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("validate")
     sub.add_parser("list")
+    reg = sub.add_parser("regrade")
+    reg.add_argument("--workspace", required=True)
+    reg.add_argument("--cases", default=str(CASES_FILE))
+    reg.add_argument("--fixtures", default=str(HERE / "fixtures"))
     rep = sub.add_parser("report")
     rep.add_argument("--workspace", required=True)
     rep.add_argument("--cases", default=str(CASES_FILE))
@@ -773,6 +809,8 @@ def main(argv=None):
         return 0
     if args.command == "report":
         return cmd_report(args)
+    if args.command == "regrade":
+        return cmd_regrade(args)
     return cmd_run(args)
 
 

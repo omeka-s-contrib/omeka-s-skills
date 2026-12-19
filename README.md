@@ -56,7 +56,7 @@ Every skill is independent: install any subset. The table below is generated fro
 
 <!-- skills:start -->
 
-13 skills, version 0.3.0.
+13 skills, version 1.0.0.
 
 | Skill | What it covers |
 | --- | --- |

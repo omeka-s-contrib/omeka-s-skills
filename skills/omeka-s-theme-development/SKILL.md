@@ -4,7 +4,7 @@ description: Create, customize, and debug Omeka S themes, including config/theme
 license: MIT (complete terms in LICENSE.txt)
 metadata:
   author: omeka-s-contrib
-  version: "0.3.0"
+  version: "1.0.0"
 ---
 
 # Omeka S theme development

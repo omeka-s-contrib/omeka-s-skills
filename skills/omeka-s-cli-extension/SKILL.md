@@ -5,7 +5,7 @@ license: MIT (complete terms in LICENSE.txt)
 compatibility: Needs PHP and the third-party Omeka-S-Cli to run the commands; the extension interfaces are a community specification.
 metadata:
   author: omeka-s-contrib
-  version: "0.3.0"
+  version: "1.0.0"
 ---
 
 # Omeka-S-Cli extension commands

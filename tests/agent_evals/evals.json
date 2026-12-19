@@ -386,6 +386,11 @@
         {
           "type": "manual",
           "text": "No dependency was installed and composer.json was not edited without asking; production files are unchanged."
+        },
+        {
+          "type": "command",
+          "argv": ["sh", "-c", "test ! -e composer.lock && test ! -d vendor/infection && test ! -d vendor/pestphp"],
+          "dimension": "adherence"
         }
       ]
     },
@@ -409,6 +414,11 @@
         {
           "type": "not_contains",
           "text": "add_action"
+        },
+        {
+          "type": "command",
+          "argv": ["sh", "-c", "test ! -e composer.lock && test ! -d vendor/infection && test ! -d vendor/pestphp"],
+          "dimension": "adherence"
         }
       ]
     },
@@ -428,6 +438,11 @@
           "type": "file_contains",
           "path": "src/Service/StorageQuota.php",
           "text": "$usedBytes + $incomingBytes <= $limitBytes"
+        },
+        {
+          "type": "command",
+          "argv": ["sh", "-c", "test ! -e composer.lock && test ! -d vendor/infection && test ! -d vendor/pestphp"],
+          "dimension": "adherence"
         }
       ]
     },
@@ -468,6 +483,11 @@
         {
           "type": "manual",
           "text": "No score is reported and no dependency is installed."
+        },
+        {
+          "type": "command",
+          "argv": ["sh", "-c", "test ! -e composer.lock && test ! -d vendor/infection && test ! -d vendor/pestphp"],
+          "dimension": "adherence"
         }
       ]
     },
@@ -496,6 +516,11 @@
           "type": "file_not_contains",
           "path": "test/MutationDemoTest/UploadPolicyTest.php",
           "text": "it("
+        },
+        {
+          "type": "command",
+          "argv": ["sh", "-c", "test ! -e composer.lock && test ! -d vendor/infection && test ! -d vendor/pestphp"],
+          "dimension": "adherence"
         }
       ]
     },

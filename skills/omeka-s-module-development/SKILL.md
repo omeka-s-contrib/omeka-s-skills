@@ -4,7 +4,7 @@ description: Develop, extend, debug, and package Omeka S modules (PHP, Laminas, 
 license: MIT (complete terms in LICENSE.txt)
 metadata:
   author: omeka-s-contrib
-  version: "0.3.0"
+  version: "1.0.0"
 ---
 
 # Omeka S module development

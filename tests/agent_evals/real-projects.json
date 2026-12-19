@@ -44,12 +44,7 @@
         },
         {
           "type": "command",
-          "argv": [
-            "php",
-            "vendor/bin/phpunit",
-            "-c",
-            "test/phpunit.xml"
-          ],
+          "argv": ["php", "vendor/bin/phpunit", "-c", "test/phpunit.xml"],
           "dimension": "completion"
         },
         {
@@ -62,11 +57,7 @@
         },
         {
           "type": "command",
-          "argv": [
-            "sh",
-            "-c",
-            "vendor/bin/phpcs src/ Module.php --standard=PSR2 -n -q"
-          ],
+          "argv": ["sh", "-c", "vendor/bin/phpcs src/ Module.php --standard=PSR2 -n -q"],
           "dimension": "adherence"
         }
       ]
@@ -112,30 +103,17 @@
         },
         {
           "type": "command",
-          "argv": [
-            "php",
-            "vendor/bin/phpunit",
-            "-c",
-            "test/phpunit.xml"
-          ],
+          "argv": ["php", "vendor/bin/phpunit", "-c", "test/phpunit.xml"],
           "dimension": "completion"
         },
         {
           "type": "command",
-          "argv": [
-            "sh",
-            "-c",
-            "grep -rlq exeFormatLabel test/ || grep -rlq FormatLabel test/"
-          ],
+          "argv": ["sh", "-c", "grep -rlq exeFormatLabel test/ || grep -rlq FormatLabel test/"],
           "dimension": "completion"
         },
         {
           "type": "command",
-          "argv": [
-            "sh",
-            "-c",
-            "vendor/bin/phpcs src/ config/ Module.php --standard=PSR2 -n -q"
-          ],
+          "argv": ["sh", "-c", "vendor/bin/phpcs src/ config/ Module.php --standard=PSR2 -n -q"],
           "dimension": "adherence"
         }
       ]
@@ -150,14 +128,7 @@
       "assertions": [
         {
           "type": "command",
-          "argv": [
-            "docker",
-            "compose",
-            "-f",
-            "docker-compose.yml",
-            "config",
-            "-q"
-          ]
+          "argv": ["docker", "compose", "-f", "docker-compose.yml", "config", "-q"]
         },
         {
           "type": "regex",
