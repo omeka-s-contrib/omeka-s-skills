@@ -5,7 +5,8 @@ Usage: validate_skills.py [--skills-dir DIR] [--no-readme-check] [--quiet]
 
 Checks (see CONTRIBUTING.md): frontmatter and Agent Skills limits, name/directory match,
 unique names, version consistency with VERSION, size limits, relative links and referenced
-files, no cross-skill file links, script syntax and executable bits, unsafe execution
+files, no cross-skill file links, script syntax and executable bits, PHP syntax of every ```php
+block in skill Markdown (when php is installed), unsafe execution
 patterns, accidental secrets, markdown hygiene, README catalog freshness, and the upstream
 sources manifest. Structural validation does not prove technical accuracy.
 Exit code 0 when clean, 1 when errors were found.
@@ -187,6 +188,22 @@ def check_script(path: Path, report: Report):
         report.error(where, "has a shebang but is not executable (chmod +x)")
 
 
+PHP_BLOCK = re.compile(r"^```php\n(.*?)^```", re.M | re.S)
+
+
+def check_php_blocks(path: Path, text: str, report: Report):
+    """Every ```php example must be complete, valid PHP (a missing <?php is added)."""
+    if not shutil.which("php"):
+        return
+    for number, match in enumerate(PHP_BLOCK.finditer(text), 1):
+        code = match.group(1)
+        source = code if code.lstrip().startswith("<?php") else "<?php\n" + code
+        result = subprocess.run(["php", "-l"], input=source, capture_output=True, text=True)
+        if result.returncode:
+            detail = (result.stdout + result.stderr).strip().splitlines()
+            report.error(rel(path), "```php block %d is not valid PHP: %s" % (number, (detail or ["?"])[0][:160]))
+
+
 def scan_text_files(root: Path, report: Report):
     for path in lib.iter_files(root):
         if path.suffix not in TEXT_EXT or ".git" in path.parts:
@@ -267,11 +284,13 @@ def validate_skill(skill_dir: Path, version: str, report: Report, names: dict):
         report.error(where, "SKILL.md is about %d tokens (max %d; heuristic chars/4)" % (tokens, MAX_TOKENS))
     check_markdown(skill["path"], skill["text"], report)
     check_links(skill_dir, skill["path"], skill["body"], report)
+    check_php_blocks(skill["path"], skill["text"], report)
     for path in lib.iter_files(skill_dir):
         if path.suffix == ".md" and path != skill["path"]:
             text = path.read_text(encoding="utf-8")
             check_markdown(path, text, report)
             check_links(skill_dir, path, text, report)
+            check_php_blocks(path, text, report)
         if path.suffix in SCRIPT_EXT:
             check_script(path, report)
     for sub in ("scripts", "references", "assets"):

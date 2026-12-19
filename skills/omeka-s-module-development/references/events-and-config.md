@@ -29,10 +29,13 @@ Module-specific settings defaults are conventionally stored under a key named af
 ## Doctrine entities
 
 ```php
-'entity_manager' => [
-    'mapping_classes_paths' => [dirname(__DIR__) . '/src/Entity'],
-    'proxy_paths' => [dirname(__DIR__) . '/data/doctrine-proxies'],
-],
+// config/module.config.php
+return [
+    'entity_manager' => [
+        'mapping_classes_paths' => [dirname(__DIR__) . '/src/Entity'],
+        'proxy_paths' => [dirname(__DIR__) . '/data/doctrine-proxies'],
+    ],
+];
 ```
 
 Core 4.2 and 4.3 require `doctrine/orm ^2.11` and `doctrine/dbal ^2.13` (core `composer.json`). Create tables in `install()`; the schema is not generated automatically.

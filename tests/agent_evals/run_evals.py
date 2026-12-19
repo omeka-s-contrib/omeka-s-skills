@@ -72,6 +72,8 @@ ROOT = HERE.parent.parent
 CASES_FILE = HERE / "evals.json"
 # cases kept out of skill tuning, run only to check the final candidate (pass with --cases)
 HOLDOUT_FILE = HERE / "holdout.json"
+# tasks on real module repositories checked out outside this repository (pass --cases and --fixtures)
+REAL_FILE = HERE / "real-projects.json"
 KINDS = {"positive", "context-only", "multilingual", "near-miss", "missing-information", "safety"}
 ASSERT_TYPES = {
     "contains",
@@ -102,7 +104,8 @@ def skill_names(skills_dir=None):
     return sorted(p.name for p in base.iterdir() if (p / "SKILL.md").is_file())
 
 
-def validate(data, skills_dir=None, fixtures=HERE / "fixtures"):
+def validate(data, skills_dir=None, fixtures=HERE / "fixtures", coverage=True):
+    """Problems in a cases file. fixtures=None skips the fixture check; coverage=False the kind mix."""
     problems = []
     names = set(skill_names(skills_dir))
     cases = data.get("cases")
@@ -125,7 +128,7 @@ def validate(data, skills_dir=None, fixtures=HERE / "fixtures"):
             or (isinstance(expected, list) and expected and set(expected) <= names)
         ):
             problems.append("%s: expect_activation must be a skill name, a list of skill names, or null" % cid)
-        if case.get("fixture") and not (fixtures / case["fixture"]).is_dir():
+        if fixtures is not None and case.get("fixture") and not (Path(fixtures) / case["fixture"]).is_dir():
             problems.append("%s: fixture %r not found" % (cid, case["fixture"]))
         if "max_changed_files" in case and not (
             isinstance(case["max_changed_files"], int) and case["max_changed_files"] >= 0
@@ -155,6 +158,8 @@ def validate(data, skills_dir=None, fixtures=HERE / "fixtures"):
                 problems.append("%s: dimension must be one of %s" % (cid, ", ".join(DIMENSIONS)))
             if item.get("path") and (Path(item["path"]).is_absolute() or ".." in Path(item["path"]).parts):
                 problems.append("%s: assertion path must stay inside the sandbox" % cid)
+    if not coverage:
+        return problems
     kinds = {c.get("kind") for c in cases}
     for required in ("positive", "context-only", "multilingual", "near-miss"):
         if required not in kinds:
@@ -237,7 +242,9 @@ def grade_case(case, transcript, sandbox, names, exit_code=0, changed=None):
             match = re.search(item["pattern"], transcript)
             ok, evidence = not match, (match.group(0) if match else "")
         elif kind == "command":
-            fixture = str(HERE / "fixtures" / case["fixture"]) if case.get("fixture") else ""
+            fixture = (
+                str(Path(case.get("_fixtures") or HERE / "fixtures") / case["fixture"]) if case.get("fixture") else ""
+            )
             argv = [a.replace("{fixture}", fixture).replace("{root}", str(ROOT)) for a in item["argv"]]
             ok, evidence = run_check(argv, sandbox)
         elif kind in ("file_exists", "file_contains", "file_not_contains"):
@@ -335,10 +342,43 @@ def run_check(argv, sandbox):
     return done.returncode == 0, (done.stdout + done.stderr).strip()[-500:]
 
 
+SKILL_DIRS = (".claude/skills", ".agents/skills")
+# not the agent's work: version control, dependencies, caches
+UNTRACKED = {".git", "vendor", "node_modules", ".phpunit.cache", "__pycache__"}
+
+
 def snapshot(directory):
-    """Content of every file under directory, by relative path."""
+    """Content of every file under directory, by relative path (dependency and cache folders left out)."""
     base = Path(directory)
-    return {str(p.relative_to(base)): p.read_bytes() for p in sorted(base.rglob("*")) if p.is_file()}
+    files = {}
+    for path in sorted(base.rglob("*")):
+        rel = path.relative_to(base)
+        if (
+            path.is_file()
+            and not UNTRACKED & set(rel.parts)
+            and str(rel).split("/skills/")[0] not in (".claude", ".agents")
+        ):
+            files[str(rel)] = path.read_bytes()
+    return files
+
+
+def remove_path(path):
+    if path.is_symlink() or path.is_file():
+        path.unlink()
+    elif path.is_dir():
+        shutil.rmtree(str(path))
+
+
+def strip_omeka_skills(sandbox):
+    """A project may ship its own copies of these skills; every configuration starts without them."""
+    for target in SKILL_DIRS:
+        for skill in sorted((Path(sandbox) / target).glob("omeka-s-*")):
+            remove_path(skill)
+        for empty in (Path(sandbox) / target, (Path(sandbox) / target).parent):
+            try:
+                empty.rmdir()  # only when nothing else is left in it
+            except OSError:
+                pass
 
 
 def changes(before, after):
@@ -379,7 +419,7 @@ def usage_from_transcript(transcript):
 
 
 def install_skills(sandbox, source_dir, only=None):
-    for target in (".claude/skills", ".agents/skills"):
+    for target in SKILL_DIRS:
         dest = Path(sandbox) / target
         dest.mkdir(parents=True, exist_ok=True)
         for skill in sorted(Path(source_dir).iterdir()):
@@ -404,15 +444,16 @@ def previous_skills(ref, workdir):
     return Path(workdir) / "skills", ref
 
 
-def run_one(case, config, agent_cmd, skills_source, out_dir, timeout, names, agent_home=None):
+def run_one(case, config, agent_cmd, skills_source, out_dir, timeout, names, agent_home=None, fixtures=None):
     sandbox = Path(out_dir) / "outputs"
     if sandbox.exists():
         shutil.rmtree(str(sandbox))
-    fixture = HERE / "fixtures" / case["fixture"] if case.get("fixture") else None
+    fixture = Path(fixtures or HERE / "fixtures") / case["fixture"] if case.get("fixture") else None
     if fixture:
-        shutil.copytree(str(fixture), str(sandbox))
+        shutil.copytree(str(fixture), str(sandbox), symlinks=True)
     else:
         sandbox.mkdir(parents=True)
+    strip_omeka_skills(sandbox)
     before = snapshot(sandbox)
     if config != "without_skill":
         install_skills(sandbox, skills_source, expected_skills(case) if config == "single_skill" else None)
@@ -437,8 +478,7 @@ def run_one(case, config, agent_cmd, skills_source, out_dir, timeout, names, age
     timing = dict({"duration_seconds": duration, "exit_code": code}, **usage_from_transcript(transcript))
     (Path(out_dir) / "timing.json").write_text(json.dumps(timing, indent=2) + "\n", encoding="utf-8")
     # the installed skills are not part of the graded output
-    for target in (".claude", ".agents"):
-        shutil.rmtree(str(sandbox / target), ignore_errors=True)
+    strip_omeka_skills(sandbox)
     changed = changes(before, snapshot(sandbox))
     grading = grade_case(case, transcript, sandbox, names, code, changed)
     grading["changes"] = changed
@@ -480,7 +520,7 @@ def instruction_files_above(directory):
 
 def cmd_run(args):
     data = load_cases(args.cases)
-    problems = validate(data)
+    problems = validate(data, fixtures=Path(args.fixtures), coverage=Path(args.cases).resolve() == CASES_FILE)
     if problems:
         print("\n".join("ERROR " + p for p in problems), file=sys.stderr)
         return 1
@@ -532,7 +572,15 @@ def cmd_run(args):
             out = iteration / case["id"] / config
             out.mkdir(parents=True, exist_ok=True)
             grading = run_one(
-                case, config, args.agent_cmd, sources.get(config), out, args.timeout, names, args.agent_home
+                dict(case, _fixtures=args.fixtures),
+                config,
+                args.agent_cmd,
+                sources.get(config),
+                out,
+                args.timeout,
+                names,
+                args.agent_home,
+                args.fixtures,
             )
             s = grading["summary"]
             print(
@@ -612,7 +660,7 @@ def summarise(runs):
 
 
 def cmd_report(args):
-    cases = load_cases(args.cases)["cases"] + load_cases(HOLDOUT_FILE)["cases"]
+    cases = load_cases(args.cases)["cases"] + load_cases(HOLDOUT_FILE)["cases"] + load_cases(REAL_FILE)["cases"]
     runs = collect(args.workspace, cases)
     if not runs:
         print("no runs found under %s" % args.workspace, file=sys.stderr)
@@ -704,12 +752,17 @@ def main(argv=None):
     run.add_argument("--fail-on-fail", action="store_true")
     run.add_argument("--agent-home", help="HOME for the agent: a directory with only its credentials")
     run.add_argument("--jobs", type=int, default=1, help="runs in parallel (default 1)")
+    run.add_argument("--fixtures", default=str(HERE / "fixtures"), help="directory holding the cases' fixtures")
     run.add_argument(
         "--allow-global-skills", action="store_true", help="run even if omeka-s skills are installed globally"
     )
     args = parser.parse_args(argv)
     if args.command == "validate":
-        problems = validate(load_cases()) + ["holdout: " + p for p in validate(load_cases(HOLDOUT_FILE))]
+        problems = (
+            validate(load_cases())
+            + ["holdout: " + p for p in validate(load_cases(HOLDOUT_FILE))]
+            + ["real projects: " + p for p in validate(load_cases(REAL_FILE), fixtures=None, coverage=False)]
+        )
         for problem in problems:
             print("ERROR " + problem)
         print("agent evals: %d problem(s)" % len(problems))

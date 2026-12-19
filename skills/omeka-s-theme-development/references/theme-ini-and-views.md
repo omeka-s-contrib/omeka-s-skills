@@ -24,11 +24,12 @@ Check `ls application/view/omeka/site` in the targeted core tree; directory name
 ## Layout essentials (from the default theme)
 
 ```php
+<?php
+// view/layout/layout.phtml (excerpt)
 $this->headLink()->prependStylesheet($this->assetUrl('css/style.css'));
 $this->headScript()->prependFile($this->assetUrl('js/default.js'));
-...
+?>
 <?php echo $this->headLink(); ?> <?php echo $this->headScript(); ?>
-...
 <div id="content" role="main"><?php echo $this->content; ?></div>
 ```
 

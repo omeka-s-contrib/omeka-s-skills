@@ -11,7 +11,7 @@ These skills provide AI coding agents with practical, reusable knowledge for dev
 
 Built on the open [Agent Skills](https://agentskills.io/) specification, they are designed to work across compatible AI agents without requiring a particular vendor or model.
 
-> **Independent project.** This is a community initiative. It is not an official Omeka product and is not endorsed by the Omeka project or its maintainers. This is an early release (`v0.x`): expect corrections as the skills meet real projects.
+> **Independent project.** This is a community initiative. It is not an official Omeka product and is not endorsed by the Omeka project or its maintainers.
 
 ## Quick installation
 
@@ -48,7 +48,7 @@ npx skills add omeka-s-contrib/omeka-s-skills -a codex
 npx skills add omeka-s-contrib/omeka-s-skills --skill omeka-s-blueprints --skill omeka-s-cli -a cursor -y
 ```
 
-Pin a release instead of the default branch: `npx skills add omeka-s-contrib/omeka-s-skills@v0.1.0`.
+Pin a release instead of the default branch: `npx skills add omeka-s-contrib/omeka-s-skills@v1.0.0`.
 
 ## Available skills
 
@@ -95,7 +95,7 @@ The skills are plain `SKILL.md` folders with no vendor-specific syntax, so any c
 | --- | --- | --- |
 | Every skill passes the reference validator (`skills-ref validate`) | CI, on every push | Tested |
 | `npx skills` (v1.11.0) lists all skills and installs them project-locally and globally (`-g`) for `claude-code`, `codex`, `cursor`, `github-copilot`, `gemini-cli`, and from a published release tag | CI `install-local` and `install-release` jobs | Tested (file layout only) |
-| A given agent activates the right skill and follows it | Not part of regular CI. Optional real-agent scenarios in `tests/agent_evals/` | **Not verified by CI**; results depend on your agent and model |
+| A given agent activates the right skill and follows it | Not part of regular CI. Opt-in real-agent evaluations in `tests/agent_evals/` were run with Claude Code and Codex for 1.0.0 ([results](docs/evaluation.md)) | **Measured for two agents, not verified by CI**; results depend on your agent and model |
 | Helper scripts run on Python 3.9, 3.12 and 3.13 | CI | Tested. Python 3.8 was checked once locally and is the stated minimum; it is not in CI |
 | Node.js for the Skills CLI | Node 22 in CI | Tested; the CLI states 22.20+ |
 
@@ -116,6 +116,22 @@ Limitations to be aware of:
 - Where a skill references third-party tools (Omeka-S-Cli, the Playground, a container image) it says so. Those tools change faster than Omeka S core; confirm options with `--help` on your installed version.
 - Skills describe the Omeka S 4.x line (verified against 4.3.0, with 4.2.x differences noted) and **not Omeka Classic**. Check your target version first: the `omeka-s-router` skill shows how.
 - Structural validation in CI (`make check`) does not prove technical accuracy or agent performance.
+
+## Versioning and stability
+
+Releases follow [Semantic Versioning](https://semver.org/). From 1.0.0 the **public contract** is:
+
+- **Skill names**: the 13 directory and `name` values listed above. A skill is not renamed or removed within a major version.
+- **Installation paths and mechanisms**: `skills/<name>/` in this repository (what `npx skills add omeka-s-contrib/omeka-s-skills[@vX.Y.Z]` and manual copies use), and the release archives (`<skill>-<version>.zip` with the skill as its top-level folder, `omeka-s-skills-<version>.zip`, `SHA256SUMS`).
+- **Helper scripts**: each `skills/*/scripts/*.py` path, its documented arguments and options, exit codes, and machine-readable output (`--json`, `--envelope`). Text output meant for people may change.
+
+| Change | Version |
+| --- | --- |
+| Compatible corrections, upstream re-verification, maintenance | PATCH |
+| Backward-compatible improvements: new skills, new script options or JSON fields, broader guidance | MINOR |
+| Renaming or removing a skill, a script or a documented option; changing an exit code or the meaning of a JSON field; changing the archive layout | MAJOR |
+
+Not part of the contract: the wording of `SKILL.md` and references, examples, which upstream versions the guidance targets (it follows Omeka S, Omeka-S-Cli and the other tools as they release), and repository tooling under `scripts/` and `tests/`. Skills guide agents; they do not make an agent's behaviour deterministic, and no compatibility with every agent is promised beyond the tested matrix below.
 
 ## Updating and removing
 

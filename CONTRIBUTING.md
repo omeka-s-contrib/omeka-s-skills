@@ -52,7 +52,7 @@ Prefer fewer, excellent skills to many shallow ones. Unfinished ideas go in [doc
 
 - Upstream changes arrive as a maintenance issue from the scheduled workflow. Review the linked diffs, update affected skills in a pull request, then record the review with `python3 scripts/upstream_check.py mark-reviewed <id>`.
 - Never push technical guidance straight to `main`.
-- Releases follow semantic versioning (see AGENTS.md). Breaking changes (renaming or removing a skill, changing a script's interface) need a major or, before 1.0, a minor bump and a changelog note.
+- Releases follow semantic versioning; the public contract is in the README ("Versioning and stability"). Breaking it (renaming or removing a skill, changing a script's documented interface or the archive layout) needs a major version and a changelog note.
 
 ## What `make check` verifies (and does not)
 

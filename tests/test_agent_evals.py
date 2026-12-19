@@ -205,6 +205,18 @@ class GradingTests(TempDirTestCase):
         self.assertEqual([r["passed"] for r in grading["assertion_results"]], [False, True, True, False, True])
         self.assertEqual(ev.agent_text("plain text"), "plain text")
 
+    def test_project_copies_of_the_skills_are_stripped_and_its_own_skills_kept(self):
+        self.write("p/.agents/skills/omeka-s-cli/SKILL.md", "old copy")
+        self.write("p/.agents/skills/project-only/SKILL.md", "kept")
+        self.write("p/.git/index", "x")
+        (self.tmp / "p/.claude/skills").mkdir(parents=True)
+        (self.tmp / "p/.claude/skills/omeka-s-cli").symlink_to("../../.agents/skills/omeka-s-cli")
+        ev.strip_omeka_skills(self.tmp / "p")
+        self.assertFalse((self.tmp / "p/.agents/skills/omeka-s-cli").exists())
+        self.assertFalse((self.tmp / "p/.claude").exists())
+        self.assertTrue((self.tmp / "p/.agents/skills/project-only/SKILL.md").is_file())
+        self.assertEqual(ev.snapshot(self.tmp / "p"), {})
+
     def test_skill_name_matching_is_exact(self):
         self.assertEqual(
             ev.activated_skills("skills/omeka-s-cli-extension/SKILL.md", ["omeka-s-cli", "omeka-s-cli-extension"]),
