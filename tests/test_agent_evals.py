@@ -278,6 +278,16 @@ class RunTests(TempDirTestCase):
         ]
         return subprocess.run(argv, capture_output=True, text=True, env=env)
 
+    def test_timeout_keeps_partial_transcript(self):
+        agent = self.write("slow_agent.py", "import sys, time\nprint('partial output', flush=True)\ntime.sleep(30)\n")
+        sandbox_parent = self.tmp / "out"
+        case = {"id": "t", "prompt": "p", "expect_activation": None, "assertions": []}
+        grading = ev.run_one(
+            case, "without_skill", "%s %s" % (sys.executable, agent), ROOT / "skills", sandbox_parent, 2, []
+        )
+        self.assertEqual(grading["outcome"], "FAIL")
+        self.assertIn("partial output", (sandbox_parent / "transcript.txt").read_text())
+
     def test_with_and_without_skill(self):
         result = self.run_cli("--case", "context-only-module-no-keywords", "--case", "near-miss-wordpress")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

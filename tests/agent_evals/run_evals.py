@@ -502,7 +502,10 @@ def run_one(case, config, agent_cmd, skills_source, out_dir, timeout, names, age
         )
         transcript, code = done.stdout + "\n" + done.stderr, done.returncode
     except subprocess.TimeoutExpired as error:
-        transcript, code = "TIMEOUT\n%s" % ((error.stdout or b"") if isinstance(error.stdout, str) else ""), 124
+        partial = error.stdout or ""  # bytes even with text=True
+        if isinstance(partial, bytes):
+            partial = partial.decode("utf-8", "replace")
+        transcript, code = partial + "\nTIMEOUT", 124
     duration = round(time.time() - start, 2)
     (Path(out_dir) / "transcript.txt").write_text(transcript, encoding="utf-8")
     timing = dict({"duration_seconds": duration, "exit_code": code}, **usage_from_transcript(transcript))

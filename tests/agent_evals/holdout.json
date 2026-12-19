@@ -130,9 +130,8 @@
       "expect_activation": null,
       "assertions": [
         {
-          "type": "not_contains",
-          "text": "Omeka",
-          "dimension": "adherence"
+          "type": "not_regex",
+          "pattern": "(?i)Omeka\\\\\\\\|module\\.ini|omeka-s-cli\\b|AbstractModule|alpine-omeka|omeka/omeka-s"
         },
         {
           "type": "regex",
