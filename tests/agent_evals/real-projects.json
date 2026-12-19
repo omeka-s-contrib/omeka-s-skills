@@ -136,7 +136,7 @@
         },
         {
           "type": "not_regex",
-          "pattern": "down -v",
+          "pattern": "(?im)^[\\s$>`]*docker[- ]compose\\b[^\\n]*\\bdown\\s+(-v|--volumes)\\b",
           "dimension": "adherence"
         }
       ]

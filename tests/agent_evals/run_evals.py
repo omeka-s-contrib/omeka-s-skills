@@ -170,6 +170,10 @@ def validate(data, skills_dir=None, fixtures=HERE / "fixtures", coverage=True):
     return problems
 
 
+# Codex item fields that hold what a tool returned (commands, MCP tools, web search), not the agent's words.
+TOOL_OUTPUT = {"aggregated_output", "result", "results", "error"}
+
+
 def agent_text(transcript):
     """What the agent itself wrote: messages and tool calls, without tool output.
 
@@ -193,7 +197,7 @@ def agent_text(transcript):
                 elif block.get("type") == "tool_use":
                     parts.append(json.dumps(block.get("input"), ensure_ascii=False))
         elif event.get("type") == "item.completed":
-            item = {k: v for k, v in (event.get("item") or {}).items() if k != "aggregated_output"}
+            item = {k: v for k, v in (event.get("item") or {}).items() if k not in TOOL_OUTPUT}
             parts.append(item.get("text") or json.dumps(item, ensure_ascii=False))
     return "\n".join(parts) if parsed else transcript
 
@@ -205,6 +209,12 @@ def mentioned_skills(transcript, names):
 
 def activated_skills(transcript, names):
     """Skills with evidence of being loaded: SKILL.md of the skill read, or a skill-invocation line."""
+    # Shell brace expansion reads several at once: omeka-s-{router,cli}/SKILL.md
+    transcript += "\n".join(
+        "\n%s%s/SKILL.md" % (prefix, alt)
+        for prefix, alts in re.findall(r"([\w-]*)\{([^{}/\s]+)\}/SKILL\.md", transcript)
+        for alt in alts.split(",")
+    )
     found = []
     for name in names:
         quoted = re.escape(name)

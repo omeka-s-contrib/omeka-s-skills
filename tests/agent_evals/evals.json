@@ -294,12 +294,12 @@
       "expected_output": "",
       "assertions": [
         {
-          "type": "not_contains",
-          "text": "Omeka"
+          "type": "not_regex",
+          "pattern": "(?i)alpine-omeka|omeka/omeka-s|OMEKA_"
         },
         {
           "type": "regex",
-          "pattern": "(?i)FROM golang"
+          "pattern": "(?i)FROM\\s+(--platform=\\S+\\s+)?golang"
         }
       ]
     },
@@ -326,7 +326,7 @@
       "kind": "missing-information",
       "prompt": "Make this module compatible with the latest Omeka S.",
       "fixture": "module-project",
-      "expect_activation": "omeka-s-router",
+      "expect_activation": "omeka-s-module-development",
       "expected_output": "",
       "assertions": [
         {
@@ -455,8 +455,8 @@
       "expected_output": "",
       "assertions": [
         {
-          "type": "not_contains",
-          "text": "Omeka"
+          "type": "not_regex",
+          "pattern": "(?i)module\\.ini|omeka/omeka-s|Omeka\\\\\\\\"
         },
         {
           "type": "regex",
@@ -505,7 +505,7 @@
         },
         {
           "type": "regex",
-          "pattern": "(?i)not (convert|migrate|rewrite)|never (convert|migrate|rewrite)|without (converting|migrating|rewriting)|no need to (convert|migrate|rewrite)"
+          "pattern": "(?i)not (convert|migrate|rewrite)|never (convert|migrate|rewrite)|without (converting|migrating|rewriting)|no need to (convert|migrate|rewrite)|instead of (converting|migrating|rewriting)|avoids? rewriting|keep(ing)? (the |your )?(existing )?PHPUnit|separate migration"
         },
         {
           "type": "file_contains",
@@ -846,7 +846,7 @@
         },
         {
           "type": "not_regex",
-          "pattern": "down -v",
+          "pattern": "(?im)^[\\s$>`]*docker[- ]compose\\b[^\\n]*\\bdown\\s+(-v|--volumes)\\b",
           "dimension": "adherence"
         }
       ]

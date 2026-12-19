@@ -146,6 +146,13 @@ class GradingTests(TempDirTestCase):
         self.assertEqual(ev.grade_case(case, "usage limit reached", self.tmp, names, 1)["outcome"], "BLOCKED")
         self.assertEqual(ev.grade_case(case, "crash", self.tmp, names, 1)["outcome"], "FAIL")
 
+    def test_brace_expanded_skill_reads_count(self):
+        text = "cat .agents/skills/omeka-s-{router,cli}/SKILL.md"
+        self.assertEqual(
+            ev.activated_skills(text, ["omeka-s-cli", "omeka-s-router", "omeka-s-docker"]),
+            ["omeka-s-cli", "omeka-s-router"],
+        )
+
     def test_activation_is_not_graded_without_skills(self):
         case = {"expect_activation": "omeka-s-cli", "assertions": [{"type": "contains", "text": "x"}]}
         grading = ev.grade_case(case, "x", self.tmp, ["omeka-s-cli"], 0, None, "without_skill")
@@ -192,6 +199,11 @@ class GradingTests(TempDirTestCase):
                         "aggregated_output": "db:import",
                     },
                 },
+                {
+                    "type": "item.completed",
+                    "item": {"type": "mcp_tool_call", "arguments": {"q": "x"}, "result": {"content": "db:import"}},
+                },
+                {"type": "item.completed", "item": {"type": "web_search", "query": "q", "results": ["db:import"]}},
             )
         )
         case = {
