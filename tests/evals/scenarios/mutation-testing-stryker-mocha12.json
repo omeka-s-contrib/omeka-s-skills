@@ -1,0 +1,16 @@
+{
+  "id": "mutation-testing-stryker-mocha12",
+  "category": "mutation-testing",
+  "prompt": "StrykerJS on my Omeka S module's front-end tests says 'Cannot find TestRunner plugin \"mocha\"'. We use Mocha 12. What is wrong?",
+  "expect_skill": "omeka-s-mutation-testing",
+  "must_mention": [
+    {
+      "skill": "omeka-s-mutation-testing",
+      "text": "10.2.0"
+    },
+    {
+      "skill": "omeka-s-mutation-testing",
+      "text": "--logLevel debug"
+    }
+  ]
+}
