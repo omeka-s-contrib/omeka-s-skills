@@ -55,12 +55,12 @@ Facts from core (`Omeka\Permissions\Acl`, `Omeka\Service\AclFactory`, `Omeka\Mvc
 
 - Use core's upload pipeline (`Omeka\File\Uploader`, media ingesters) rather than moving files yourself; it applies the file validators and the allowed extension/media-type lists in settings.
 - Never trust client-provided file names or MIME types; do not write uploads into web-served paths with executable extensions.
-- Fetching remote URLs (ingesters, importers): validate scheme and host; avoid following redirects to internal addresses (SSRF).
+- Fetching remote URLs (ingesters, importers): validate scheme and host; avoid following redirects to internal addresses (SSRF). From Omeka S 4.3.0, get the non-shared `Omeka\HttpClientNoPrivate` service instead of `Omeka\HttpClient` for URLs from users or remote data: it refuses requests to private and reserved IP ranges (core uses it for the URL downloader, IIIF and oEmbed ingesters, and the RDF vocabulary importer). On 4.2.x it does not exist; check the version before relying on it.
 
 ## 7. Secrets and configuration
 
 - `config/database.ini` and `config/local.config.php` hold credentials: not in version control, not world-readable, not served by the web server.
-- API keys (`key_identity`/`key_credential`) are passwords: keep them out of repositories, logs and URLs shared with others; revoke when done.
+- API keys (`key_identity`/`key_credential`) are passwords: keep them out of repositories, logs and URLs shared with others; revoke when done. On 4.3.0+ send them in an `Authorization: Basic` header rather than the query string, so they stay out of access logs.
 - Production: HTTPS, strong admin passwords, no default `admin@example.com`/`admin` account (set credentials at install), `files/` writable only as needed, PHP `display_errors` off, regular core and module updates, backups, non-privileged service user.
 - Do not store secrets in Blueprints used outside demos.
 

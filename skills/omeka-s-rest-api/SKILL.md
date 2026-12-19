@@ -1,6 +1,6 @@
 ---
 name: omeka-s-rest-api
-description: Query and change Omeka S content over its REST API and JSON-LD output, including /api/items, /api/item_sets, /api/media, authenticating with key_identity and key_credential, property searches, pagination, creating or updating records, uploading media, reading JSON-LD. Use when writing scripts, harvesters or integrations that call an Omeka S instance over HTTP. Not for PHP code inside a module (use the API manager) or Omeka Classic.
+description: Query and change Omeka S content over its REST API and JSON-LD output, including /api/items, /api/item_sets, /api/media, authenticating with key_identity and key_credential or HTTP Basic auth, property searches, pagination, creating or updating records, uploading media, reading JSON-LD. Use when writing scripts, harvesters or integrations that call an Omeka S instance over HTTP. Not for PHP code inside a module (use the API manager) or Omeka Classic.
 license: MIT (complete terms in LICENSE.txt)
 compatibility: Python 3.8+ (standard library) for the optional read-only helper script; network access to the Omeka S instance.
 metadata:
@@ -25,11 +25,19 @@ Scripts, integrations, migrations, harvesters, or debugging what the API returns
 
 ## 2. Authentication
 
-Pass the user's API key as query parameters (this is what core's `MvcListeners::authenticateApiKey` reads):
+Core's `MvcListeners::authenticateApiKey` reads the user's API key from two places:
+
+- **Omeka S 4.3.0 and newer:** an `Authorization: Basic` header, with the key identity as the user name and the key credential as the password. Core's comment calls this the recommended way: the key stays out of URLs and server logs.
+- **Every 4.x version:** the `key_identity` and `key_credential` query parameters. When either is present they win and the header is ignored; core never mixes the two sources.
 
 ```bash
+# 4.3.0+: header
+curl -s -u "$OMEKA_KEY_IDENTITY:$OMEKA_KEY_CREDENTIAL" "$OMEKA_URL/api/items"
+# any 4.x: query parameters
 curl -s "$OMEKA_URL/api/items?key_identity=$OMEKA_KEY_IDENTITY&key_credential=$OMEKA_KEY_CREDENTIAL"
 ```
+
+Check the version before choosing: on 4.2.x and older the header is ignored and the request runs anonymously, without an error, so private records are silently missing. Behind a proxy or PHP-FPM setup that does not pass `Authorization` on to PHP (`PHP_AUTH_USER`), the header is lost the same way: compare an authenticated count with an anonymous one.
 
 Keys are created per user (admin UI user edit page → API keys, or `omeka-s-cli user:create-api-key`). Keys act with the user's role; use the least-privileged user that can do the job. Query-string credentials appear in server logs: use HTTPS and a dedicated key you can revoke.
 
@@ -44,7 +52,7 @@ GET /api/items?item_set_id=5&site_id=1&resource_class_id=40
 GET /api/items?property[0][property]=dcterms:identifier&property[0][type]=eq&property[0][text]=obj-1
 ```
 
-Verified in 4.2.1 core (`AbstractEntityAdapter`, `AbstractResourceEntityAdapter`, `ApiController`):
+Verified in 4.2.1 and 4.3.0 core (`AbstractEntityAdapter`, `AbstractResourceEntityAdapter`, `ApiController`):
 
 - Paging: `page` + `per_page` (default per_page is the installation's global "results per page" setting), or `limit` + `offset`. Responses carry a `Link` header (`first`, `prev`, `next`, `last`) and an `Omeka-S-Total-Results` header.
 - Sorting: `sort_by` (a sortable field of that resource, a property term for resources, or `random`) and `sort_order` (`asc`/`desc`; anything else becomes `ASC`; it only matters when `sort_by` is set). The REST API sorts by `id` when `sort_by` is omitted.

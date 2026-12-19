@@ -120,7 +120,7 @@ Full sequence:
 omeka-s-cli core:status --is-ready                                # start from a ready instance
 omeka-s-cli db:export ~/backups/omeka-"$(date +%F)".sql.gz        # database
 tar -czf ~/backups/omeka-files-"$(date +%F)".tar.gz -C /var/www/omeka-s files
-omeka-s-cli core:update --migrate                                 # or: core:update 4.2.1 --migrate
+omeka-s-cli core:update --migrate                                 # or: core:update 4.3.0 --migrate
 omeka-s-cli core:status --is-ready && omeka-s-cli core:version --installed
 omeka-s-cli module:list --outdated                                # then module:update ... --upgrade --dry-run
 ```

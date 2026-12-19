@@ -12,6 +12,13 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - Omeka-S-Cli 1.0.1: `db:clear` (empties the database over PDO, no client tools) in `omeka-s-cli` and as the way to reset an instance before a core-phase deploy in `omeka-s-blueprints` (the core phase's `--force` reset is deprecated); `core:status --is-installed` exits 255 when the database can't be reached, so provisioning scripts install only on exit 1; `db:*` refuse a non-MySQL driver. `omeka-s-docker`: the image's SQLite-mode `OMEKA_BLUEPRINT` failure was the CLI check fixed in 1.0.1. All verified in disposable containers (MySQL and SQLite mode).
 - `omeka-s-router`: `db:import` and `db:clear` listed with the destructive commands.
 - Upstream tracking for the Omeka-S-Cli database and update sources; two keyword-proxy scenarios and two real-agent evaluation cases for backup, restore and core update.
+- Skills re-verified against Omeka S 4.3.0, Omeka-S-Cli 1.0.1 and the `erseco/alpine-omeka-s` v4.3.0 image, from the upstream diffs (`v4.2.1...v4.3.0`, `v0.22.0...v1.0.1`) and by running the 1.0.1 PHAR and the 4.3 image.
+- `omeka-s-rest-api`: Omeka S 4.3.0 accepts the API key in an `Authorization: Basic` header (identity as user, credential as password); query parameters still work on every 4.x and take priority. On 4.2.x the header is silently ignored.
+- `omeka-s-security`: the new `Omeka\HttpClientNoPrivate` service (4.3.0) for fetching URLs from untrusted sources, and header-based API keys.
+- `omeka-s-module-development`: what changed for modules in 4.3.0 (PHP >= 8.2, `Psr\Container` in factories, new services, view helpers and the `captchas` config key, ACL changes, `assets.use_externals` off by default) and DBAL 3-proof query methods. The event names are unchanged.
+- PHP floor and CI matrix for 4.3 (PHP 8.2 to 8.6) in `omeka-s-router`, `omeka-s-testing` and `omeka-s-docker`.
+- `omeka-s-docker`: image tags `latest`/`4.3`, the bundled CLI 1.0.1 (the SQLite `OMEKA_BLUEPRINT` failure is gone from the image), the new blueprint install flow and experimental SQLite.
+- Integration tests default to the 4.3 image and check header-based API keys and that the `db:*` commands exist with CLI 1.0+.
 
 ## [0.2.1] - 2026-12-10 - Mutation testing machine budget
 

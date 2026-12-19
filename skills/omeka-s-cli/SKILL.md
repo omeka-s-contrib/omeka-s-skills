@@ -87,7 +87,7 @@ Update core (back up first):
 
 ```bash
 omeka-s-cli db:export ~/backups/omeka-before-update.sql.gz   # plus a copy of files/
-omeka-s-cli core:update --migrate      # latest; pin with core:update 4.2.1 --migrate
+omeka-s-cli core:update --migrate      # latest; pin with core:update 4.3.0 --migrate
 omeka-s-cli core:status --is-ready && omeka-s-cli core:version --installed
 ```
 
@@ -116,7 +116,7 @@ Blueprints (declarative whole-instance setup): see `omeka-s-blueprints`. Vocabul
 - Prefer `--json` plus `jq` over parsing tables.
 - Destructive commands (`db:import`, `db:clear`, `db:export --force` over an existing file, `module:delete --force`, `user:delete`, `site:delete`, `core:update`, `blueprint:deploy --force`, `core:download --force`) need explicit user approval on anything that is not a throwaway instance. Run the `--dry-run` form first when one exists.
 - `core:update`, `db:import` and `db:clear` have no `--dry-run`: the backup taken before them is the safety net.
-- Pin versions (`core:download DIR 4.2.1`, `module:download name:1.2.3`) in reproducible scripts and CI.
+- Pin versions (`core:download DIR 4.3.0`, `module:download name:1.2.3`) in reproducible scripts and CI.
 - `module:download` checks compatibility with the installed Omeka S version; `--force` overrides it. Do not use `--force` just to silence an error: read the message.
 - Before `core:update`, `module:update --upgrade`, `db:import`, `db:clear` or `blueprint:deploy` on a real instance, take a `db:export` and a copy of `files/` (or confirm a recent backup exists).
 - Cache lives in `~/.cache/omeka-s-cli`; core file backups (`core:update --backup`) in `~/.omeka-s-cli/backups`.

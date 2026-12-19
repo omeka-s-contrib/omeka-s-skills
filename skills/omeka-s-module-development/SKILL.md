@@ -19,7 +19,7 @@ Any change to a directory that contains `config/module.ini` and `Module.php`: ne
 
 1. Read `config/module.ini`: `name`, `version`, `omeka_version_constraint`, `configurable`.
 2. Read `Module.php`, `config/module.config.php`, `composer.json` (PHP floor, dev tools) and the existing `test/` setup.
-3. Find the target Omeka S version (`omeka-s-cli core:version`, or core `application/Module.php`). Core 4.x needs PHP >= 8.1; a module may support older PHP only if its own `composer.json` says so. Match the module's existing PHP floor and code style rather than imposing one.
+3. Find the target Omeka S version (`omeka-s-cli core:version`, or core `application/Module.php`). Core 4.0 to 4.2 needs PHP >= 8.1 and core 4.3 needs PHP >= 8.2 (`composer.json`, `Omeka\Stdlib\Environment::PHP_MINIMUM_VERSION`); a module may support older PHP only if its own `composer.json` says so. Match the module's existing PHP floor and code style rather than imposing one.
 4. Look at a similar core class or an existing module before inventing a pattern. Core source is the ground truth: `application/src/Module/AbstractModule.php`, `application/config/module.config.php`.
 
 ## 2. Module anatomy

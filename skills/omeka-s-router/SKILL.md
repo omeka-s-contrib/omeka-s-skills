@@ -50,7 +50,7 @@ If the script is unavailable, look for these markers yourself:
 Never assume a version. Establish, in order:
 
 1. Target Omeka S version: `application/Module.php`, `omeka-s-cli core:version`, or the module's `omeka_version_constraint` in `config/module.ini` / `config/theme.ini`.
-2. PHP version: `php -v`, `composer.json` `require.php`, `config.platform.php`. Omeka S 4.x requires PHP 8.1 or newer (core `composer.json`).
+2. PHP version: `php -v`, `composer.json` `require.php`, `config.platform.php`. Omeka S 4.0 to 4.2 require PHP 8.1 or newer, 4.3 requires PHP 8.2 or newer (core `composer.json`).
 3. Tooling present: Composer, npm, Make, PHPUnit config, GitHub Actions.
 
 If the target version cannot be found, say so and state the version you are assuming. Do not apply 4.x-only features to a 3.x project (or the reverse) without checking.

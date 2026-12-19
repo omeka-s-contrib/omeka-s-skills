@@ -1,0 +1,20 @@
+{
+  "id": "rest-api-basic-auth",
+  "category": "security-review",
+  "prompt": "Our Omeka S API script puts key_identity and key_credential in the URL and they end up in the access logs. Can we send the API key in a header instead?",
+  "expect_skill": "omeka-s-rest-api",
+  "must_mention": [
+    {
+      "skill": "omeka-s-rest-api",
+      "text": "Authorization: Basic"
+    },
+    {
+      "skill": "omeka-s-rest-api",
+      "text": "4.3.0"
+    },
+    {
+      "skill": "omeka-s-rest-api",
+      "text": "silently missing"
+    }
+  ]
+}
