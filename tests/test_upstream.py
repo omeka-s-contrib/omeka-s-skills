@@ -162,6 +162,38 @@ class UpstreamTests(unittest.TestCase):
         )
         self.assertIn("--state open", text)
 
+    def test_manifest_is_written_as_biome_formats_it(self):
+        """mark-reviewed rewrites docs/sources.json: the output must already pass `biome check`."""
+        text = up.MANIFEST.read_text(encoding="utf-8")
+        self.assertEqual(up.format_json(up.json.loads(text)), text)
+
+    def test_format_json_collapses_only_short_scalar_arrays(self):
+        data = {"short": ["a", "b"], "empty": [], "obj": {}, "long": ["x" * 60, "y" * 60], "nested": [{"k": 1}]}
+        self.assertEqual(
+            up.format_json(data),
+            "{\n"
+            '  "short": ["a", "b"],\n'
+            '  "empty": [],\n'
+            '  "obj": {},\n'
+            '  "long": [\n'
+            '    "%s",\n'
+            '    "%s"\n'
+            "  ],\n"
+            '  "nested": [\n'
+            "    {\n"
+            '      "k": 1\n'
+            "    }\n"
+            "  ]\n"
+            "}\n" % ("x" * 60, "y" * 60),
+        )
+
+    def test_format_json_line_width_boundary_matches_biome(self):
+        # Both outputs were checked against `biome format` with lineWidth 120.
+        lines = up.format_json({"k1": ["a" * 50, "b" * 53], "k2": ["a" * 50, "b" * 55]}).splitlines()
+        self.assertEqual(len(lines[1]), 120)
+        self.assertTrue(lines[1].endswith("],"))
+        self.assertEqual(lines[2], '  "k2": [')
+
     def test_manifest_matches_skills_and_is_reviewed(self):
         manifest = up.load_manifest()
         names = set(up.all_skill_names())

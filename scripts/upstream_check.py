@@ -37,6 +37,45 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import skills_lib as lib  # noqa: E402
 
 MANIFEST = lib.REPO_ROOT / "docs" / "sources.json"
+LINE_WIDTH = 120  # biome.json formatter.lineWidth
+
+
+def format_json(data, indent=2):
+    """Serialise like the repository's Biome formatter, so a rewritten manifest passes `biome check`.
+
+    Objects are always expanded (Biome keeps an object expanded when it already is); an array of
+    scalars stays on one line when it fits within LINE_WIDTH, otherwise one item per line.
+    """
+
+    def scalar(value):
+        return json.dumps(value, ensure_ascii=False)
+
+    def render(value, level, prefix, suffix):
+        pad = " " * (indent * level)
+        if isinstance(value, dict):
+            if not value:
+                return [pad + prefix + "{}" + suffix]
+            lines = [pad + prefix + "{"]
+            items = list(value.items())
+            for i, (key, item) in enumerate(items):
+                lines += render(item, level + 1, scalar(key) + ": ", "," if i < len(items) - 1 else "")
+            return lines + [pad + "}" + suffix]
+        if isinstance(value, list):
+            if not value:
+                return [pad + prefix + "[]" + suffix]
+            if not any(isinstance(item, (dict, list)) for item in value):
+                flat = pad + prefix + "[" + ", ".join(scalar(item) for item in value) + "]" + suffix
+                if len(flat) <= LINE_WIDTH:
+                    return [flat]
+            lines = [pad + prefix + "["]
+            for i, item in enumerate(value):
+                lines += render(item, level + 1, "", "," if i < len(value) - 1 else "")
+            return lines + [pad + "]" + suffix]
+        return [pad + prefix + scalar(value) + suffix]
+
+    return "\n".join(render(data, 0, "", "")) + "\n"
+
+
 SOURCES_MD = lib.REPO_ROOT / "docs" / "sources.md"
 START, END = "<!-- sources:start -->", "<!-- sources:end -->"
 API = "https://api.github.com"
@@ -303,7 +342,7 @@ def cmd_mark(args):
                 return 2
             state["date"] = today
             source["reviewed"] = state
-    MANIFEST.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    MANIFEST.write_text(format_json(manifest), encoding="utf-8")
     print("Recorded reviewed state for: %s" % ", ".join(sorted(wanted)))
     return 0
 

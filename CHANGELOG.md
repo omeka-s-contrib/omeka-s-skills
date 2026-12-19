@@ -6,6 +6,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- `scripts/upstream_check.py mark-reviewed` writes `docs/sources.json` the way Biome formats it (objects expanded, arrays of scalars on one line when they fit in 120 columns), so `make check` passes without a separate `biome format` step. Checked against `biome format` output, including the 120/121-column boundary.
 - `omeka-s-mutation-testing`: StrykerJS 10.2.0 fixes `@stryker-mutator/mocha-runner` with Mocha 12 (reproduced: runner 10.1.1 fails with Mocha 12.0.3, 10.2.0 runs). `detect_mutation_setup.py` now reads the installed mocha-runner version and warns about Mocha 12 only with a runner older than 10.2.0 or none.
 - `omeka-s-playground`: the Playground now applies `assignNewItems` when it creates a site, and builds each Omeka version from its own SQLite branch of `ateeducacion/omeka-s`.
 - Skills CLI pinned to 1.11.0 in CI and `check_install.py` (project installs for claude-code and codex checked locally; the README commands and options all exist in 1.11.0).
