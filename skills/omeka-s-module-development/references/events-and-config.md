@@ -1,6 +1,6 @@
 # Module configuration keys, events, ACL
 
-Verified against Omeka S v4.2.1 core source (`application/config/module.config.php`, `application/src`). Re-check when targeting another version.
+Verified against Omeka S v4.2.1 core source (`application/config/module.config.php`, `application/src`) and re-checked against v4.3.0: the event names below are unchanged. Re-check when targeting another version.
 
 ## Top-level keys of `module.config.php`
 
@@ -22,6 +22,7 @@ Keys present in core's own `module.config.php` and used by modules:
 | `block_layouts`, `data_types`, `media_ingesters`, `media_renderers`, `file_renderers` | Extend page blocks, value data types, media handling |
 | `permissions.acl_resources` | Extra ACL resource ids (read by `Omeka\Service\AclFactory`) |
 | `js_translate_strings` | Strings exposed to JavaScript |
+| `captchas.factories` | 4.3.0+: CAPTCHA providers for `Omeka\CaptchaManager` (core registers `recaptcha_v2`, `recaptcha_v3`, `hcaptcha`, `turnstile`) |
 
 Module-specific settings defaults are conventionally stored under a key named after the module (for example `'MyModule' => ['settings' => [...]]`); this is a community convention, not an Omeka requirement.
 
@@ -34,7 +35,17 @@ Module-specific settings defaults are conventionally stored under a key named af
 ],
 ```
 
-Core 4.2 requires `doctrine/orm ^2.11` and `doctrine/dbal ^2.13` (core `composer.json`). Create tables in `install()`; the schema is not generated automatically.
+Core 4.2 and 4.3 require `doctrine/orm ^2.11` and `doctrine/dbal ^2.13` (core `composer.json`). Create tables in `install()`; the schema is not generated automatically.
+
+For raw SQL through `Omeka\Connection`, use the DBAL 2.13 methods that survive DBAL 3: `executeStatement()` for writes, `executeQuery()` and `fetchAssociative()` / `fetchAllAssociative()` for reads. Core 4.3.0 replaced its own `query()`, `fetch()` and `execute()` calls with these.
+
+## Changes in 4.3.0 that touch modules
+
+- PHP >= 8.2 (`composer.json` platform and `Environment::PHP_MINIMUM_VERSION`); the core CI matrix is 8.2 to 8.6.
+- Core factories now type-hint `Psr\Container\ContainerInterface`; no core file uses `Interop\Container\ContainerInterface` any more. The `Interop` name is now only an alias that laminas-servicemanager creates (core commit `a3865a1e`), so existing factories keep working; type-hint the PSR interface in new ones, as core does.
+- New services: `Omeka\HttpClientNoPrivate` (non-shared; refuses private and reserved IP ranges, for URLs from untrusted sources) and `Omeka\CaptchaManager`. New view helpers `formOmekaCaptcha` and `formRepeatable`; new form element `Omeka\Form\Element\Captcha`.
+- ACL: a new `can-assign-items` privilege on `Omeka\Entity\ItemSet`, allowed when the user owns the item set or it is open; `site_admin` can no longer update or delete resource classes and properties of vocabularies it does not own.
+- `assets.use_externals` now defaults to `false`: core serves jQuery and its fonts locally unless the installation turns externals on.
 
 ## Shared events
 
@@ -48,7 +59,7 @@ $sharedEventManager->attach(
 );
 ```
 
-Names found in 4.2.1 core:
+Names found in 4.2.1 core (the same set in 4.3.0):
 
 - **API** (`application/src`): `api.execute.pre`, `api.execute.post`, `api.search.query`, `api.search.query.finalize`, `api.find.query`, `api.find.post`, `api.hydrate.pre`, `api.hydrate.post`, `api.context`, `api.output.formats`, `api.output.serialize`, `api.preprocess_batch_update`.
 - **Views** (`application/view`, triggered with `$this->trigger('...')`): `view.add.before|after`, `view.add.form.before|after`, `view.edit.before|after`, `view.edit.form.before|after`, `view.edit.page_actions`, `view.show.before|after`, `view.show.sidebar`, `view.show.page_actions`, `view.show.value`, `view.browse.before|after`, `view.browse.actions`, `view.details`, `view.batch_edit.before|after`, `view.manage_resources.before|after`, `view.manage_sites.before|after`, `view.layout`.

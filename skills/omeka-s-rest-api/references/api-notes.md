@@ -1,6 +1,6 @@
 # API notes
 
-Source: Omeka S v4.2.1 (`application/config/routes.config.php`, `application/src/Controller/ApiController.php`, `application/src/Mvc/MvcListeners.php`, `application/src/Api/Adapter/*`).
+Source: Omeka S v4.2.1, re-checked against v4.3.0 (`application/config/routes.config.php`, `application/src/Controller/ApiController.php`, `application/src/Mvc/MvcListeners.php`, `application/src/Api/Adapter/*`).
 
 ## Routes
 
@@ -15,7 +15,8 @@ Source: Omeka S v4.2.1 (`application/config/routes.config.php`, `application/src
 
 ## Authentication facts
 
-- Credentials are read from the `key_identity` and `key_credential` query parameters on routes flagged `__KEYAUTH__` (the API routes).
+- Credentials are read on routes flagged `__KEYAUTH__` (the API routes) from the `key_identity` and `key_credential` query parameters.
+- Since v4.3.0 they can also come from an `Authorization: Basic` header (identity as user, credential as password), read through `PHP_AUTH_USER` / `PHP_AUTH_PW`. The header is used only when neither query parameter is present, and only for a request built from the PHP environment (`Laminas\Http\PhpEnvironment\Request`). v4.2.1 ignores the header.
 - Without credentials the request is anonymous (public data only).
 - Session authentication (browser login) also works for same-origin requests; scripts should use keys.
 

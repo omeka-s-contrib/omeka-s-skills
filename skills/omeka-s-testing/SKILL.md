@@ -2,7 +2,7 @@
 name: omeka-s-testing
 description: Plan, write, and run tests for Omeka S modules and themes, including PHPUnit with Omeka\Test\DbTestCase or AbstractHttpControllerTestCase, stubbing Omeka and Laminas classes, the application/test database.ini, fixtures, PHP lint and coding standards, GitHub Actions for PHP, and Playwright browser checks. Use when adding, fixing or running tests for Omeka S code. Not for load testing or for testing non-Omeka PHP projects.
 license: MIT (complete terms in LICENSE.txt)
-compatibility: Needs PHP 8.1+ and Composer; integration tests need a dedicated MySQL or MariaDB database (the test bootstrap drops its tables).
+compatibility: Needs PHP 8.1+ (8.2+ for Omeka S 4.3) and Composer; integration tests need a dedicated MySQL or MariaDB database (the test bootstrap drops its tables).
 metadata:
   author: omeka-s-contrib
   version: "0.2.1"
@@ -19,7 +19,7 @@ Adding or fixing behaviour in a module or theme, setting up CI, reproducing a bu
 ## 1. Inspect first
 
 - Existing setup: `test/phpunit.xml`, `phpunit.xml(.dist)`, `composer.json` (`require-dev`, `autoload-dev`), `Makefile` targets, `.github/workflows/*`.
-- PHP version: PHPUnit and PHP versions must match what the module supports (core 4.2 CI matrix: PHP 8.1 to 8.5). Do not upgrade PHPUnit major versions just to run tests; use the version the project locks.
+- PHP version: PHPUnit and PHP versions must match what the module supports (core CI matrix: PHP 8.1 to 8.5 for 4.2, 8.2 to 8.6 for 4.3). Do not upgrade PHPUnit major versions just to run tests; use the version the project locks.
 - Is a real Omeka S tree available (a checkout with `application/`, `vendor/`, a **dedicated** test database)? That decides the level below.
 
 ## 2. Pick the level

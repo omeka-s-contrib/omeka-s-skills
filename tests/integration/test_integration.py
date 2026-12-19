@@ -2,13 +2,14 @@
 
 Run with:  OMEKA_INTEGRATION=1 python3 -m unittest tests/integration/test_integration.py   (or: make integration)
 
-Uses the community image erseco/alpine-omeka-s (Omeka S 4.2.x with Omeka-S-Cli) plus MariaDB from
+Uses the community image erseco/alpine-omeka-s (Omeka S 4.3.x with Omeka-S-Cli) plus MariaDB from
 compose.yaml, on a random loopback port, in its own compose project that is removed afterwards.
 Needs Docker with the Compose plugin and network access to pull images. Not part of `make check`.
 Set OMEKA_IMAGE to test another image tag, and OMEKA_INTEGRATION_CLI_UPDATE=1 to run
 `omeka-s-cli self-update` inside the throwaway container first (the image may bundle an older CLI).
 """
 
+import base64
 import json
 import os
 import re
@@ -18,6 +19,7 @@ import subprocess
 import sys
 import time
 import unittest
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -46,7 +48,7 @@ ENABLED = os.environ.get("OMEKA_INTEGRATION") == "1" and shutil.which("docker")
 
 
 def cli_at_least(version, minimum):
-    """Compare an Omeka-S-Cli version string such as '1.0.0' or '0.22.0-rc.1' with a (major, minor, patch) tuple."""
+    """Compare a version string (Omeka-S-Cli or Omeka S core) such as '1.0.0' or '0.22.0-rc.1' with a (major, minor, patch) tuple."""
     numbers = tuple(int(part) for part in re.findall(r"\d+", version.split("-")[0])[:3])
     return numbers >= minimum
 
@@ -101,6 +103,7 @@ class RealOmekaTests(unittest.TestCase):
         if os.environ.get("OMEKA_INTEGRATION_CLI_UPDATE") == "1":
             cls.compose("exec", "-T", "-u", "root", "omeka", "omeka-s-cli", "self-update")
         cls.cli_version = cls.cli("--version").stdout.strip().splitlines()[-1]
+        cls.core_version = cls.cli("core:version").stdout.strip()
         table = cls.cli("user:create-api-key", "admin@example.org", "it-test").stdout
         row = [c.strip() for c in table.splitlines() if "it-test" in c][0].split("|")
         cls.identity, cls.credential = row[1].strip(), row[2].strip()
@@ -137,6 +140,29 @@ class RealOmekaTests(unittest.TestCase):
         self.assertEqual(record.returncode, 0, record.stderr)
         self.assertEqual(json.loads(record.stdout)["o:id"], listing[0]["o:id"])
         self.assertEqual(self.api("items", "--id", "999999").returncode, 1)
+
+    def get_status(self, path, headers=None):
+        request = urllib.request.Request(self.base + path, headers=headers or {})
+        try:
+            with urllib.request.urlopen(request, timeout=10) as response:
+                return response.status, json.load(response)
+        except urllib.error.HTTPError as error:
+            error.close()
+            return error.code, None
+
+    def test_api_key_in_basic_auth_header(self):
+        """4.3.0+ reads the key from Authorization: Basic; query parameters win when present."""
+        if not cli_at_least(self.core_version, (4, 3, 0)):
+            self.skipTest("Basic auth for API keys needs Omeka S 4.3.0, found %s" % self.core_version)
+        token = base64.b64encode(("%s:%s" % (self.identity, self.credential)).encode()).decode()
+        basic = {"Authorization": "Basic " + token}
+        status, users = self.get_status("/api/users", basic)
+        self.assertEqual(status, 200)
+        self.assertIn("admin@example.org", [u.get("o:email") for u in users])
+        _, anonymous = self.get_status("/api/users")
+        self.assertNotIn("admin@example.org", [u.get("o:email") for u in anonymous or []])
+        status, _ = self.get_status("/api/users?key_identity=wrong&key_credential=wrong", basic)
+        self.assertNotEqual(status, 200, "query parameters must take priority over the header")
 
     def test_blueprint_validation_agrees_with_the_schema_script(self):
         """CLI 1.0.0+ validates against schema v0.2.0 and must agree with the vendored v0.2.0 script; older CLIs reject v0.2.0 keys."""
@@ -223,6 +249,10 @@ class RealOmekaTests(unittest.TestCase):
             "item-set:export",
             "module:list",
             "dummy:create-items",
+            "core:migrate",
+        ) + (
+            (("db:export", "db:import") if cli_at_least(self.cli_version, (1, 0, 0)) else ())
+            + (("db:clear",) if cli_at_least(self.cli_version, (1, 0, 1)) else ())
         ):
             self.assertIn(
                 command,

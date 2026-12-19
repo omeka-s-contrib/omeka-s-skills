@@ -63,7 +63,7 @@ Every skill is independent: install any subset. The table below is generated fro
 | [`omeka-s-router`](skills/omeka-s-router/SKILL.md) | Classify an Omeka S project (core installation, module, theme, Blueprint, CLI extension, Docker setup) and its target version when the repository type is unclear or a task spans several areas, for example a module that ships a theme, a Blueprint and a compose file. |
 | [`omeka-s-module-development`](skills/omeka-s-module-development/SKILL.md) | Develop, extend, debug, and package Omeka S modules (PHP, Laminas, Doctrine), including Module.php and AbstractModule, config/module.ini, module.config.php, service factories, event listeners, API adapters, entities, forms, controllers, routes, jobs, and the install/upgrade lifecycle. |
 | [`omeka-s-theme-development`](skills/omeka-s-theme-development/SKILL.md) | Create, customize, and debug Omeka S themes, including config/theme.ini, theme settings, view/layout/layout.phtml, .phtml template overrides, resource page blocks, block templates, assets (CSS, JS, Sass), assetUrl, themeSetting, and packaging. |
-| [`omeka-s-rest-api`](skills/omeka-s-rest-api/SKILL.md) | Query and change Omeka S content over its REST API and JSON-LD output, including /api/items, /api/item_sets, /api/media, authenticating with key_identity and key_credential, property searches, pagination, creating or updating records, uploading media, reading JSON-LD. |
+| [`omeka-s-rest-api`](skills/omeka-s-rest-api/SKILL.md) | Query and change Omeka S content over its REST API and JSON-LD output, including /api/items, /api/item_sets, /api/media, authenticating with key_identity and key_credential or HTTP Basic auth, property searches, pagination, creating or updating records, uploading media, reading JSON-LD. |
 | [`omeka-s-testing`](skills/omeka-s-testing/SKILL.md) | Plan, write, and run tests for Omeka S modules and themes, including PHPUnit with Omeka\Test\DbTestCase or AbstractHttpControllerTestCase, stubbing Omeka and Laminas classes, the application/test database.ini, fixtures, PHP lint and coding standards, GitHub Actions for PHP, and Playwright browser checks. |
 | [`omeka-s-security`](skills/omeka-s-security/SKILL.md) | Review and harden Omeka S modules, themes, and deployments, including ACL and permissions, API access, user input, forms and CSRF, XSS escaping in .phtml templates, SQL and Doctrine queries, file uploads and media ingesters, API keys, config/database.ini, and file permissions. |
 | [`omeka-s-cli`](skills/omeka-s-cli/SKILL.md) | Install, configure, administer, back up, migrate, and script Omeka S instances from the shell with the optional third-party Omeka-S-Cli (omeka-s-cli), including download or update core to the latest release (core:update, core:migrate), back up and restore SQL dumps (db:export, db:import), copy an instance to a new server, create config/database.ini, install modules and themes, manage users, API keys, sites, settings, vocabularies and items, check core:status. |
@@ -79,7 +79,7 @@ Every skill is independent: install any subset. The table below is generated fro
 ## Example prompts
 
 - "Inspect this repository and tell me what kind of Omeka S project it is, then list the Omeka S and PHP versions it targets."
-- "Add a setting to this module's config form and a listener that shows it on the admin item page. Check the event names against Omeka S 4.2."
+- "Add a setting to this module's config form and a listener that shows it on the admin item page. Check the event names against Omeka S 4.3."
 - "Write a Blueprint for a demo site with Common, a default-theme site, and one editor, and validate it."
 - "Use the REST API to export every public item in item set 12, following pagination."
 - "Review this module for ACL, XSS and CSRF problems and list findings with file and line."
@@ -114,7 +114,7 @@ Limitations to be aware of:
 - **Online use.** Installing needs network access (GitHub). Once installed, the skills are plain files and work offline, with these exceptions: the optional REST helper talks to your own Omeka S instance, `uv run`/`pipx run` for the schema validator download `jsonschema` the first time, and anything an agent decides to fetch from upstream.
 - Skills never require another skill, an MCP server or Context7. Some include small helper scripts (Python 3.8+, standard library only, except the schema validator, which declares one pinned dependency for an isolated runner). The guidance still stands without running them.
 - Where a skill references third-party tools (Omeka-S-Cli, the Playground, a container image) it says so. Those tools change faster than Omeka S core; confirm options with `--help` on your installed version.
-- Skills describe the Omeka S 4.x line (verified against 4.2.1) and **not Omeka Classic**. Check your target version first: the `omeka-s-router` skill shows how.
+- Skills describe the Omeka S 4.x line (verified against 4.3.0, with 4.2.x differences noted) and **not Omeka Classic**. Check your target version first: the `omeka-s-router` skill shows how.
 - Structural validation in CI (`make check`) does not prove technical accuracy or agent performance.
 
 ## Updating and removing

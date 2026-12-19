@@ -14,7 +14,7 @@ services:
       timeout: 3s
       retries: 30
   omeka:
-    image: ${OMEKA_IMAGE:-erseco/alpine-omeka-s:4.2}
+    image: ${OMEKA_IMAGE:-erseco/alpine-omeka-s:4.3}
     depends_on:
       db:
         condition: service_healthy

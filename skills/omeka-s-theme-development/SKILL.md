@@ -65,7 +65,7 @@ with the corresponding template files under `view/common/resource-page-block-lay
 
 ## 5. Templates: helpers worth knowing
 
-All of these are registered view helpers in core 4.2: `assetUrl`, `themeSetting`, `themeSettingAssetUrl`, `siteSetting`, `setting`, `currentSite`, `hyperlink`, `thumbnail`, `pagination`, `params`, `api`, `trigger`, `userIsAllowed`, `userBar`, `pageTitle`, `htmlElement`, `translate` (Laminas), `escapeHtml` (Laminas).
+All of these are registered view helpers in core 4.2 and 4.3: `assetUrl`, `themeSetting`, `themeSettingAssetUrl`, `siteSetting`, `setting`, `currentSite`, `hyperlink`, `thumbnail`, `pagination`, `params`, `api`, `trigger`, `userIsAllowed`, `userBar`, `pageTitle`, `htmlElement`, `translate` (Laminas), `escapeHtml` (Laminas).
 
 ```php
 <?php

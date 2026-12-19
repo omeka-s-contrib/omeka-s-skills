@@ -8,7 +8,7 @@
       "kind": "github-repo",
       "repo": "omeka/omeka-s",
       "url": "https://github.com/omeka/omeka-s",
-      "note": "Official. Skills verified against v4.2.1; files tracked on develop to preview upcoming changes.",
+      "note": "Official. Skills verified against v4.3.0; files tracked on develop to preview upcoming changes.",
       "track": {
         "release": true,
         "ref": "develop",
