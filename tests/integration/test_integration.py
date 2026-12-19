@@ -86,6 +86,12 @@ class RealOmekaTests(unittest.TestCase):
         return result
 
     @classmethod
+    def api_key(cls, email, label):
+        table = cls.cli("user:create-api-key", email, label).stdout
+        row = [c.strip() for c in table.splitlines() if label in c][0].split("|")
+        return row[1].strip(), row[2].strip()
+
+    @classmethod
     def setUpClass(cls):
         cls.port = free_port()
         cls.base = "http://127.0.0.1:%d" % cls.port
@@ -104,9 +110,7 @@ class RealOmekaTests(unittest.TestCase):
             cls.compose("exec", "-T", "-u", "root", "omeka", "omeka-s-cli", "self-update")
         cls.cli_version = cls.cli("--version").stdout.strip().splitlines()[-1]
         cls.core_version = cls.cli("core:version").stdout.strip()
-        table = cls.cli("user:create-api-key", "admin@example.org", "it-test").stdout
-        row = [c.strip() for c in table.splitlines() if "it-test" in c][0].split("|")
-        cls.identity, cls.credential = row[1].strip(), row[2].strip()
+        cls.identity, cls.credential = cls.api_key("admin@example.org", "it-test")
         cls.cli("dummy:create-items", "-n", "12")
 
     def api(self, *args, auth=False, allow_http=False):
@@ -149,6 +153,40 @@ class RealOmekaTests(unittest.TestCase):
         except urllib.error.HTTPError as error:
             error.close()
             return error.code, None
+
+    def post_json(self, path, payload, key):
+        query = "?key_identity=%s&key_credential=%s" % key
+        request = urllib.request.Request(
+            self.base + path + query,
+            data=json.dumps(payload).encode(),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=10) as response:
+            status, created = response.status, json.load(response)
+        self.addCleanup(self.delete, path, created["o:id"])
+        return status, created
+
+    def delete(self, path, record_id):
+        query = "?key_identity=%s&key_credential=%s" % (self.identity, self.credential)
+        request = urllib.request.Request("%s%s/%s%s" % (self.base, path, record_id, query), method="DELETE")
+        urllib.request.urlopen(request, timeout=10).close()
+
+    def test_closed_item_set_assignment_by_an_editor(self):
+        """4.3.0+: without can-assign-items, a closed item set the user does not own is dropped silently (200)."""
+        admin = (self.identity, self.credential)
+        _, closed = self.post_json("/api/item_sets", {"o:is_open": False}, admin)
+        _, open_set = self.post_json("/api/item_sets", {"o:is_open": True}, admin)
+        self.cli("user:add", "editor@example.org", "IT Editor", "editor", "--ignore-existing")
+        editor = self.api_key("editor@example.org", "it-editor")
+        payload = {"o:item_set": [{"o:id": closed["o:id"]}, {"o:id": open_set["o:id"]}]}
+        status, item = self.post_json("/api/items", payload, editor)
+        self.assertEqual(status, 200)
+        assigned = sorted(s["o:id"] for s in item["o:item_set"])
+        if cli_at_least(self.core_version, (4, 3, 0)):
+            self.assertEqual(assigned, [open_set["o:id"]], "the closed item set is dropped without an error")
+        else:
+            self.assertEqual(assigned, sorted([closed["o:id"], open_set["o:id"]]))
 
     def test_api_key_in_basic_auth_header(self):
         """4.3.0+ reads the key from Authorization: Basic; query parameters win when present."""
