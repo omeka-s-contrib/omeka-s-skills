@@ -3,7 +3,9 @@ import importlib.util
 import json
 import subprocess
 import sys
+import tempfile
 import unittest
+from pathlib import Path
 
 from helpers import ROOT, TempDirTestCase
 
@@ -103,6 +105,14 @@ class BlueprintCheckTests(unittest.TestCase):
     def test_unreadable_input(self):
         self.assertEqual(run_script(self.script, "/nonexistent.json").returncode, 2)
 
+    def test_password_is_a_warning_not_a_problem(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "demo.blueprint.json"
+            path.write_text('{"users": [{"email": "e@example.org", "role": "editor", "password": "demo"}]}')
+            result = run_script(self.script, str(path))
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("WARNING: users[0] sets a password", result.stdout)
+
 
 class BlueprintSchemaTests(unittest.TestCase):
     """Validate examples against the vendored upstream schema when jsonschema is installed."""
@@ -145,10 +155,18 @@ class PlaygroundUrlTests(TempDirTestCase):
         result = run_script(self.script, str(path))
         self.assertEqual(result.returncode, 0, result.stderr)
         url = result.stdout.strip()
-        self.assertTrue(url.startswith("https://ateeducacion.github.io/omeka-s-playground/?blueprint-data="))
-        payload = url.split("blueprint-data=", 1)[1]
+        self.assertTrue(url.startswith("https://ateeducacion.github.io/omeka-s-playground/?blueprint="))
+        payload = url.split("blueprint=", 1)[1]
         payload += "=" * (-len(payload) % 4)
         self.assertEqual(json.loads(base64.urlsafe_b64decode(payload)), {"install": {"title": "Ünïcode"}})
+
+    def test_escaped_quote_inside_a_string(self):
+        path = self.write("esc.json", '{"meta": {"title": "a\\" // b"}}')
+        result = run_script(self.script, str(path))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        payload = result.stdout.strip().split("blueprint=", 1)[1]
+        payload += "=" * (-len(payload) % 4)
+        self.assertEqual(json.loads(base64.urlsafe_b64decode(payload)), {"meta": {"title": 'a" // b'}})
 
     def test_invalid_input(self):
         path = self.write("bad.json", "{not json")

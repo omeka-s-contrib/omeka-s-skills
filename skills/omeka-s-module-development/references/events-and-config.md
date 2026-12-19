@@ -4,7 +4,7 @@ Verified against Omeka S v4.2.1 core source (`application/config/module.config.p
 
 ## Top-level keys of `module.config.php`
 
-Keys present in core's own `module.config.php` and used by modules:
+Keys present in core's `application/config/*.config.php` and used by modules:
 
 | Key | Purpose |
 |---|---|
@@ -29,15 +29,18 @@ Module-specific settings defaults are conventionally stored under a key named af
 ## Doctrine entities
 
 ```php
-'entity_manager' => [
-    'mapping_classes_paths' => [dirname(__DIR__) . '/src/Entity'],
-    'proxy_paths' => [dirname(__DIR__) . '/data/doctrine-proxies'],
-],
+// config/module.config.php
+return [
+    'entity_manager' => [
+        'mapping_classes_paths' => [dirname(__DIR__) . '/src/Entity'],
+        'proxy_paths' => [dirname(__DIR__) . '/data/doctrine-proxies'],
+    ],
+];
 ```
 
 Core 4.2 and 4.3 require `doctrine/orm ^2.11` and `doctrine/dbal ^2.13` (core `composer.json`). Create tables in `install()`; the schema is not generated automatically.
 
-For raw SQL through `Omeka\Connection`, use the DBAL 2.13 methods that survive DBAL 3: `executeStatement()` for writes, `executeQuery()` and `fetchAssociative()` / `fetchAllAssociative()` for reads. Core 4.3.0 replaced its own `query()`, `fetch()` and `execute()` calls with these.
+For raw SQL through `Omeka\Connection`, use the DBAL 2.13 methods that survive DBAL 3: `executeStatement()` for writes, `executeQuery()` and `fetchAssociative()` / `fetchAllAssociative()` for reads. Core 4.3.0 replaced most of its own `query()`, `fetch()` and `execute()` calls with these.
 
 ## Changes in 4.3.0 that touch modules
 
@@ -59,10 +62,12 @@ $sharedEventManager->attach(
 );
 ```
 
-Names found in 4.2.1 core (the same set in 4.3.0):
+Common events in 4.2.1 core (the same in 4.3.0). Not exhaustive: when a name is not listed, grep core for `trigger('` before saying it does not exist.
 
 - **API** (`application/src`): `api.execute.pre`, `api.execute.post`, `api.search.query`, `api.search.query.finalize`, `api.find.query`, `api.find.post`, `api.hydrate.pre`, `api.hydrate.post`, `api.context`, `api.output.formats`, `api.output.serialize`, `api.preprocess_batch_update`.
 - **Views** (`application/view`, triggered with `$this->trigger('...')`): `view.add.before|after`, `view.add.form.before|after`, `view.edit.before|after`, `view.edit.form.before|after`, `view.edit.page_actions`, `view.show.before|after`, `view.show.sidebar`, `view.show.page_actions`, `view.show.value`, `view.browse.before|after`, `view.browse.actions`, `view.details`, `view.batch_edit.before|after`, `view.manage_resources.before|after`, `view.manage_sites.before|after`, `view.layout`.
+- **Representations and entities**: `rep.resource.json`, `rep.resource.display_values`, `rep.resource.title`, `rep.value.html`; `entity.persist|update|remove.pre|post` (Doctrine subscriber).
+- **Other**: `user.login`, `user.logout`, `view.search.filters`, `view.advanced_search`, `media.ingest_file.pre|post`, `sql_filter.resource_visibility`.
 - **Forms**: `form.add_elements`, `form.add_input_filters` (identifier is the form class, e.g. `\Omeka\Form\UserForm::class`).
 
 Rules:

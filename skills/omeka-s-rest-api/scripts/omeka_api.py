@@ -11,7 +11,8 @@ Environment:
   OMEKA_KEY_CREDENTIAL   API key credential
 
 Safety:
-  * Credentials travel as query parameters (what Omeka S reads), so they are only sent over
+  * Credentials travel as query parameters (accepted by every Omeka S 4.x; they can end up in
+    server logs, which the 4.3.0 Basic-auth header avoids), so they are only sent over
     HTTPS. Plain http:// with credentials is refused unless --allow-insecure-http is given AND
     the host is loopback (localhost, 127.0.0.1, ::1) for local development.
   * Redirects are never followed for authenticated requests; anonymous requests follow only

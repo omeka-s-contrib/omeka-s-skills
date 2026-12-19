@@ -5,7 +5,7 @@ license: MIT (complete terms in LICENSE.txt)
 compatibility: Python 3.8+ (standard library) for the optional read-only helper script; network access to the Omeka S instance.
 metadata:
   author: omeka-s-contrib
-  version: "0.3.0"
+  version: "1.0.0"
 ---
 
 # Omeka S REST API
@@ -54,9 +54,9 @@ GET /api/items?property[0][property]=dcterms:identifier&property[0][type]=eq&pro
 
 Verified in 4.2.1 and 4.3.0 core (`AbstractEntityAdapter`, `AbstractResourceEntityAdapter`, `ApiController`):
 
-- Paging: `page` + `per_page` (default per_page is the installation's global "results per page" setting), or `limit` + `offset`. Responses carry a `Link` header (`first`, `prev`, `next`, `last`) and an `Omeka-S-Total-Results` header.
+- Paging: `page` + `per_page` (default per_page is the installation's global "results per page" setting). `limit` and `offset` are ignored over REST: the controller always sets `page` (default 1), and `limitQuery()` uses `page` first; they only work in the PHP API manager. Responses carry a `Link` header (`first`, `prev`, `next`, `last`) and an `Omeka-S-Total-Results` header.
 - Sorting: `sort_by` (a sortable field of that resource, a property term for resources, or `random`) and `sort_order` (`asc`/`desc`; anything else becomes `ASC`; it only matters when `sort_by` is set). The REST API sorts by `id` when `sort_by` is omitted.
-- Generic filters (items, item sets, media): `id` (or `id[]`), `owner_id`, `is_public`, `resource_class_id`, `resource_class_label`, `resource_template_id`, `fulltext_search` (fulltext index), `search` (exact match in a value). Items add `item_set_id` (an array means any), `site_id`, `site_attachments_only`; media add `item_id`, `media_type`, `ingester`, `renderer`; item sets add `is_open`; vocabularies, classes and properties add `prefix`, `namespace_uri`, `term`, `local_name`, `vocabulary_id`, `used`; users add `email`, `name`, `role`, `is_active`.
+- Generic filters (items, item sets, media): `id` (or `id[]`), `owner_id`, `is_public`, `resource_class_id`, `resource_class_label`, `resource_template_id`, `fulltext_search` (fulltext index), `search` (a value of any property contains the text). Items add `item_set_id` (an array means any), `site_id`, `site_attachments_only`; media add `item_id`, `media_type`, `ingester`, `renderer`; item sets add `is_open`; vocabularies add `prefix`, `namespace_uri`; properties and resource classes add `term`, `local_name`, `vocabulary_id`, `vocabulary_prefix`, `vocabulary_namespace_uri`, `used` (an unknown filter is ignored, so `/api/properties?prefix=dcterms` returns every property); users add `email`, `name`, `role`, `is_active`.
 - Property filter rows: `property[N][property]` (term such as `dcterms:title`, or property id; empty means any property), `property[N][type]`, `property[N][text]`, optional `property[N][joiner]` (`and`/`or`). Types: `eq`, `in`, `sw`, `ew`, `res`, `ex`, `dt` and their negations `neq`, `nin`, `nsw`, `new`, `nres`, `nex`, `ndt`.
 - `pretty_print=1` pretty-prints JSON. Since Omeka S 4.1.0 a `format` parameter can request other serialisations: `jsonld` (default), `rdfxml`, `n3`, `turtle`, `ntriples` (official REST docs).
 - Available filters differ per resource and per installed module. Check the adapter's `buildQuery()` in the target version when unsure.
@@ -78,10 +78,10 @@ Value objects use `@value` for literals, `@id`/`value_resource_id` for URI or re
 ## 5. Write
 
 ```bash
-# create (property_id is required when sending raw values)
+# create: property_id is the installation's id for the term (or "auto" to take it from the key)
 curl -s -X POST "$OMEKA_URL/api/items?key_identity=...&key_credential=..." \
   -H 'Content-Type: application/json' \
-  -d '{"dcterms:title":[{"type":"literal","property_id":1,"@value":"New item"}],"o:is_public":true}'
+  -d '{"dcterms:title":[{"type":"literal","property_id":"auto","@value":"New item"}],"o:is_public":true}'
 
 PUT    /api/items/123     # full replace
 PATCH  /api/items/123     # partial update (core sets isPartial)
@@ -89,7 +89,7 @@ DELETE /api/items/123
 ```
 
 - `PUT` replaces the representation: omitted properties are removed. `PATCH` keeps unspecified keys, **but values count as one key**: sending any value for any property replaces all existing property values (official docs). So even with `PATCH`, read the current values, modify them, and send the complete set whenever you touch properties.
-- Property ids come from `GET /api/properties?term=...` (look the id up rather than hardcoding: ids differ between installations).
+- Property ids come from `GET /api/properties?term=...` (look the id up rather than hardcoding: ids differ between installations), or send `"property_id": "auto"` and core resolves the term from the value's key (`ValueHydrator`, 4.2.1 and 4.3.0). A value with a missing or unknown `property_id`, an unknown `type`, or invalid content is **ignored without an error**.
 - Media upload: `multipart/form-data` POST to `/api/items`. The `data` form field holds the item JSON with `"o:media": [{"o:ingester": "upload", "file_index": "0"}]`, and the file is sent as `file[0]` (core `ApiController::processPostData` and `Media\Ingester\Upload`). Other ingesters take a URL, HTML, etc.; list them with `omeka-s-cli media:ingesters`.
 - **Item sets (4.3.0+):** a user without the `can-assign-items` privilege on an item set can only add items to item sets that are open (`o:is_open`) or that they own. Any other item set in `o:item_set` is **dropped without an error**: the request returns 200 and the item is saved without it (`ItemAdapter::hydrate`, core commit `04f8837a`; verified: an `editor` key assigning a closed admin-owned set and an open one gets only the open one). `global_admin` and `site_admin` keep every item set; `editor`, `reviewer`, `author` and `researcher` do not have the privilege, and neither do module roles that inherit from them unless the module grants it. Item sets already on the item are kept. 4.2.x assigned any item set the user could read. After a write, compare the returned `o:item_set` with what you sent.
 - **Media (4.3.0+):** `o:primary_media` and the entries of `o:media` on an item update must be media of that item; others are now rejected with a validation error (`Primary media must belong to this item.`, `Media must belong to this item.`; core commit `09b132c2`).
@@ -111,7 +111,7 @@ It only issues GET requests, validates the URL and arguments, refuses to send cr
 - Forgetting pagination; harvesting only the first page.
 - Treating anonymous results as complete (private items are hidden) or logging keys.
 - Expecting a filter to exist on every resource; module-added resources have their own.
-- Trusting a 200 after a write on 4.3.0+: item sets the key's user may not assign are left out silently.
+- Trusting a 200 after a write: invalid values, sites the user may not assign (all 4.x; on create a site with "assign new items" is allowed), and on 4.3.0+ item sets the user may not assign are all left out silently. Re-read and compare.
 
 ## Verify
 

@@ -73,6 +73,8 @@ def main(argv=None):
     parser.add_argument("--skills-cli-version", default="1.11.0")
     parser.add_argument("--npx", default="npx")
     args = parser.parse_args(argv)
+    if Path(args.source).exists():  # the Skills CLI runs from a temporary directory
+        args.source = str(Path(args.source).resolve())
     if not shutil.which(args.npx):
         print("npx not found (Node.js is required for the Skills CLI)", file=sys.stderr)
         return 2

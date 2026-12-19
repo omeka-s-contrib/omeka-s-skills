@@ -1,5 +1,6 @@
 import contextlib
 import io
+import shutil
 import unittest
 
 from helpers import GOOD_SKILL, VERSION, TempDirTestCase
@@ -101,6 +102,22 @@ class ValidatorTests(TempDirTestCase):
         code, output = run(skills)
         self.assertEqual(code, 1)
         self.assertIn("empty", output)
+
+    @unittest.skipUnless(shutil.which("php"), "php not installed")
+    def test_invalid_php_example_block(self):
+        text = (GOOD_SKILL % {"version": VERSION}) + "\n```php\n'key' => [1],\n```\n"
+        self.assertFails(text, "php block 1 is not valid PHP")
+        valid = (GOOD_SKILL % {"version": VERSION}) + "\n```php\nreturn ['key' => [1]];\n```\n"
+        code, output = run(self.make_skill(skill_md=valid))
+        self.assertEqual(code, 0, output)
+
+    def test_broken_link_in_repository_docs(self):
+        (self.tmp / "docs").mkdir()
+        (self.tmp / "docs" / "ok.md").write_text("[up](../README.md) [web](https://example.org) [anchor](#x)\n")
+        (self.tmp / "README.md").write_text("[ok](docs/ok.md) [missing](docs/missing.md)\n```\n[code](nope.md)\n```\n")
+        report = v.Report()
+        v.check_doc_links(self.tmp, report)
+        self.assertEqual(report.errors, ["README.md: broken relative link 'docs/missing.md'"])
 
     def test_python_syntax_error_in_script(self):
         skills = self.make_skill(extra={"scripts/broken.py": '"""doc"""\ndef x(:\n'})

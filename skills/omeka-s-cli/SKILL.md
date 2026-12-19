@@ -5,7 +5,7 @@ license: MIT (complete terms in LICENSE.txt)
 compatibility: Needs a shell and the third-party Omeka-S-Cli (PHP 8.2+ per its documentation) installed; some commands need network access and a database; db:export, db:import and core:update --migrate need Omeka-S-Cli 1.0.0 or later, db:clear 1.0.1; db:export and db:import also need the MariaDB or MySQL client tools.
 metadata:
   author: omeka-s-contrib
-  version: "0.3.0"
+  version: "1.0.0"
 ---
 
 # Omeka S CLI (Omeka-S-Cli)
@@ -114,11 +114,12 @@ Blueprints (declarative whole-instance setup): see `omeka-s-blueprints`. Vocabul
 ## 4. Decision rules
 
 - Prefer `--json` plus `jq` over parsing tables.
-- Destructive commands (`db:import`, `db:clear`, `db:export --force` over an existing file, `module:delete --force`, `user:delete`, `site:delete`, `core:update`, `blueprint:deploy --force`, `core:download --force`) need explicit user approval on anything that is not a throwaway instance. Run the `--dry-run` form first when one exists.
+- Destructive commands (`db:import`, `db:clear`, `db:export --force` over an existing file, `module:uninstall` (removes the module's data), `module:delete --force`, `theme:delete --force`, `item:delete --force` / `item-set:delete --force` (everything the filters match), `user:delete`, `site:delete`, `vocabulary:delete`, `custom-vocabulary:delete`, `resource-template:delete`, `core:update`, `blueprint:deploy --force`, `core:download --force`) need explicit user approval on anything that is not a throwaway instance. Run the `--dry-run` form first when one exists; `user:delete`, `site:delete` and `vocabulary:delete` neither ask nor offer `--dry-run`.
 - `core:update`, `db:import` and `db:clear` have no `--dry-run`: the backup taken before them is the safety net.
 - Pin versions (`core:download DIR 4.3.0`, `module:download name:1.2.3`) in reproducible scripts and CI.
 - `module:download` checks compatibility with the installed Omeka S version; `--force` overrides it. Do not use `--force` just to silence an error: read the message.
 - Before `core:update`, `module:update --upgrade`, `db:import`, `db:clear` or `blueprint:deploy` on a real instance, take a `db:export` and a copy of `files/` (or confirm a recent backup exists).
+- When the instance or `omeka-s-cli` is not reachable from where you run, do not stop at asking where it is: give the exact command sequence you would run (backup, the change, verification), with placeholders for what is missing, and ask for those details and for approval together.
 - Cache lives in `~/.cache/omeka-s-cli`; core file backups (`core:update --backup`) in `~/.omeka-s-cli/backups`.
 
 ## 5. Common mistakes

@@ -20,7 +20,7 @@ Instructions for coding agents maintaining **Omeka S Agent Skills**: a community
 8. **Skills are independent.** A skill must work without any other skill installed. It may name another skill as advice but never link to its files.
 9. **Keep scripts portable and minimal.** Standard library only, documented usage in a module docstring, read-only unless the skill says otherwise, no network except where inherent (and then GET only, secrets from environment variables). No `shell=True`, `eval`, or pipe-to-shell installs.
 10. **Use Omeka S and upstream PHP conventions** (PSR-2 style, Laminas/Doctrine idioms, Omeka's `Module.php` patterns). Do not import WordPress-specific standards or terminology.
-11. **Preserve backward compatibility** of skill names and script interfaces within a major version; prefer adding to renaming.
+11. **Preserve backward compatibility** of the public contract (README, "Versioning and stability": skill names, install paths, documented script interfaces, archive layout) within a major version; prefer adding to renaming.
 12. **English only** for code, comments, documentation, issues and pull requests.
 13. **Never expose credentials** and never run destructive operations (deploys with `--force`, deleting modules/users/sites, `docker compose down -v`, `core:update`) without explicit authorisation. Examples use placeholders and environment variables.
 14. **Be honest about verification.** Keyword-based tests are proxies, not agent evaluations; real-tool claims (CLI behaviour, versions) are verified by running the tool in a disposable environment when practical. Say which commands you ran. Structural validation does not prove technical accuracy.

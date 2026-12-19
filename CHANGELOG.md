@@ -1,12 +1,36 @@
 # Changelog
 
-All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/). Before 1.0, minor versions may contain breaking changes to skills or scripts.
+All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/). The public contract that versions protect is described in the README ("Versioning and stability").
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-19 - Stable release
+
+First stable release. The 13 skills are unchanged in name and layout; 1.0.0 adds a stability contract, real-agent evaluations and a round of corrections from an independent review against upstream sources.
+
+### Added
+
+- Stability contract (README, "Versioning and stability"): skill names, installation paths and mechanisms, documented script interfaces and the archive layout are what versions protect.
+- Real-agent evaluations with Claude Code and Codex, without skills, with all skills and with only the relevant skill, on fixtures, held-out cases and two real module repositories ([docs/evaluation.md](docs/evaluation.md)). The opt-in harness gains an isolated agent home, a `single_skill` configuration, command assertions (PHP lint, PHPUnit, `docker compose config`, the Blueprint schema), multi-skill cases, a changed-files limit, per-run outcomes and token usage, a Docker Compose project per run that is taken down when the run ends, `report` and `regrade` commands, and grades only what the agent wrote, never tool output.
+- New evaluation cases for routing, item set assignment in 4.3, linked data, regression tests, CLI extensions, the Playground, Docker, theme settings, a generic PHP near miss and multi-skill tasks.
+- `scripts/validate_skills.py` checks that every `php` code block in the skills is valid PHP, and that relative links in the repository's own documentation resolve.
+
 ### Changed
 
+- `omeka-s-rest-api`: `limit`/`offset` are ignored over REST (only `page`/`per_page` page); `search` is a contains match on any property; the filters each resource really accepts; `property_id: "auto"`; invalid values and sites the user may not assign are dropped without an error.
+- `omeka-s-router`, `omeka-s-module-development`, `omeka-s-mutation-testing`: PHP floors per Omeka S version (4.0 and 4.1 need 7.4, 4.2 needs 8.1, 4.3 needs 8.2); the router's marker table matches its detector.
+- `omeka-s-linked-data`: export and import item sets as well as items; always pass `--reference-by` (the default is `dcterms:title`).
+- `omeka-s-playground`: the real provisioning order; `?blueprint=` (`?blueprint-data=` is deprecated); give the autologin user's password; permissions for the PR preview action. `make_playground_url.py` now emits `?blueprint=` and handles escaped quotes in strings.
+- `omeka-s-blueprints`: re-deploys rewrite settings and files; `check_blueprint.py` reports a user password as a warning instead of a problem (exit 0), since Playground demos need one.
+- `omeka-s-cli`: the complete list of commands that need approval, including `module:uninstall` and `item:delete --force`; when the instance is out of reach, give the exact command sequence instead of only asking where it is (seen in the evaluations).
+- `omeka-s-cli-extension`: Omeka-S-Cli 1.0.x bundles extension API 0.2.0; reserved flags; `usage()`.
+- `omeka-s-security`: the Verify greps could never match (`$` reached grep as an anchor); where upload validation really runs; leave a regression check with every fix (seen in the evaluations).
+- `omeka-s-testing`: rebuild `Omeka\Acl` before asserting permissions in `DbTestCase` (the test application allows everything); controller tests commit their writes.
+- `omeka-s-theme-development`: an INI check that works with repeated keys; which block and page templates need theme files.
+- `omeka-s-docker`: no hard-coded database passwords in the example; the migration gate applies to commands that start Omeka S.
+- `omeka-s-mutation-testing`: Stryker's real default concurrency, Infection PHP ranges, third-party reports labelled as such, skill-relative script paths, clearer detector and summary wording; shorter.
 - `omeka-s-rest-api`, `omeka-s-module-development`: Omeka S 4.3.0 silently drops item sets a user may not assign. Without `can-assign-items` (every role below `site_admin`, and module roles that inherit from them), a closed item set owned by someone else is left out of `o:item_set` while the request still returns 200. Covered: who has the privilege, that existing assignments are kept, that jobs run as their owner, and how a module can keep the 4.2 behaviour. Also documented: 4.3.0's check that `o:primary_media` and `o:media` belong to the item. Reproduced by a new integration test on the 4.3 and 4.2 images.
+- `scripts/check_install.py` accepts a relative `--source` path; the Skills CLI runs from a temporary directory and used to find no skills.
 
 ## [0.3.0] - 2026-12-19 - Omeka S 4.3.0 and Omeka-S-Cli 1.0
 

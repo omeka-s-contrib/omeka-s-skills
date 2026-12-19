@@ -4,7 +4,7 @@ description: Develop, extend, debug, and package Omeka S modules (PHP, Laminas, 
 license: MIT (complete terms in LICENSE.txt)
 metadata:
   author: omeka-s-contrib
-  version: "0.3.0"
+  version: "1.0.0"
 ---
 
 # Omeka S module development
@@ -19,7 +19,7 @@ Any change to a directory that contains `config/module.ini` and `Module.php`: ne
 
 1. Read `config/module.ini`: `name`, `version`, `omeka_version_constraint`, `configurable`.
 2. Read `Module.php`, `config/module.config.php`, `composer.json` (PHP floor, dev tools) and the existing `test/` setup.
-3. Find the target Omeka S version (`omeka-s-cli core:version`, or core `application/Module.php`). Core 4.0 to 4.2 needs PHP >= 8.1 and core 4.3 needs PHP >= 8.2 (`composer.json`, `Omeka\Stdlib\Environment::PHP_MINIMUM_VERSION`); a module may support older PHP only if its own `composer.json` says so. Match the module's existing PHP floor and code style rather than imposing one.
+3. Find the target Omeka S version (`omeka-s-cli core:version`, or core `application/Module.php`). Core 4.0 and 4.1 need PHP >= 7.4, 4.2 needs >= 8.1 and 4.3 needs >= 8.2 (`composer.json`, `Omeka\Stdlib\Environment::PHP_MINIMUM_VERSION`); a module may support older PHP only if its own `composer.json` says so. Match the module's existing PHP floor and code style rather than imposing one.
 4. Look at a similar core class or an existing module before inventing a pattern. Core source is the ground truth: `application/src/Module/AbstractModule.php`, `application/config/module.config.php`.
 
 ## 2. Module anatomy
@@ -76,7 +76,6 @@ Prefer factories over `new` with service lookups inside constructors; register t
 
 ## 6. Common mistakes
 
-- Forgetting `parent::onBootstrap($event)` when overriding `onBootstrap`.
 - Namespace not matching the directory name, so classes are not autoloaded.
 - Writing `install()` SQL that fails on re-install because `uninstall()` left tables behind (or vice versa).
 - Trusting UI visibility as authorization: hiding a link is not access control.

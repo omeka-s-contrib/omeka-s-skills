@@ -11,7 +11,7 @@ Source: Omeka S v4.2.1, re-checked against v4.3.0 (`application/config/routes.co
 | `/api/:resource/:id` | One record: GET, PUT, PATCH, DELETE |
 | `/api-context` | Merged JSON-LD `@context` (fires `api.context`) |
 
-`resource` matches `[a-zA-Z0-9_-]+`. Core resources: `items`, `item_sets`, `media`, `sites`, `site_pages`, `users`, `vocabularies`, `properties`, `resource_classes`, `resource_templates`, `assets`, `jobs`, `modules`, `api_resources`, `value_annotations`. Modules add more.
+`resource` matches `[a-zA-Z0-9_-]+`. Core resources: `items`, `item_sets`, `media`, `sites`, `site_pages`, `users`, `vocabularies`, `properties`, `resource_classes`, `resource_templates`, `assets`, `jobs`, `modules`, `api_resources`, `value_annotations`, `resources` (any resource by id) and `data_types`. Modules add more (their `api_adapters` config key).
 
 ## Authentication facts
 

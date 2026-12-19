@@ -4,7 +4,7 @@ description: Create, customize, and debug Omeka S themes, including config/theme
 license: MIT (complete terms in LICENSE.txt)
 metadata:
   author: omeka-s-contrib
-  version: "0.3.0"
+  version: "1.0.0"
 ---
 
 # Omeka S theme development
@@ -61,7 +61,7 @@ resource_page_blocks.items.main[] = "values"
 block_templates.asset.asset-3-grid = "3 column grid"
 ```
 
-with the corresponding template files under `view/common/resource-page-block-layout/`, `view/common/block-template/` and `view/common/page-template/`. Declare regions and blocks in `theme.ini` and provide the `.phtml` for any template you name. A missing file for a declared template is a bug.
+Regions and blocks name core layouts (`values`, `mediaEmbeds`, ...), which render core partials under `common/resource-page-block-layout/`; a theme may override those partials but need not ship them. Every `block_templates` and `page_templates` entry needs its own theme file: `view/common/block-template/<key>.phtml` and `view/common/page-template/<key>.phtml`. A missing file for a declared template is a bug.
 
 ## 5. Templates: helpers worth knowing
 
@@ -99,7 +99,7 @@ $this->headScript()->prependFile($this->assetUrl('js/default.js'));
 
 ```bash
 find . -name '*.phtml' -not -path './node_modules/*' -print0 | xargs -0 -n1 php -l
-python3 -c "import configparser,sys; c=configparser.ConfigParser(interpolation=None); c.read('config/theme.ini'); print(dict(c['info']))"
+php -r 'var_dump(parse_ini_file("config/theme.ini", true));'   # parses like Omeka does
 npm run build   # only if package.json defines it
 ```
 

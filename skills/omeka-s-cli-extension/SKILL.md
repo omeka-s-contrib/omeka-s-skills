@@ -5,7 +5,7 @@ license: MIT (complete terms in LICENSE.txt)
 compatibility: Needs PHP and the third-party Omeka-S-Cli to run the commands; the extension interfaces are a community specification.
 metadata:
   author: omeka-s-contrib
-  version: "0.3.0"
+  version: "1.0.0"
 ---
 
 # Omeka-S-Cli extension commands
@@ -19,7 +19,7 @@ Exposing module operations (list/export/import/cleanup/sync) to scripts and CI, 
 ## 1. Inspect first
 
 - The module's `Module.php`, `config/module.config.php`, and `composer.json`.
-- Installed `omeka-s-cli` version and which extension API it provides (`omeka-s-cli --version`; the extension README documents the `api` constraint).
+- Installed `omeka-s-cli` version (`omeka-s-cli --version` prints only that). Omeka-S-Cli 1.0.x bundles extension API 0.2.0 (its `composer.lock`), so declare `'api' => '^0.2'`.
 - Existing built-in prefixes you must not reuse (`core:`, `module:`, `item:`, ... see the CLI command list).
 
 ## 2. Install the interfaces (development only)
@@ -64,7 +64,7 @@ Rules from the interface README:
 
 - The class is instantiated **without constructor arguments**.
 - Names are `prefix:name`, lowercase letters/digits in hyphen-joined parts; the prefix must not be one the CLI uses.
-- Arguments: `<required>`, `[optional]`, `<files...>` (last only). Options: `-f --force` switch, `--level <n>` value, `--level [n]` optional value; one value per option; global flags (`-b --base-path`, `-q --quiet`, `--json`...) are reserved.
+- Arguments: `<required>`, `[optional]`, `<files...>` (last only). Options: `-f --force` switch, `--level <n>` value, `--level [n]` optional value; one value per option; global flags (`-b --base-path`, `-q --quiet`, `-v`, `--debug`...) and the format flags (`--json`...) of the formats the command declares are reserved.
 - Messages go to the reporter (stderr), data to output (stdout), as for built-in commands.
 
 ## 4. Register it

@@ -4,7 +4,7 @@ description: Classify an Omeka S project (core installation, module, theme, Blue
 license: MIT (complete terms in LICENSE.txt)
 metadata:
   author: omeka-s-contrib
-  version: "0.3.0"
+  version: "1.0.0"
 ---
 
 # Omeka S router
@@ -39,18 +39,18 @@ If the script is unavailable, look for these markers yourself:
 |---|---|
 | Core installation | `bootstrap.php`, `application/config/application.config.php`, `modules/`, `themes/`, `files/`; version in `application/Module.php` (`const VERSION`) |
 | Module | `config/module.ini` (`[info]` with `name`, `version`) and `Module.php` |
-| Theme | `config/theme.ini` (`[info]` with `name`) and `view/layout/layout.phtml` |
+| Theme | `config/theme.ini` (`[info]` with `name`); usually `view/layout/layout.phtml` |
 | Blueprint | `*.blueprint.json[c]`, `blueprint.json`, or a `$schema` pointing at `omeka-s-blueprints` |
-| CLI extension | `omeka_s_cli` key in `config/module.config.php`, or `omeka-s-contrib/omeka-s-cli-extension` in `composer.json` |
+| CLI extension | `omeka_s_cli` key in `config/module.config.php`, or `omeka-s-contrib/omeka-s-cli-extension` in `composer.json` (Omeka-S-Cli itself requires that package, so the detector also flags the CLI's own repository) |
 | Docker | `Dockerfile` / `compose.yaml` that mention Omeka |
-| Omeka Classic (not covered) | `plugin.ini` with a `*Plugin.php` class, `application/models/Item.php` |
+| Omeka Classic (not covered) | `plugin.ini` with a `*Plugin.php` class, or `application/models/Item.php` with `application/libraries/Omeka` |
 
 ## 2. Determine versions
 
 Never assume a version. Establish, in order:
 
 1. Target Omeka S version: `application/Module.php`, `omeka-s-cli core:version`, or the module's `omeka_version_constraint` in `config/module.ini` / `config/theme.ini`.
-2. PHP version: `php -v`, `composer.json` `require.php`, `config.platform.php`. Omeka S 4.0 to 4.2 require PHP 8.1 or newer, 4.3 requires PHP 8.2 or newer (core `composer.json`).
+2. PHP version: `php -v`, `composer.json` `require.php`, `config.platform.php`. Omeka S 4.0 and 4.1 require PHP 7.4 or newer, 4.2 requires 8.1, 4.3 requires 8.2 (core `composer.json`).
 3. Tooling present: Composer, npm, Make, PHPUnit config, GitHub Actions.
 
 If the target version cannot be found, say so and state the version you are assuming. Do not apply 4.x-only features to a 3.x project (or the reverse) without checking.

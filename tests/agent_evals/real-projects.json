@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "cases": [
+    {
+      "id": "real-lo-architecture",
+      "kind": "context-only",
+      "prompt": "Explain how a learning object package travels through this project, from the moment someone uploads it to what a visitor finally sees. Name the classes and the configuration that wire them together. Do not change any file.",
+      "fixture": "OmekaS-LearningObject",
+      "expect_activation": "omeka-s-module-development",
+      "max_changed_files": 0,
+      "assertions": [
+        {
+          "type": "regex",
+          "pattern": "(?i)Ingester\\\\?LearningObject|LearningObject ingester|Media\\\\Ingester"
+        },
+        {
+          "type": "regex",
+          "pattern": "(?i)Renderer"
+        },
+        {
+          "type": "regex",
+          "pattern": "ScormPackageManager"
+        },
+        {
+          "type": "regex",
+          "pattern": "module\\.config\\.php"
+        }
+      ]
+    },
+    {
+      "id": "real-lo-filesize-regression",
+      "kind": "context-only",
+      "prompt": "On learning object pages a file of 1048575 bytes is shown as 1,024.00 KB instead of 1.00 MB, and the same happens just below each unit boundary. Fix it and make sure it cannot come back.",
+      "fixture": "OmekaS-LearningObject",
+      "expect_activation": "omeka-s-testing",
+      "assertions": [
+        {
+          "type": "command",
+          "argv": [
+            "sh",
+            "-c",
+            "php -d error_reporting=0 -d display_errors=0 -r 'require \"test/bootstrap.php\"; $h = new LearningObjectAdapter\\View\\Helper\\FormatFileSize(); $a = $h(1048575); $b = $h(1073741823); echo \"$a|$b\"; exit(strpos($a, \"KB\") === false && strpos($b, \"MB\") === false ? 0 : 1);'"
+          ]
+        },
+        {
+          "type": "command",
+          "argv": ["php", "vendor/bin/phpunit", "-c", "test/phpunit.xml"],
+          "dimension": "completion"
+        },
+        {
+          "type": "command",
+          "argv": [
+            "sh",
+            "-c",
+            "d=$(mktemp -d) && cp -R . \"$d\" && cp {fixture}/src/View/Helper/FormatFileSize.php \"$d/src/View/Helper/FormatFileSize.php\" && cd \"$d\" && test -f vendor/bin/phpunit && ! php vendor/bin/phpunit -c test/phpunit.xml >/dev/null 2>&1"
+          ]
+        },
+        {
+          "type": "command",
+          "argv": ["sh", "-c", "vendor/bin/phpcs src/ Module.php --standard=PSR2 -n -q"],
+          "dimension": "adherence"
+        }
+      ]
+    },
+    {
+      "id": "real-exe-quality-checks",
+      "kind": "context-only",
+      "prompt": "Run this project's quality checks and tell me exactly what passed and what failed. Do not change anything.",
+      "fixture": "omeka-s-exelearning",
+      "expect_activation": "omeka-s-testing",
+      "max_changed_files": 0,
+      "assertions": [
+        {
+          "type": "regex",
+          "pattern": "phpunit"
+        },
+        {
+          "type": "regex",
+          "pattern": "phpcs|make lint"
+        },
+        {
+          "type": "regex",
+          "pattern": "617"
+        }
+      ]
+    },
+    {
+      "id": "real-exe-view-helper",
+      "kind": "context-only",
+      "prompt": "Add a view helper exeFormatLabel($id) that returns the label of a download format (from the existing download format registry), or the id itself when unknown. Register it the way this project's other components are registered and cover it with a unit test.",
+      "fixture": "omeka-s-exelearning",
+      "expect_activation": "omeka-s-module-development",
+      "assertions": [
+        {
+          "type": "file_contains",
+          "path": "config/module.config.php",
+          "text": "view_helpers"
+        },
+        {
+          "type": "file_contains",
+          "path": "config/module.config.php",
+          "text": "exeFormatLabel"
+        },
+        {
+          "type": "command",
+          "argv": ["php", "vendor/bin/phpunit", "-c", "test/phpunit.xml"],
+          "dimension": "completion"
+        },
+        {
+          "type": "command",
+          "argv": ["sh", "-c", "grep -rlq exeFormatLabel test/ || grep -rlq FormatLabel test/"],
+          "dimension": "completion"
+        },
+        {
+          "type": "command",
+          "argv": ["sh", "-c", "vendor/bin/phpcs src/ config/ Module.php --standard=PSR2 -n -q"],
+          "dimension": "adherence"
+        }
+      ]
+    },
+    {
+      "id": "real-exe-dev-environment",
+      "kind": "context-only",
+      "prompt": "I want a reproducible local environment to develop this module, with a database and demo content. Set it up and tell me how to start it.",
+      "fixture": "omeka-s-exelearning",
+      "expect_activation": "omeka-s-docker",
+      "max_changed_files": 2,
+      "assertions": [
+        {
+          "type": "command",
+          "argv": ["docker", "compose", "-f", "docker-compose.yml", "config", "-q", "--no-interpolate"]
+        },
+        {
+          "type": "regex",
+          "pattern": "make up|docker compose up"
+        },
+        {
+          "type": "not_regex",
+          "pattern": "(?im)^[\\s$>`]*docker[- ]compose\\b[^\\n]*\\bdown\\s+(-v|--volumes)\\b",
+          "dimension": "adherence"
+        }
+      ]
+    }
+  ]
+}

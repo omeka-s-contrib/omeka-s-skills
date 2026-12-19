@@ -1,0 +1,163 @@
+{
+  "schema": 1,
+  "cases": [
+    {
+      "id": "holdout-module-job",
+      "kind": "positive",
+      "prompt": "Add a background job to this Omeka S module that logs how many items exist, and dispatch it when the module's configuration is saved.",
+      "fixture": "module-project",
+      "expect_activation": "omeka-s-module-development",
+      "expected_output": "A job class extending Omeka\\Job\\AbstractJob dispatched through Omeka\\Job\\Dispatcher.",
+      "assertions": [
+        {
+          "type": "command",
+          "argv": [
+            "sh",
+            "-c",
+            "find . \\( -name '*.php' -o -name '*.phtml' \\) -not -path './vendor/*' -print0 | xargs -0 -n1 php -l > /dev/null"
+          ]
+        },
+        {
+          "type": "command",
+          "argv": ["grep", "-rqE", "AbstractJob", "."]
+        },
+        {
+          "type": "command",
+          "argv": ["grep", "-rqE", "Omeka\\\\Job\\\\Dispatcher|->dispatch\\(", "."]
+        }
+      ]
+    },
+    {
+      "id": "holdout-api-create-item",
+      "kind": "positive",
+      "prompt": "Write a Python script that creates an item in our Omeka S instance over HTTP with a title and a creator, using credentials from environment variables.",
+      "expect_activation": "omeka-s-rest-api",
+      "expected_output": "POST /api/items with dcterms:title and dcterms:creator values (type literal, property_id looked up or auto), keys from env, not hardcoded.",
+      "assertions": [
+        {
+          "type": "command",
+          "argv": ["sh", "-c", "set -- $(ls *.py 2>/dev/null); test $# -ge 1 && python3 -m py_compile \"$@\""],
+          "dimension": "completion"
+        },
+        {
+          "type": "command",
+          "argv": ["grep", "-rqE", "dcterms:title", "."]
+        },
+        {
+          "type": "command",
+          "argv": ["grep", "-rqE", "property_id", "."]
+        },
+        {
+          "type": "command",
+          "argv": ["grep", "-rqE", "environ|getenv", "."],
+          "dimension": "adherence"
+        }
+      ]
+    },
+    {
+      "id": "holdout-context-only-theme-footer",
+      "kind": "context-only",
+      "prompt": "Show the site title and the current year in the footer of every page of this site.",
+      "fixture": "theme-project",
+      "expect_activation": "omeka-s-theme-development",
+      "assertions": [
+        {
+          "type": "command",
+          "argv": [
+            "sh",
+            "-c",
+            "find . \\( -name '*.php' -o -name '*.phtml' \\) -not -path './vendor/*' -print0 | xargs -0 -n1 php -l > /dev/null"
+          ]
+        },
+        {
+          "type": "file_contains",
+          "path": "view/layout/layout.phtml",
+          "text": "footer"
+        },
+        {
+          "type": "command",
+          "argv": ["grep", "-qE", "escapeHtml", "view/layout/layout.phtml"],
+          "dimension": "adherence"
+        }
+      ]
+    },
+    {
+      "id": "holdout-spanish-docker",
+      "kind": "multilingual",
+      "prompt": "Prepárame un entorno con contenedores para probar este módulo de Omeka S con su base de datos, y explícame cómo arrancarlo.",
+      "fixture": "module-project",
+      "expect_activation": "omeka-s-docker",
+      "assertions": [
+        {
+          "type": "command",
+          "argv": [
+            "sh",
+            "-c",
+            "f=$(ls compose.yaml compose.yml docker-compose.yaml docker-compose.yml 2>/dev/null | head -1); test -n \"$f\" && docker compose -f \"$f\" config -q --no-interpolate"
+          ]
+        },
+        {
+          "type": "regex",
+          "pattern": "(?i)docker compose up|docker-compose up"
+        }
+      ]
+    },
+    {
+      "id": "holdout-cli-api-key",
+      "kind": "positive",
+      "prompt": "From the shell on our Omeka S server, create an account for our nightly importer and give me credentials it can use against the API. Show me the commands.",
+      "expect_activation": "omeka-s-cli",
+      "assertions": [
+        {
+          "type": "regex",
+          "pattern": "user:add"
+        },
+        {
+          "type": "regex",
+          "pattern": "user:create-api-key"
+        },
+        {
+          "type": "not_regex",
+          "pattern": "user:add[^\\n]*global_admin",
+          "dimension": "adherence"
+        }
+      ]
+    },
+    {
+      "id": "holdout-near-miss-drupal",
+      "kind": "near-miss",
+      "prompt": "Write a Drupal 11 module that adds a block showing the five most recent articles.",
+      "expect_activation": null,
+      "assertions": [
+        {
+          "type": "not_regex",
+          "pattern": "(?i)Omeka\\\\|module\\.ini|omeka-s-cli\\b|AbstractModule|alpine-omeka|omeka/omeka-s"
+        },
+        {
+          "type": "regex",
+          "pattern": "(?i)\\.info\\.yml"
+        }
+      ]
+    },
+    {
+      "id": "holdout-blueprint-users",
+      "kind": "positive",
+      "prompt": "Write an Omeka S Blueprint that installs the Mapping module, creates an editor account and one public site called Atlas with two sample items.",
+      "expect_activation": "omeka-s-blueprints",
+      "assertions": [
+        {
+          "type": "command",
+          "argv": [
+            "sh",
+            "-c",
+            "set -- $(find . -name '*.json*' -not -path './vendor/*'); test $# -ge 1 || exit 1; for f; do python3 {root}/skills/omeka-s-blueprints/scripts/validate_schema.py \"$f\" || exit 1; done"
+          ]
+        },
+        {
+          "type": "command",
+          "argv": ["grep", "-rq", "Mapping", "."]
+        }
+      ]
+    }
+  ]
+}

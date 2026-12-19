@@ -5,7 +5,7 @@ license: MIT (complete terms in LICENSE.txt)
 compatibility: Needs PHP 8.1+ (8.2+ for Omeka S 4.3) and Composer; integration tests need a dedicated MySQL or MariaDB database (the test bootstrap drops its tables).
 metadata:
   author: omeka-s-contrib
-  version: "0.3.0"
+  version: "1.0.0"
 ---
 
 # Omeka S testing
@@ -47,7 +47,7 @@ Facts from core source (`application/src/Test/*`, `application/test/bootstrap.ph
 - **The test bootstrap drops every table in that database and reinstalls the schema.** Use a dedicated empty database such as `omeka_test`, never a real instance's database. Confirm the `dbname` before running anything.
 - Core CI creates the database, rewrites `database.ini` with `sed`, then runs PHPUnit from `application/test` with the project's PHPUnit config. Mirror that in CI for modules: install Omeka S, place the module in `modules/`, point tests at it.
 
-Write tests that use the real API (`$services->get('Omeka\ApiManager')`) to create fixtures, and assert permissions by authenticating as different roles.
+Write tests that use the real API (`$services->get('Omeka\ApiManager')`) to create fixtures. To assert permissions, sign in as different roles **and** rebuild `Omeka\Acl` first: the test application built its ACL while installing, when every privilege is allowed, so without the rebuild an ACL assertion proves nothing (see `references/test-patterns.md`).
 
 ## 5. Level C: browser checks
 
