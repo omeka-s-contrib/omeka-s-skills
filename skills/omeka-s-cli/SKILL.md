@@ -114,7 +114,7 @@ Blueprints (declarative whole-instance setup): see `omeka-s-blueprints`. Vocabul
 ## 4. Decision rules
 
 - Prefer `--json` plus `jq` over parsing tables.
-- Destructive commands (`db:import`, `db:clear`, `db:export --force` over an existing file, `module:delete --force`, `user:delete`, `site:delete`, `core:update`, `blueprint:deploy --force`, `core:download --force`) need explicit user approval on anything that is not a throwaway instance. Run the `--dry-run` form first when one exists.
+- Destructive commands (`db:import`, `db:clear`, `db:export --force` over an existing file, `module:uninstall` (removes the module's data), `module:delete --force`, `theme:delete --force`, `item:delete --force` / `item-set:delete --force` (everything the filters match), `user:delete`, `site:delete`, `vocabulary:delete`, `custom-vocabulary:delete`, `resource-template:delete`, `core:update`, `blueprint:deploy --force`, `core:download --force`) need explicit user approval on anything that is not a throwaway instance. Run the `--dry-run` form first when one exists; `user:delete`, `site:delete` and `vocabulary:delete` neither ask nor offer `--dry-run`.
 - `core:update`, `db:import` and `db:clear` have no `--dry-run`: the backup taken before them is the safety net.
 - Pin versions (`core:download DIR 4.3.0`, `module:download name:1.2.3`) in reproducible scripts and CI.
 - `module:download` checks compatibility with the installed Omeka S version; `--force` overrides it. Do not use `--force` just to silence an error: read the message.

@@ -66,13 +66,13 @@ uv run scripts/validate_schema.py my.blueprint.json          # or: pipx run scri
 
 `uv` (or `pipx`) runs the script in an isolated environment with `jsonschema` pinned in the script header, so nothing is installed into the system Python. Exit codes: 0 valid, 1 schema violations, 2 unreadable input, 3 `jsonschema` unavailable (with plain `python3` and no `jsonschema`). Add `--json` for machine-readable output. If neither tool is available, say so and fall back to the pre-check below, reporting that full validation was not performed.
 
-[scripts/check_blueprint.py](scripts/check_blueprint.py) is a dependency-free pre-check for common mistakes (unknown or legacy keys, bad enums, absolute paths, escaping `destination`). It does not resolve `$import` and misses some schema rules; a clean pre-check is not a pass. Run it with `python3 scripts/check_blueprint.py FILE` (exit 0 clean, 1 problems, 2 unreadable).
+[scripts/check_blueprint.py](scripts/check_blueprint.py) is a dependency-free pre-check for common mistakes (unknown or legacy top-level keys, bad enums, absolute paths, escaping `destination`). It does not resolve `$import` and misses some schema rules; a clean pre-check is not a pass. Run it with `python3 scripts/check_blueprint.py FILE` (exit 0 clean, 1 problems, 2 unreadable; a `users[].password` is only a warning, since Playground demos need one).
 
 ## 5. Deploy, export, bundle (Omeka-S-Cli)
 
 ```bash
 omeka-s-cli blueprint:deploy site.blueprint.jsonc --skip core --dry-run     # preview on an installed instance
-omeka-s-cli blueprint:deploy site.blueprint.jsonc --skip core --force       # apply; existing records are skipped
+omeka-s-cli blueprint:deploy site.blueprint.jsonc --skip core --force       # apply; existing records are skipped, settings and files rewritten
 omeka-s-cli blueprint:deploy site.blueprint.jsonc --skip core --force --update   # also reconcile changed ones
 omeka-s-cli blueprint:deploy site.blueprint.jsonc --skip core,modules,themes --force   # re-apply selected phases
 omeka-s-cli blueprint:export snapshot.blueprint.jsonc [--include site-permissions]
@@ -81,7 +81,7 @@ omeka-s-cli blueprint:bundle site.blueprint.jsonc ./bundle                   # s
 omeka-s-cli blueprint:deploy ./bundle/blueprint.json --self-contained --skip core --force
 ```
 
-Omeka-S-Cli runs phases in this order: `core`, `modules`, `themes`, `files`, `vocabularies`, `resourceTemplates`, `users`, `sites`, `itemSets`, `items`, `settings` (`--skip` takes a comma-separated list of them). List modules after the modules they depend on (Common first). A config entry that cannot be applied stops the deploy. On an already installed instance the CLI demands `--skip core --force`: treat that as a prompt to confirm the instance is disposable. Repeat deploys are idempotent for records that exist (skipped unless `--update`).
+Omeka-S-Cli runs phases in this order: `core`, `modules`, `themes`, `files`, `vocabularies`, `resourceTemplates`, `users`, `sites`, `itemSets`, `items`, `settings` (`--skip` takes a comma-separated list of them). List modules after the modules they depend on (Common first). A config entry that cannot be applied stops the deploy. On an already installed instance the CLI demands `--skip core --force`: treat that as a prompt to confirm the instance is disposable. Repeat deploys skip records that exist (unless `--update`), but write `settings` and `files` every time, overwriting changes made in the admin.
 
 The core phase installs Omeka S: it downloads the release (from `install.source`, else `preferredVersions.omeka`, else the latest) into `--base-path`, writes `config/database.ini` from `--db-host`, `--db-name`, `--db-user`, `--db-password` (a fresh deploy without them fails before the download), and installs with the `--admin-*` options or `install.admin`. It refuses an instance that is already installed, and stops if the database can't be reached. To reset an instance and deploy from scratch, empty the database first (destructive: back up and ask):
 

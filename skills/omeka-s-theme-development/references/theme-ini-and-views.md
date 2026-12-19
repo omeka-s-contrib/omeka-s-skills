@@ -1,10 +1,10 @@
 # theme.ini and view layout notes
 
-Verified against Omeka S v4.2.1 core source (view helper names re-checked in v4.3.0) and the `default` theme v1.9.3 / `freedom` theme in `omeka-s-themes`.
+Verified against Omeka S v4.2.1 core source (view helper names re-checked in v4.3.0) and the `default` theme v1.9.4 / `freedom` theme in `omeka-s-themes`.
 
 ## Validity
 
-`Omeka\Site\Theme\Manager::iniIsValid()` requires only `name` in `[info]`. Everything else is optional but expected by the admin: `version`, `author`, `omeka_version_constraint`, `theme_link`, `author_link`, `description`.
+`Omeka\Site\Theme\Manager::iniIsValid()` requires only `name` in `[info]`. Everything else is optional; the admin shows `version`, `author`, `author_link`, `description` and checks `omeka_version_constraint`. `theme_link` is a community convention core does not read.
 
 ## Override map (copy from the target core version)
 
