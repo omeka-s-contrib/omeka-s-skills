@@ -5,7 +5,7 @@ license: MIT (complete terms in LICENSE.txt)
 compatibility: Needs a shell and the third-party Omeka-S-Cli (PHP 8.2+ per its documentation) installed; some commands need network access and a database; db:export, db:import and core:update --migrate need Omeka-S-Cli 1.0.0 or later, db:clear 1.0.1; db:export and db:import also need the MariaDB or MySQL client tools.
 metadata:
   author: omeka-s-contrib
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Omeka S CLI (Omeka-S-Cli)

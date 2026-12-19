@@ -4,6 +4,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-19 - Release archives
+
+### Fixed
+
+- Supply the complete bundle, 13 individual skill ZIPs and `SHA256SUMS` missing from the immutable v1.0.0 release. Skill guidance and scripts are unchanged.
+
 ## [1.0.0] - 2026-12-19 - Stable release
 
 First stable release. The 13 skills are unchanged in name and layout; 1.0.0 adds a stability contract, real-agent evaluations and a round of corrections from an independent review against upstream sources.

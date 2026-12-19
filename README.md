@@ -48,7 +48,7 @@ npx skills add omeka-s-contrib/omeka-s-skills -a codex
 npx skills add omeka-s-contrib/omeka-s-skills --skill omeka-s-blueprints --skill omeka-s-cli -a cursor -y
 ```
 
-Pin a release instead of the default branch: `npx skills add omeka-s-contrib/omeka-s-skills@v1.0.0`.
+Pin a release instead of the default branch: `npx skills add omeka-s-contrib/omeka-s-skills@v1.0.1`.
 
 ## Available skills
 
@@ -56,7 +56,7 @@ Every skill is independent: install any subset. The table below is generated fro
 
 <!-- skills:start -->
 
-13 skills, version 1.0.0.
+13 skills, version 1.0.1.
 
 | Skill | What it covers |
 | --- | --- |
