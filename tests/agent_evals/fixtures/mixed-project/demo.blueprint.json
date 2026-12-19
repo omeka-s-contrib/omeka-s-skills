@@ -1,0 +1,5 @@
+{
+  "$schema": "https://omeka-s-contrib.github.io/omeka-s-blueprints/schema/v0/blueprint-schema.json",
+  "modules": [{ "name": "Exhibits", "state": "activate" }],
+  "sites": [{ "title": "Demo", "slug": "demo", "theme": "default" }]
+}

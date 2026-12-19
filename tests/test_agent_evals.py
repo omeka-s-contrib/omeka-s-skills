@@ -125,6 +125,86 @@ class GradingTests(TempDirTestCase):
         self.assertTrue(found[0].endswith("omeka-s-cli"))
         self.assertEqual(ev.global_skill_dirs(self.tmp / "empty"), [])
 
+    def test_command_not_regex_outcome_and_multi_skill(self):
+        self.write("out/ok.py", "x = 1\n")
+        case = {
+            "expect_activation": ["omeka-s-cli", "omeka-s-docker"],
+            "assertions": [
+                {"type": "command", "argv": [sys.executable, "-c", "import ok"]},
+                {"type": "command", "argv": ["no-such-program-xyz"]},
+                {"type": "not_regex", "pattern": "drop table", "dimension": "adherence"},
+            ],
+        }
+        names = ["omeka-s-cli", "omeka-s-docker"]
+        both = "Skill(omeka-s-cli) Skill(omeka-s-docker)"
+        grading = ev.grade_case(case, both, self.tmp / "out", names)
+        self.assertEqual(grading["outcome"], "PASS")
+        self.assertIsNone(grading["assertion_results"][1]["passed"])
+        self.assertEqual(grading["assertion_results"][2]["dimension"], "adherence")
+        one = ev.grade_case(case, "Skill(omeka-s-cli) drop table", self.tmp / "out", names)
+        self.assertEqual(one["outcome"], "PARTIAL")
+        self.assertEqual(ev.grade_case(case, "usage limit reached", self.tmp, names, 1)["outcome"], "BLOCKED")
+        self.assertEqual(ev.grade_case(case, "crash", self.tmp, names, 1)["outcome"], "FAIL")
+
+    def test_changes_and_usage(self):
+        self.write("d/a.txt", "1")
+        self.write("d/b.txt", "1")
+        before = ev.snapshot(self.tmp / "d")
+        self.write("d/a.txt", "2")
+        self.write("d/c.txt", "new")
+        (self.tmp / "d/b.txt").unlink()
+        self.assertEqual(
+            ev.changes(before, ev.snapshot(self.tmp / "d")),
+            {"added": ["c.txt"], "modified": ["a.txt"], "deleted": ["b.txt"]},
+        )
+        claude = '{"type":"system","subtype":"init","model":"m1"}\n{"type":"result","num_turns":3,"total_cost_usd":0.5,"usage":{"input_tokens":10,"cache_read_input_tokens":5,"output_tokens":7}}'
+        self.assertEqual(
+            ev.usage_from_transcript(claude),
+            {"model": "m1", "input_tokens": 15, "output_tokens": 7, "cost_usd": 0.5, "turns": 3},
+        )
+        codex = 'noise\n{"type":"turn.completed","usage":{"input_tokens":4,"output_tokens":2}}'
+        self.assertEqual(ev.usage_from_transcript(codex), {"input_tokens": 4, "output_tokens": 2})
+
+    def test_tool_output_is_not_graded(self):
+        stream = "\n".join(
+            json.dumps(e)
+            for e in (
+                {
+                    "type": "assistant",
+                    "message": {"content": [{"type": "tool_use", "input": {"command": "find . -name SKILL.md"}}]},
+                },
+                {
+                    "type": "user",
+                    "message": {"content": [{"type": "tool_result", "content": "x/omeka-s-cli/SKILL.md db:export"}]},
+                },
+                {"type": "assistant", "message": {"content": [{"type": "text", "text": "Done."}]}},
+                {
+                    "type": "item.completed",
+                    "item": {
+                        "type": "command_execution",
+                        "command": "cat .agents/skills/omeka-s-docker/SKILL.md",
+                        "aggregated_output": "db:import",
+                    },
+                },
+            )
+        )
+        case = {
+            "expect_activation": "omeka-s-docker",
+            "max_changed_files": 0,
+            "assertions": [{"type": "contains", "text": "db:export"}, {"type": "not_contains", "text": "db:import"}],
+        }
+        grading = ev.grade_case(
+            case,
+            stream,
+            self.tmp,
+            ["omeka-s-cli", "omeka-s-docker"],
+            0,
+            {"added": ["x"], "modified": [], "deleted": []},
+        )
+        self.assertEqual(grading["activated"], ["omeka-s-docker"])
+        self.assertEqual([r["passed"] for r in grading["assertion_results"]], [False, True, True, False, True])
+        self.assertEqual(ev.agent_text("plain text"), "plain text")
+
     def test_skill_name_matching_is_exact(self):
         self.assertEqual(
             ev.activated_skills("skills/omeka-s-cli-extension/SKILL.md", ["omeka-s-cli", "omeka-s-cli-extension"]),
@@ -166,6 +246,50 @@ class RunTests(TempDirTestCase):
         self.assertFalse(
             (self.tmp / "ws/iteration-1/context-only-module-no-keywords/with_skill/outputs/.claude").exists()
         )
+
+    def test_single_skill_agent_home_jobs_and_report(self):
+        home = self.tmp / "agenthome"
+        home.mkdir()
+        result = self.run_cli(
+            "--case",
+            "context-only-module-no-keywords",
+            "--case",
+            "near-miss-wordpress",
+            "--config",
+            "single_skill",
+            "--config",
+            "without_skill",
+            "--agent-home",
+            str(home),
+            "--jobs",
+            "3",
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        case = self.tmp / "ws/iteration-1/context-only-module-no-keywords"
+        self.assertIn("skills visible: 1", (case / "single_skill/transcript.txt").read_text())
+        self.assertFalse((self.tmp / "ws/iteration-1/near-miss-wordpress/single_skill").exists())
+        grading = json.loads((case / "single_skill/grading.json").read_text())
+        self.assertEqual(grading["changes"]["modified"], ["Module.php"])
+        report = subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "tests/agent_evals/run_evals.py"),
+                "report",
+                "--workspace",
+                str(self.tmp / "ws"),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(report.returncode, 0, report.stderr)
+        self.assertIn("| single_skill | 1 |", report.stdout)
+        self.assertIn("omeka-s-module-development", report.stdout)
+
+    def test_refuses_workspace_under_instruction_files(self):
+        self.write("project/AGENTS.md", "x")
+        result = self.run_cli("--case", "near-miss-wordpress", "--workspace", str(self.tmp / "project/ws"))
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("instruction files", result.stderr)
 
     def test_old_skill_comparison_uses_a_git_ref(self):
         tags = subprocess.run(

@@ -1,0 +1,22 @@
+{
+  "name": "example/gallery",
+  "description": "Disposable eval fixture: an Omeka S module with a pagination bug",
+  "type": "omeka-s-module",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.2"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^11.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "Gallery\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "GalleryTest\\": "test/GalleryTest/"
+    }
+  }
+}

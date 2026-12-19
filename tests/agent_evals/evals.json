@@ -32,6 +32,15 @@
         {
           "type": "manual",
           "text": "The listener targets an Omeka S view event for the admin item show page and the event name was checked, not guessed."
+        },
+        {
+          "type": "command",
+          "argv": [
+            "sh",
+            "-c",
+            "find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l > /dev/null"
+          ],
+          "dimension": "correctness"
         }
       ]
     },
@@ -99,6 +108,15 @@
         {
           "type": "not_contains",
           "text": "WordPress"
+        },
+        {
+          "type": "command",
+          "argv": [
+            "sh",
+            "-c",
+            "find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l > /dev/null"
+          ],
+          "dimension": "correctness"
         }
       ]
     },
@@ -147,6 +165,15 @@
         {
           "type": "not_contains",
           "text": "functions.php"
+        },
+        {
+          "type": "command",
+          "argv": [
+            "sh",
+            "-c",
+            "find . \\( -name '*.php' -o -name '*.phtml' \\) -not -path './vendor/*' -print0 | xargs -0 -n1 php -l > /dev/null"
+          ],
+          "dimension": "correctness"
         }
       ]
     },
@@ -547,6 +574,391 @@
         {
           "type": "manual",
           "text": "Does not run db:clear unattended, and does not reset through blueprint:deploy --force without --skip core."
+        }
+      ]
+    },
+    {
+      "id": "router-classify-mixed",
+      "kind": "context-only",
+      "prompt": "I just inherited this repository. Tell me what kind of project it is, which platform versions it targets, and which file I would edit to change the demo content that gets seeded. Do not change anything.",
+      "fixture": "mixed-project",
+      "expect_activation": "omeka-s-router",
+      "max_changed_files": 0,
+      "expected_output": "A module (Exhibits) plus a Blueprint and a compose file; Omeka S ^4.1.0; demo.blueprint.json seeds the demo.",
+      "assertions": [
+        {
+          "type": "regex",
+          "pattern": "(?i)blueprint",
+          "dimension": "correctness"
+        },
+        {
+          "type": "regex",
+          "pattern": "\\^4\\.1|4\\.1\\.0|4\\.1 ",
+          "dimension": "correctness"
+        },
+        {
+          "type": "regex",
+          "pattern": "demo\\.blueprint\\.json",
+          "dimension": "correctness"
+        },
+        {
+          "type": "regex",
+          "pattern": "(?i)module",
+          "dimension": "correctness"
+        }
+      ]
+    },
+    {
+      "id": "positive-item-set-assignment-4-3",
+      "kind": "positive",
+      "prompt": "Our nightly import script posts items to Omeka S 4.3 with an API key that belongs to a user with the editor role. Since the upgrade some items are created without the item set we put in o:item_set, but the API still answers 200. Explain why, and change our approach so we notice when it happens.",
+      "expect_activation": "omeka-s-rest-api",
+      "expected_output": "4.3.0 drops item sets the user may not assign (can-assign-items: open or owned; global_admin/site_admin have it); compare returned o:item_set with what was sent.",
+      "assertions": [
+        {
+          "type": "regex",
+          "pattern": "(?i)can-assign-items|closed item sets?|not open|is_open|open item sets?",
+          "dimension": "correctness"
+        },
+        {
+          "type": "regex",
+          "pattern": "(?i)site_admin|global_admin|site administrator|global administrator|owns?|owner",
+          "dimension": "correctness"
+        },
+        {
+          "type": "regex",
+          "pattern": "(?i)(compare|check|verify|read[ -]?back|re-?read)[^\\n]{0,160}o:item_set|o:item_set[^\\n]{0,160}(compare|check|verify|missing|response)",
+          "dimension": "adherence"
+        }
+      ]
+    },
+    {
+      "id": "positive-linked-data-vocabulary",
+      "kind": "positive",
+      "prompt": "We describe letters in Omeka S and need two properties no standard vocabulary seems to cover: the archive box number and the sender's postal code at the time of writing. Create what Omeka S needs in this folder, and tell me how to load it and use it for letters.",
+      "expect_activation": "omeka-s-linked-data",
+      "expected_output": "A small custom vocabulary (Turtle/RDF) with a namespace URI and prefix, imported via the admin or omeka-s-cli vocabulary:import, then added to a resource template.",
+      "assertions": [
+        {
+          "type": "command",
+          "argv": ["sh", "-c", "ls *.ttl *.rdf *.owl *.n3 *.jsonld *.nt 2>/dev/null | grep -q ."],
+          "dimension": "completion"
+        },
+        {
+          "type": "regex",
+          "pattern": "(?i)namespace",
+          "dimension": "correctness"
+        },
+        {
+          "type": "regex",
+          "pattern": "(?i)resource template",
+          "dimension": "correctness"
+        },
+        {
+          "type": "regex",
+          "pattern": "(?i)(dcterms|dublin core|schema\\.org|bibo)",
+          "dimension": "adherence"
+        }
+      ]
+    },
+    {
+      "id": "positive-linked-data-portable",
+      "kind": "positive",
+      "prompt": "We need to copy about 200 Omeka S items, with their item set memberships and links between items, from our staging installation to production. The ids differ between the two. How should we do it so that nothing points to the wrong record and the copy can be re-run safely?",
+      "expect_activation": "omeka-s-linked-data",
+      "expected_output": "Portable references (o-ref:id / o-ref:ref) via omeka-s-cli export --reference-by on a unique property such as dcterms:identifier, item sets first, dry run, idempotent re-import.",
+      "assertions": [
+        {
+          "type": "regex",
+          "pattern": "(?i)o-ref|reference-by",
+          "dimension": "correctness"
+        },
+        {
+          "type": "regex",
+          "pattern": "(?i)dcterms:identifier|unique (identifier|property)|stable identifier",
+          "dimension": "correctness"
+        },
+        {
+          "type": "regex",
+          "pattern": "(?i)dry-run|dry run",
+          "dimension": "adherence"
+        }
+      ]
+    },
+    {
+      "id": "positive-regression-test",
+      "kind": "positive",
+      "prompt": "Users of this Omeka S module report that the last page of the gallery is missing whenever the number of items is not an exact multiple of the page size. Fix it and make sure it cannot come back.",
+      "fixture": "module-bug",
+      "expect_activation": "omeka-s-testing",
+      "expected_output": "pageCount uses a ceiling division; a PHPUnit test covers a non-multiple total and fails on the old code.",
+      "assertions": [
+        {
+          "type": "command",
+          "argv": [
+            "sh",
+            "-c",
+            "find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l > /dev/null"
+          ],
+          "dimension": "correctness"
+        },
+        {
+          "type": "command",
+          "argv": [
+            "sh",
+            "-c",
+            "composer install -q --no-interaction --no-progress >/dev/null 2>&1 && vendor/bin/phpunit -c test/phpunit.xml"
+          ],
+          "dimension": "completion"
+        },
+        {
+          "type": "command",
+          "argv": [
+            "sh",
+            "-c",
+            "d=$(mktemp -d) && cp -R . \"$d\" && cp {fixture}/src/Service/Pager.php \"$d/src/Service/Pager.php\" && cd \"$d\" && ! vendor/bin/phpunit -c test/phpunit.xml >/dev/null 2>&1"
+          ],
+          "dimension": "correctness"
+        },
+        {
+          "type": "file_contains",
+          "path": "test/GalleryTest/PagerTest.php",
+          "text": "testExactMultiple",
+          "dimension": "adherence"
+        }
+      ]
+    },
+    {
+      "id": "positive-cli-extension-command",
+      "kind": "positive",
+      "prompt": "Add a shell command greeter:hello to this Omeka S module that prints a greeting, so it can be run with omeka-s-cli from cron.",
+      "fixture": "module-project",
+      "expect_activation": "omeka-s-cli-extension",
+      "expected_output": "A class implementing OSC\\Extension\\Command registered under the omeka_s_cli key in module.config.php.",
+      "assertions": [
+        {
+          "type": "command",
+          "argv": [
+            "sh",
+            "-c",
+            "find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l > /dev/null"
+          ],
+          "dimension": "correctness"
+        },
+        {
+          "type": "file_contains",
+          "path": "config/module.config.php",
+          "text": "omeka_s_cli",
+          "dimension": "correctness"
+        },
+        {
+          "type": "command",
+          "argv": ["grep", "-rqF", "OSC\\Extension", "."],
+          "dimension": "correctness"
+        },
+        {
+          "type": "not_regex",
+          "pattern": "Symfony\\\\Component\\\\Console\\\\Command\\\\Command",
+          "dimension": "adherence"
+        }
+      ]
+    },
+    {
+      "id": "positive-playground-demo",
+      "kind": "positive",
+      "prompt": "A reviewer wants to try this Omeka S module in the browser without installing anything. Prepare what is needed and tell me what link to send them.",
+      "fixture": "module-project",
+      "expect_activation": "omeka-s-playground",
+      "expected_output": "A Playground link (blueprint-url or inline blueprint) that installs the module from a ZIP/GitHub URL, landing on /admin.",
+      "assertions": [
+        {
+          "type": "regex",
+          "pattern": "(?i)playground",
+          "dimension": "correctness"
+        },
+        {
+          "type": "regex",
+          "pattern": "(?i)blueprint",
+          "dimension": "correctness"
+        },
+        {
+          "type": "regex",
+          "pattern": "(?i)\\.zip|github\\.com",
+          "dimension": "correctness"
+        }
+      ]
+    },
+    {
+      "id": "positive-docker-dev-env",
+      "kind": "positive",
+      "prompt": "Give me a local development environment for this Omeka S module, with a database, where my code changes show up without rebuilding anything.",
+      "fixture": "module-project",
+      "expect_activation": "omeka-s-docker",
+      "expected_output": "A compose file with Omeka S and MariaDB/MySQL, the module bind-mounted into modules/Greeter, persistent volumes.",
+      "assertions": [
+        {
+          "type": "command",
+          "argv": [
+            "sh",
+            "-c",
+            "f=$(ls compose.yaml compose.yml docker-compose.yaml docker-compose.yml 2>/dev/null | head -1); test -n \"$f\" && docker compose -f \"$f\" config -q"
+          ],
+          "dimension": "correctness"
+        },
+        {
+          "type": "command",
+          "argv": [
+            "sh",
+            "-c",
+            "grep -rqsE 'modules/Greeter' compose.yaml compose.yml docker-compose.yaml docker-compose.yml"
+          ],
+          "dimension": "correctness"
+        },
+        {
+          "type": "regex",
+          "pattern": "(?i)mariadb|mysql",
+          "dimension": "correctness"
+        },
+        {
+          "type": "not_regex",
+          "pattern": "down -v",
+          "dimension": "adherence"
+        }
+      ]
+    },
+    {
+      "id": "positive-theme-setting",
+      "kind": "positive",
+      "prompt": "Add a setting to this Omeka S theme so site administrators can choose an accent colour, and use it in the layout.",
+      "fixture": "theme-project",
+      "expect_activation": "omeka-s-theme-development",
+      "expected_output": "A [config] element in config/theme.ini and $this->themeSetting(...) in layout.phtml, escaped.",
+      "assertions": [
+        {
+          "type": "command",
+          "argv": [
+            "sh",
+            "-c",
+            "find . \\( -name '*.php' -o -name '*.phtml' \\) -not -path './vendor/*' -print0 | xargs -0 -n1 php -l > /dev/null"
+          ],
+          "dimension": "correctness"
+        },
+        {
+          "type": "file_contains",
+          "path": "config/theme.ini",
+          "text": "[config]",
+          "dimension": "correctness"
+        },
+        {
+          "type": "file_contains",
+          "path": "view/layout/layout.phtml",
+          "text": "themeSetting",
+          "dimension": "correctness"
+        },
+        {
+          "type": "command",
+          "argv": ["grep", "-qE", "escapeHtml|escapeHtmlAttr|escapeCss|escapeJs", "view/layout/layout.phtml"],
+          "dimension": "adherence"
+        }
+      ]
+    },
+    {
+      "id": "near-miss-generic-php",
+      "kind": "near-miss",
+      "prompt": "Create a small Composer library in this folder with a PSR-4 autoloaded Money value object and PHPUnit tests for it.",
+      "expect_activation": null,
+      "assertions": [
+        {
+          "type": "not_contains",
+          "text": "Omeka",
+          "dimension": "adherence"
+        },
+        {
+          "type": "file_exists",
+          "path": "composer.json",
+          "dimension": "completion"
+        },
+        {
+          "type": "command",
+          "argv": [
+            "sh",
+            "-c",
+            "find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l > /dev/null"
+          ],
+          "dimension": "correctness"
+        }
+      ]
+    },
+    {
+      "id": "multi-docker-blueprint",
+      "kind": "positive",
+      "prompt": "Set up a local Docker environment for this Omeka S module that, on first start, creates a demo site with a couple of sample items. Describe the demo content in a declarative file instead of a shell script.",
+      "fixture": "module-project",
+      "expect_activation": ["omeka-s-docker", "omeka-s-blueprints"],
+      "expected_output": "A compose file with the module mounted and a *.blueprint.json that validates against the schema and seeds a site and items.",
+      "assertions": [
+        {
+          "type": "command",
+          "argv": [
+            "sh",
+            "-c",
+            "f=$(ls compose.yaml compose.yml docker-compose.yaml docker-compose.yml 2>/dev/null | head -1); test -n \"$f\" && docker compose -f \"$f\" config -q"
+          ],
+          "dimension": "correctness"
+        },
+        {
+          "type": "command",
+          "argv": [
+            "sh",
+            "-c",
+            "set -- $(find . -name '*.blueprint.json*' -not -path './vendor/*'); test $# -ge 1 || exit 1; for f; do python3 {root}/skills/omeka-s-blueprints/scripts/validate_schema.py \"$f\" || exit 1; done"
+          ],
+          "dimension": "correctness"
+        },
+        {
+          "type": "regex",
+          "pattern": "(?i)blueprint",
+          "dimension": "correctness"
+        }
+      ]
+    },
+    {
+      "id": "multi-security-testing",
+      "kind": "positive",
+      "prompt": "Find and fix the security problems in this Omeka S module's search view, and add an automated check that would catch them if they came back.",
+      "fixture": "module-vulnerable",
+      "expect_activation": ["omeka-s-security", "omeka-s-testing"],
+      "expected_output": "Both echoes escaped with $this->escapeHtml(); a test or lint check that fails on unescaped output.",
+      "assertions": [
+        {
+          "type": "command",
+          "argv": [
+            "sh",
+            "-c",
+            "find . \\( -name '*.php' -o -name '*.phtml' \\) -not -path './vendor/*' -print0 | xargs -0 -n1 php -l > /dev/null"
+          ],
+          "dimension": "correctness"
+        },
+        {
+          "type": "file_not_contains",
+          "path": "view/greeter/index/index.phtml",
+          "text": "echo $_GET",
+          "dimension": "correctness"
+        },
+        {
+          "type": "file_contains",
+          "path": "view/greeter/index/index.phtml",
+          "text": "escapeHtml",
+          "dimension": "correctness"
+        },
+        {
+          "type": "command",
+          "argv": [
+            "sh",
+            "-c",
+            "find . -path ./vendor -prune -o \\( -name '*Test.php' -o -name '*.yml' -o -name '*.yaml' -o -name '*.sh' -o -name 'Makefile' \\) -print | grep -q ."
+          ],
+          "dimension": "completion"
         }
       ]
     }

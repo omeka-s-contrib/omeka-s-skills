@@ -1,0 +1,15 @@
+services:
+  omeka:
+    image: erseco/alpine-omeka-s:4.3
+    ports: ["8080:8080"]
+    volumes:
+      - ./:/var/www/html/volume/modules/Exhibits
+      - ./demo.blueprint.json:/blueprint.json:ro
+    depends_on: [db]
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: omeka
+      MARIADB_USER: omeka
+      MARIADB_PASSWORD: omeka
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
