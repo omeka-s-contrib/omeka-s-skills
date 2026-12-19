@@ -1,6 +1,6 @@
 ---
 name: omeka-s-blueprints
-description: Author, validate, deploy, export, and bundle Omeka S Blueprints, the community JSON format that declares an Omeka S environment (install, modules, themes, vocabularies, resource templates, users, sites, items). Use when writing or reviewing a *.blueprint.json or blueprint.jsonc, using $schema, $import, x-playground or x-omeka-s-cli, or running omeka-s-cli blueprint:validate or blueprint:deploy for a reproducible setup.
+description: Author, validate, deploy, export, and bundle Omeka S Blueprints, the community JSON format that declares an Omeka S environment (install, modules, themes, vocabularies, resource templates, users, sites, items). Use when writing or reviewing a *.blueprint.json or blueprint.jsonc, using $schema, $import, x-playground or x-omeka-s-cli, or running omeka-s-cli blueprint:validate or blueprint:deploy for a reproducible setup, including resetting an instance and deploying a blueprint again from scratch.
 license: MIT (complete terms in LICENSE.txt)
 compatibility: Schema validation script runs with uv or pipx (isolated jsonschema). Deploying needs the optional third-party Omeka-S-Cli.
 metadata:
@@ -45,7 +45,7 @@ Details and edge cases: [references/format-notes.md](references/format-notes.md)
 2. Pin versions for reproducibility (`version` or a release ZIP/`#ref`), not branch heads.
 3. Put per-consumer settings in `x-*` blocks; do not invent top-level keys.
 4. Keep secrets out: pass admin passwords at deploy time (`--admin-password "$ADMIN_PASSWORD"`), not in the file.
-5. With schema v0.2.0 consumers, mark sample content `"onError": "skip"` so a broken link does not stop a demo. Omeka-S-Cli up to 0.22.0 rejects `onError` (see the version trap in section 4), so omit it there.
+5. Mark sample content `"onError": "skip"` so a broken link does not stop a demo. It needs a schema v0.2.0 consumer (see the version check in section 4).
 
 ## 4. Validate (do this before every deploy)
 
@@ -56,7 +56,7 @@ omeka-s-cli blueprint:validate partial.json --as modules          # validate an 
 omeka-s-cli blueprint:validate bundle/blueprint.json --self-contained
 ```
 
-**Version trap (verified by running Omeka-S-Cli 0.21.0 and 0.22.0 in a container, and in the 0.22.0 source: `BlueprintValidator::SCHEMA_SOURCE`):** `blueprint:validate` checks against the Blueprint schema **v0.1.0**, not the v0.2.0 copy bundled with this skill. v0.2.0 additions (`onError` on `items` and `itemSets`, `assignNewItems` on sites, and `{source}` entries for portable item and item-set files; a diff of the two published schemas shows only these property additions) are rejected by those CLI versions (`Additional object properties are not allowed: onError`). Decide which target you are writing for: use v0.1.0-compatible keys for Omeka-S-Cli up to 0.22.0, or v0.2.0 for consumers that support it, and say which you validated against. `blueprint:validate` exits non-zero (255) for an invalid file and prints `Blueprint validation failed`; always read its output, and use `--json` in scripts.
+**Version check (verified with Omeka-S-Cli 1.0.1, `BlueprintValidator::SCHEMA_SOURCE`):** Omeka-S-Cli 1.0.0 and later validate and deploys against Blueprint schema **v0.2.0**, the version bundled with this skill, including `onError` on `items` and `itemSets`, `assignNewItems` on sites, and `{source}` entries for portable item and item-set JSON-LD files. Releases up to 0.22.0, still bundled in some container images, validate against v0.1.0 and reject those keys (`Additional object properties are not allowed: onError`). Check `omeka-s-cli --version`: on an older CLI, update it or keep to v0.1.0 keys, and say which version you validated against. `blueprint:validate` exits non-zero (255) for an invalid file and prints `Blueprint validation failed`; always read its output, and use `--json` in scripts.
 
 Without the CLI, validate against the vendored schema (JSON Schema 2020-12). From this skill's directory:
 
@@ -81,7 +81,16 @@ omeka-s-cli blueprint:bundle site.blueprint.jsonc ./bundle                   # s
 omeka-s-cli blueprint:deploy ./bundle/blueprint.json --self-contained --skip core --force
 ```
 
-Omeka-S-Cli runs phases in this order: `core`, `modules`, `themes`, `files`, `vocabularies`, `resourceTemplates`, `users`, `sites`, `itemSets`, `items`, `settings` (`--skip` takes a comma-separated list of them). List modules after the modules they depend on (Common first). A config entry that cannot be applied stops the deploy. On an already installed instance the CLI demands `--force`: treat that as a prompt to confirm the instance is disposable. Repeat deploys are idempotent for records that exist (skipped unless `--update`).
+Omeka-S-Cli runs phases in this order: `core`, `modules`, `themes`, `files`, `vocabularies`, `resourceTemplates`, `users`, `sites`, `itemSets`, `items`, `settings` (`--skip` takes a comma-separated list of them). List modules after the modules they depend on (Common first). A config entry that cannot be applied stops the deploy. On an already installed instance the CLI demands `--skip core --force`: treat that as a prompt to confirm the instance is disposable. Repeat deploys are idempotent for records that exist (skipped unless `--update`).
+
+The core phase installs Omeka S: it downloads the release (from `install.source`, else `preferredVersions.omeka`, else the latest) into `--base-path`, writes `config/database.ini` from `--db-host`, `--db-name`, `--db-user`, `--db-password` (a fresh deploy without them fails before the download), and installs with the `--admin-*` options or `install.admin`. It refuses an instance that is already installed, and stops if the database can't be reached. To reset an instance and deploy from scratch, empty the database first (destructive: back up and ask):
+
+```bash
+omeka-s-cli db:clear --force    # Omeka-S-Cli 1.0.1+; drops every table, no undo
+omeka-s-cli blueprint:deploy site.blueprint.jsonc --base-path /var/www/omeka-s --admin-password "$ADMIN_PASSWORD"
+```
+
+A reset keeps `config/database.ini`, `modules/` and `themes/`. `--force` without `--skip core` still resets an installed instance, but that is deprecated: use `db:clear`.
 
 ## 6. Decision rules
 

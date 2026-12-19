@@ -1,0 +1,28 @@
+{
+  "id": "cli-core-update",
+  "category": "cli-usage",
+  "prompt": "Upgrade the Omeka S core to the latest release with omeka-s-cli and run the database migration.",
+  "expect_skill": "omeka-s-cli",
+  "must_mention": [
+    {
+      "skill": "omeka-s-cli",
+      "text": "core:update --migrate"
+    },
+    {
+      "skill": "omeka-s-cli",
+      "text": "--stage-dir"
+    },
+    {
+      "skill": "omeka-s-cli",
+      "text": "needs_migration"
+    },
+    {
+      "skill": "omeka-s-cli",
+      "text": ".htaccess.bak"
+    },
+    {
+      "skill": "omeka-s-cli",
+      "text": "not the database"
+    }
+  ]
+}

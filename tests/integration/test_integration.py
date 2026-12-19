@@ -45,6 +45,12 @@ def schema_runner():
 ENABLED = os.environ.get("OMEKA_INTEGRATION") == "1" and shutil.which("docker")
 
 
+def cli_at_least(version, minimum):
+    """Compare an Omeka-S-Cli version string such as '1.0.0' or '0.22.0-rc.1' with a (major, minor, patch) tuple."""
+    numbers = tuple(int(part) for part in re.findall(r"\d+", version.split("-")[0])[:3])
+    return numbers >= minimum
+
+
 def free_port():
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
@@ -133,7 +139,7 @@ class RealOmekaTests(unittest.TestCase):
         self.assertEqual(self.api("items", "--id", "999999").returncode, 1)
 
     def test_blueprint_validation_agrees_with_the_schema_script(self):
-        """The CLI validates against schema v0.1.0 (up to 0.22.0); v0.1.0-compatible files must agree with the v0.2.0 script."""
+        """CLI 1.0.0+ validates against schema v0.2.0 and must agree with the vendored v0.2.0 script; older CLIs reject v0.2.0 keys."""
         compatible_valid = [
             EXAMPLES / "minimal.blueprint.json",
             EXAMPLES / "site-with-content.blueprint.json",
@@ -148,10 +154,11 @@ class RealOmekaTests(unittest.TestCase):
                 "invalid-absolute-source.json",
             )
         ]
+        v020_only = FIXTURES / "valid-v020-features.blueprint.json"
         runner = schema_runner()
         if not runner:
             self.skipTest("needs uv or jsonschema for the schema comparison")
-        for path in compatible_valid + invalid:
+        for path in compatible_valid + invalid + [v020_only]:
             subprocess.run(
                 ["docker", "cp", str(path), "%s-omeka-1:/tmp/%s" % (self.project, path.name)],
                 check=True,
@@ -167,6 +174,13 @@ class RealOmekaTests(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0, result.stdout)
                 self.assertIn("invalid", result.stdout + result.stderr)
                 self.assertEqual(subprocess.run(runner + [str(path)], capture_output=True).returncode, 1)
+        self.assertEqual(subprocess.run(runner + [str(v020_only)], capture_output=True).returncode, 0)
+        result = self.cli("blueprint:validate", "/tmp/" + v020_only.name, check=False)
+        if cli_at_least(self.cli_version, (1, 0, 0)):
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        else:  # up to 0.22.0 the CLI validates against v0.1.0
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("onError", result.stdout + result.stderr)
 
     def test_blueprint_dry_run_then_deploy_then_read_back_over_the_api(self):
         subprocess.run(
