@@ -376,14 +376,14 @@
       },
       "affects": ["repo"],
       "reviewed": {
-        "release": "v1.11.0",
+        "release": "v1.12.1",
         "files": {
           "README.md": "952bdb6beacf673f67e29eccd2dff1166eddbf4c",
-          "docs/commands.md": "306735a679d6ef7d280423c9a1e6dcebb8bf0143",
+          "docs/commands.md": "a77985e1fa7e899d854ceb73a66e5d97d7388940",
           "docs/creating-skills.md": "ae63fe1751e93871a1a313b3eac348739ca81955",
-          "docs/agents.md": "e5fc903b1080d58a6e48a229e4d279d94a88c41b"
+          "docs/agents.md": "1bc725ac47d58c7471333127960be2d496f56a7a"
         },
-        "date": "2026-12-19"
+        "date": "2026-12-21"
       }
     },
     {
