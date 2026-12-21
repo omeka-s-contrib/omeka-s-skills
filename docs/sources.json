@@ -432,11 +432,11 @@
       },
       "affects": ["omeka-s-mutation-testing"],
       "reviewed": {
-        "release": "v5.4.0",
+        "release": "v5.5.0",
         "files": {
-          "composer.json": "04a6a4d3e23e343af62cd279a6c80475efe7c933"
+          "composer.json": "ef29213a02a95095c69704a22c71ab723b6d5608"
         },
-        "date": "2026-12-10"
+        "date": "2026-12-21"
       }
     },
     {
