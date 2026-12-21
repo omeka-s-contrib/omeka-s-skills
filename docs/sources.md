@@ -18,6 +18,8 @@ Skills distinguish these categories; when you edit a skill, keep the distinction
 
 The table is generated from [`sources.json`](sources.json) (`make generate`). A scheduled workflow compares each source with its last *reviewed* state and opens or updates one maintenance issue. "Reviewed" is only advanced by a human after reading the diff (`python3 scripts/upstream_check.py mark-reviewed <id>`).
 
+Infection and StrykerJS are monitored at release time. Review the release diff for changes to scoring, report formats, configuration and runtime requirements. For Pest documentation, only changes to `mutation-testing.md` on `5.x` trigger a content alert. Periodic review reminders still apply.
+
 <!-- sources:start -->
 
 | Source | Kind | Tracked | Reviewed | Affects |
@@ -33,11 +35,11 @@ The table is generated from [`sources.json`](sources.json) (`make generate`). A 
 | [alpine-omeka-s (container image)](https://github.com/erseco/alpine-omeka-s) | github-repo | releases, 2 file(s) | v4.3.0 (2026-12-19) | `omeka-s-docker` |
 | [Omeka S ModuleTemplate](https://github.com/ateeducacion/omeka-s-ModuleTemplate) | github-repo | 6 file(s) | - (2026-12-19) | `omeka-s-module-development`, `omeka-s-testing`, `omeka-s-mutation-testing` |
 | [Agent Skills specification](https://agentskills.io/specification) | github-repo | `main` head, 3 file(s) | 83021e2 (2026-12-10) | `*` |
-| [Skills CLI (vercel-labs/skills)](https://github.com/vercel-labs/skills) | github-repo | releases, 4 file(s) | v1.11.0 (2026-12-19) | `repo` |
-| [Infection (PHP mutation testing)](https://infection.github.io/) | github-repo | releases, 7 file(s) | 0.35.16 (2026-12-19) | `omeka-s-mutation-testing` |
-| [StrykerJS (JavaScript mutation testing)](https://stryker-mutator.io/docs/stryker-js/introduction/) | github-repo | releases, 6 file(s) | v10.2.0 (2026-12-19) | `omeka-s-mutation-testing` |
+| [Skills CLI (vercel-labs/skills)](https://github.com/vercel-labs/skills) | github-repo | releases, 4 file(s) | v1.12.1 (2026-12-21) | `repo` |
+| [Infection (PHP mutation testing)](https://infection.github.io/) | github-repo | releases | 0.35.16 (2026-12-19) | `omeka-s-mutation-testing` |
+| [StrykerJS (JavaScript mutation testing)](https://stryker-mutator.io/docs/stryker-js/introduction/) | github-repo | releases | v10.2.0 (2026-12-19) | `omeka-s-mutation-testing` |
 | [Pest (PHP testing framework, built-in mutation testing)](https://pestphp.com/docs/mutation-testing) | github-repo | releases, 1 file(s) | v5.4.0 (2026-12-10) | `omeka-s-mutation-testing` |
-| [Pest documentation: mutation testing](https://pestphp.com/docs/mutation-testing) | github-repo | `5.x` head, 1 file(s) | c5e5b0c (2026-12-19) | `omeka-s-mutation-testing` |
+| [Pest documentation: mutation testing](https://pestphp.com/docs/mutation-testing) | github-repo | 1 file(s) | - (2026-12-19) | `omeka-s-mutation-testing` |
 
 <!-- sources:end -->
 

@@ -376,14 +376,14 @@
       },
       "affects": ["repo"],
       "reviewed": {
-        "release": "v1.11.0",
+        "release": "v1.12.1",
         "files": {
           "README.md": "952bdb6beacf673f67e29eccd2dff1166eddbf4c",
-          "docs/commands.md": "306735a679d6ef7d280423c9a1e6dcebb8bf0143",
+          "docs/commands.md": "a77985e1fa7e899d854ceb73a66e5d97d7388940",
           "docs/creating-skills.md": "ae63fe1751e93871a1a313b3eac348739ca81955",
-          "docs/agents.md": "e5fc903b1080d58a6e48a229e4d279d94a88c41b"
+          "docs/agents.md": "1bc725ac47d58c7471333127960be2d496f56a7a"
         },
-        "date": "2026-12-19"
+        "date": "2026-12-21"
       }
     },
     {
@@ -394,30 +394,11 @@
       "url": "https://infection.github.io/",
       "note": "Official Infection documentation (https://infection.github.io/) and source. Verified with 0.35.15; scoring formulas from src/Metrics, JSON log shape from src/Reporter/JsonReporter.php.",
       "track": {
-        "release": true,
-        "ref": "master",
-        "files": [
-          "composer.json",
-          "resources/schema.json",
-          "src/Metrics/Calculator.php",
-          "src/Metrics/MetricsCalculator.php",
-          "src/Reporter/JsonReporter.php",
-          "src/Mutator/ProfileList.php",
-          "src/Command/Option/SourceFilterOptions.php"
-        ]
+        "release": true
       },
       "affects": ["omeka-s-mutation-testing"],
       "reviewed": {
         "release": "0.35.16",
-        "files": {
-          "composer.json": "3c5780f8373567be0c64ccc37bff99199e3108e1",
-          "resources/schema.json": "493827788d1d26b01a0528ee17483e6962555ee9",
-          "src/Metrics/Calculator.php": "dbf29113f71919d4a67ad27f6951ca715f8aa2ed",
-          "src/Metrics/MetricsCalculator.php": "3746cd248f9d60b39f07b1dc90148d11c640c96b",
-          "src/Reporter/JsonReporter.php": "eb2819b252533c4e850d7b9f1423c6779b255c09",
-          "src/Mutator/ProfileList.php": "0828391d8f97efbd25f1c61586bb846772a0dbf2",
-          "src/Command/Option/SourceFilterOptions.php": "f09af1f96a9b639bd90f089b66f3ac4e98d7d3e8"
-        },
         "date": "2026-12-19"
       }
     },
@@ -429,28 +410,11 @@
       "url": "https://stryker-mutator.io/docs/stryker-js/introduction/",
       "note": "Official StrykerJS documentation and source. Verified with 10.1.1 (Vitest 5.1.2, Jest 30.5.2, Mocha 11.8.0). Score definitions: https://stryker-mutator.io/docs/mutation-testing-elements/mutant-states-and-metrics/",
       "track": {
-        "release": true,
-        "ref": "master",
-        "files": [
-          "docs/configuration.md",
-          "docs/incremental.md",
-          "docs/disable-mutants.md",
-          "packages/core/package.json",
-          "packages/mocha-runner/package.json",
-          "packages/vitest-runner/package.json"
-        ]
+        "release": true
       },
       "affects": ["omeka-s-mutation-testing"],
       "reviewed": {
         "release": "v10.2.0",
-        "files": {
-          "docs/configuration.md": "9ab0d43b53c9fb0eca6fe7d76920380a583dcdd0",
-          "docs/incremental.md": "2ca0cec50d1395b956826bee5aeb5b113ae9f5e0",
-          "docs/disable-mutants.md": "b9162d2413e4bf2408b214e1fa62b14314c489f3",
-          "packages/core/package.json": "22fb718d40e63d1301967e50e20d83065ca038ab",
-          "packages/mocha-runner/package.json": "dc8962128d6f8d2111dc1d333e74de60cc9f98d2",
-          "packages/vitest-runner/package.json": "81568ebf1d51f8899fc8b2c65a2f14d593df4ed2"
-        },
         "date": "2026-12-19"
       }
     },
@@ -483,12 +447,11 @@
       "url": "https://pestphp.com/docs/mutation-testing",
       "note": "Options and scoping rules for pest --mutate (docs branch 5.x). Compared with the 3.8.7 help output and runs.",
       "track": {
-        "head": "5.x",
+        "ref": "5.x",
         "files": ["mutation-testing.md"]
       },
       "affects": ["omeka-s-mutation-testing"],
       "reviewed": {
-        "head": "c5e5b0ca379ca5f9cd24a25cb0630a2dd18b8bdf",
         "files": {
           "mutation-testing.md": "64913f53ee03d7a3e0b50390ae7fc32e0e3c23c8"
         },
