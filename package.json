@@ -4,6 +4,6 @@
   "description": "Development-only tooling for linting and formatting. Not needed to install or use any skill.",
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
-    "markdownlint-cli2": "0.24.2"
+    "markdownlint-cli2": "0.25.0"
   }
 }
