@@ -37,6 +37,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
+        Handler.auth.append(self.headers.get("Authorization"))
         parts = urlsplit(self.path)
         query = parse_qs(parts.query)
         Handler.seen.append((parts.path, query))
@@ -85,9 +86,27 @@ class ApiTests(unittest.TestCase):
         environ = {"OMEKA_URL": self.base}
         environ.update(env or {})
         Handler.seen = []
+        Handler.auth = []
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             code = api.main(argv, environ)
         return code, out.getvalue(), err.getvalue()
+
+    def test_basic_auth_never_adds_keys_to_url(self):
+        for options in (["--id", "7"], ["--per-page", "2", "--max-pages", "5"]):
+            code, _, err = self.run_cli(
+                ["items", "--basic-auth", "--allow-insecure-http"] + options,
+                {"OMEKA_KEY_IDENTITY": "foo", "OMEKA_KEY_CREDENTIAL": "bar"},
+            )
+            self.assertEqual(code, 0, err)
+            self.assertTrue(Handler.seen)
+            self.assertEqual(Handler.auth, ["Basic Zm9vOmJhcg=="] * len(Handler.seen))
+            for _, query in Handler.seen:
+                self.assertNotIn("key_identity", query)
+                self.assertNotIn("key_credential", query)
+
+    def test_basic_auth_requires_keys(self):
+        self.assertEqual(self.run_cli(["items", "--basic-auth"])[0], 2)
+        self.assertEqual(Handler.seen, [])
 
     def test_single_record(self):
         code, out, _ = self.run_cli(["items", "--id", "7"])
