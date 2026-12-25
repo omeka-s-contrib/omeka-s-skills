@@ -3,7 +3,7 @@
 
 Usage:
   python3 scripts/omeka_api.py RESOURCE [--id N] [--query K=V ...] [--per-page N]
-                               [--max-pages N] [--envelope] [--allow-insecure-http]
+                               [--max-pages N] [--envelope] [--allow-insecure-http] [--basic-auth]
 
 Environment:
   OMEKA_URL              base URL of the installation, e.g. https://example.org/omeka-s
@@ -11,7 +11,7 @@ Environment:
   OMEKA_KEY_CREDENTIAL   API key credential
 
 Safety:
-  * Credentials travel as query parameters (accepted by every Omeka S 4.x; they can end up in
+  * By default credentials travel as query parameters (accepted by every Omeka S 4.x; they can end up in
     server logs, which the 4.3.0 Basic-auth header avoids), so they are only sent over
     HTTPS. Plain http:// with credentials is refused unless --allow-insecure-http is given AND
     the host is loopback (localhost, 127.0.0.1, ::1) for local development.
@@ -27,6 +27,7 @@ Exit codes: 0 complete, 1 request or response error, 2 invalid arguments or envi
 """
 
 import argparse
+import base64
 import ipaddress
 import json
 import os
@@ -116,9 +117,11 @@ class SafeRedirects(urllib.request.HTTPRedirectHandler):
     max_redirections = 3
 
 
-def fetch(url, authenticated, timeout):
+def fetch(url, authenticated, timeout, authorization=None):
     opener = urllib.request.build_opener(SafeRedirects(authenticated))
     request = urllib.request.Request(url, method="GET", headers={"Accept": "application/ld+json, application/json"})
+    if authorization:
+        request.add_unredirected_header("Authorization", authorization)
     with opener.open(request, timeout=timeout) as response:
         raw = response.read(MAX_BODY_BYTES + 1)
         if len(raw) > MAX_BODY_BYTES:
@@ -155,6 +158,7 @@ def parse_args(argv):
     parser.add_argument(
         "--allow-insecure-http", action="store_true", help="allow http:// with credentials, loopback hosts only"
     )
+    parser.add_argument("--basic-auth", action="store_true", help="send keys via HTTP Basic (Omeka S 4.3+)")
     return parser.parse_args(argv)
 
 
@@ -188,13 +192,19 @@ def run(args, environ):
                 "--query %s is managed by this tool; use the dedicated options and environment variables" % key
             )
         params.append((key, value))
-    if authenticated:
+    authorization = None
+    if args.basic_auth:
+        if not authenticated or ":" in identity:
+            raise UsageError("--basic-auth requires both keys and an identity without a colon")
+        token = base64.b64encode((identity + ":" + credential).encode("utf-8")).decode("ascii")
+        authorization = "Basic " + token
+    elif authenticated:
         params += [("key_identity", identity), ("key_credential", credential)]
 
-    secrets = (identity, credential)
+    secrets = (identity, credential, token) if authorization else (identity, credential)
     try:
         if args.id is not None:
-            body, _ = fetch(build_url(base, args.resource, args.id, params), authenticated, args.timeout)
+            body, _ = fetch(build_url(base, args.resource, args.id, params), authenticated, args.timeout, authorization)
             if not isinstance(body, dict):
                 raise RequestError("expected a JSON object for a single record, got %s" % type(body).__name__)
             return body, 0, None
@@ -204,6 +214,7 @@ def run(args, environ):
                 build_url(base, args.resource, None, params + [("page", page), ("per_page", args.per_page)]),
                 authenticated,
                 args.timeout,
+                authorization,
             )
             if not isinstance(body, list):
                 raise RequestError("expected a JSON list from the search, got %s" % type(body).__name__)
