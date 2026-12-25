@@ -5,7 +5,7 @@ license: MIT (complete terms in LICENSE.txt)
 compatibility: Needs Docker with the Compose plugin; images are pulled over the network.
 metadata:
   author: omeka-s-contrib
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # Omeka S in containers

@@ -4,6 +4,18 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-25 - HTTP Basic credentials
+
+### Added
+
+- `omeka-s-rest-api`: `omeka_api.py --basic-auth` sends the API key in an HTTP Basic `Authorization` header (Omeka S 4.3+) instead of query parameters, so it stays out of URLs and server logs. It is opt-in, requires both key variables, and never falls back automatically; the default is unchanged.
+
+### Changed
+
+- Upstream monitoring of Infection and StrykerJS now follows releases only, and the Pest mutation docs are tracked by file instead of by branch head, to reduce maintenance alerts.
+- Upstream review with no skill change needed: Pest v5.5.0 and Skills CLI v1.12.1.
+- Development tools: Ruff 0.17.8 and markdownlint-cli2 0.25.0.
+
 ## [1.0.1] - 2026-12-19 - Release archives
 
 ### Fixed
