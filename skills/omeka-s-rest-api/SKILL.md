@@ -102,6 +102,8 @@ export OMEKA_URL=https://example.org/omeka-s OMEKA_KEY_IDENTITY=... OMEKA_KEY_CR
 python3 scripts/omeka_api.py items --per-page 50 --max-pages 20 --envelope
 ```
 
+On confirmed 4.3+ installations forwarding Authorization, prefer `--basic-auth` with both key variables to keep secrets out of URLs. Verify access to a private record first. There is no automatic fallback. The default query mode supports older installations.
+
 It only issues GET requests, validates the URL and arguments, refuses to send credentials over plain `http://` (a loopback dev server needs `--allow-insecure-http`), never follows redirects for authenticated requests, and never prints credentials. Exit codes: 0 complete, 1 request or response error, 2 invalid arguments or environment, **3 truncated**: more pages exist than `--max-pages` allowed, and the partial result was printed. Never treat exit 3 as a complete export; with `--envelope` the output carries `truncated`, `pages_fetched` and `total_results`.
 
 ## Common mistakes
