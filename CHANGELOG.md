@@ -4,6 +4,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Changed
+
+- `omeka-s-docker`: the image's experimental SQLite mode now runs unpatched Omeka S through `mysql-shim`; SQLite sites of earlier images and of the `4.1` image cannot be reused.
+
 ## [1.0.2] - 2026-12-25 - HTTP Basic credentials
 
 ### Added
