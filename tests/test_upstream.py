@@ -1,5 +1,8 @@
 import copy
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 import helpers  # noqa: F401
 
@@ -145,22 +148,48 @@ class UpstreamTests(unittest.TestCase):
         finally:
             up.urllib.request.urlopen = original
 
-    def test_workflow_can_only_open_issues_never_change_code(self):
-        text = (helpers.ROOT / ".github/workflows/upstream-check.yml").read_text()
-        self.assertIn("issues: write", text)
-        for forbidden in (
-            "contents: write",
-            "pull-requests: write",
-            "git push",
-            "git commit",
-            "gh pr create",
-            "pull_request_target",
-        ):
-            self.assertNotIn(forbidden, text)
+    def test_only_the_draft_job_can_write_and_never_to_main(self):
+        text = (helpers.ROOT / ".github/workflows/upstream-check.yml").read_text(encoding="utf-8")
+        check, draft = text.split("\n  draft-pull-request:\n")
+        self.assertIn("issues: write", check)
+        for forbidden in ("contents: write", "pull-requests: write", "git push", "git commit", "gh pr "):
+            self.assertNotIn(forbidden, check)
+        # The job that can write runs one tested script; see test_upstream_draft_pr.py.
+        self.assertIn("contents: write", draft)
+        self.assertEqual(draft.count("run:"), 1)
+        self.assertNotIn("pull_request_target", text)
         self.assertEqual(
             text.count("gh issue create"), 1, "issues are deduplicated through one label and one create path"
         )
         self.assertIn("--state open", text)
+        script = (helpers.ROOT / "scripts/upstream_draft_pr.sh").read_text(encoding="utf-8")
+        self.assertEqual(script.count("git push"), 1)
+        self.assertNotIn("gh pr merge", script)
+
+    def test_reported_states_skip_unchanged_and_failed_sources(self):
+        base = {"changes": [], "error": None, "stale": False, "current": {"release": "v2"}}
+        results = [
+            dict(base, id="changed", changes=["release"]),
+            dict(base, id="stale", stale=True),
+            dict(base, id="same"),
+            dict(base, id="failed", error="boom", stale=True),
+        ]
+        self.assertEqual(up.reported_states(results), {"changed": {"release": "v2"}, "stale": {"release": "v2"}})
+
+    def test_json_report_keeps_the_key_order_of_the_manifest(self):
+        """The states go back to docs/sources.json: sorted keys would add noise to that diff."""
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "report.json"
+            manifest = {"sources": [copy.deepcopy(SOURCE)]}
+            with mock.patch.object(up, "Observer", FakeObserver), mock.patch.object(
+                up, "load_manifest", return_value=manifest
+            ):
+                up.main(["check", "--output", str(Path(tmp) / "report.md"), "--json", str(path)])
+            current = up.json.loads(path.read_text(encoding="utf-8"))[0]["current"]
+        self.assertEqual(list(current), ["release", "files", "urls"])
+
+    def test_mark_reviewed_report_excludes_other_selections(self):
+        self.assertEqual(up.main(["mark-reviewed", "--report", "unused.json", "--all"]), 2)
 
     def test_manifest_is_written_as_biome_formats_it(self):
         """mark-reviewed rewrites docs/sources.json: the output must already pass `biome check`."""

@@ -48,4 +48,4 @@ Semantic versioning, tags `vX.Y.Z`. Bump `VERSION` and every skill's `metadata.v
 
 ## Upstream monitoring
 
-`.github/workflows/upstream-check.yml` compares each source in `docs/sources.json` with its reviewed state and keeps one open maintenance issue up to date. It does not edit skills. Any AI-assisted update must arrive as a pull request, pass `make check`, and be reviewed by a person before merging.
+`.github/workflows/upstream-check.yml` compares each source in `docs/sources.json` with its reviewed state and keeps one open maintenance issue up to date, with a draft pull request (branch `upstream-review`) that only records the new state. It does not edit skills: commit the updates to that branch. Never merge the draft without reviewing the diffs, because that would hide them. Any AI-assisted update must arrive as a pull request, pass `make check`, and be reviewed by a person before merging.

@@ -16,7 +16,7 @@ Skills distinguish these categories; when you edit a skill, keep the distinction
 
 ## Monitored upstream sources
 
-The table is generated from [`sources.json`](sources.json) (`make generate`). A scheduled workflow compares each source with its last *reviewed* state and opens or updates one maintenance issue. "Reviewed" is only advanced by a human after reading the diff (`python3 scripts/upstream_check.py mark-reviewed <id>`).
+The table is generated from [`sources.json`](sources.json) (`make generate`). A scheduled workflow compares each source with its last *reviewed* state and opens or updates one maintenance issue and one draft pull request that records the new state. "Reviewed" is only advanced by a human: by merging that pull request after reading the diffs, or with `python3 scripts/upstream_check.py mark-reviewed <id>`.
 
 Infection and StrykerJS are monitored at release time. Review the release diff for changes to scoring, report formats, configuration and runtime requirements. For Pest documentation, only changes to `mutation-testing.md` on `5.x` trigger a content alert. Periodic review reminders still apply.
 
