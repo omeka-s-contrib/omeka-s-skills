@@ -9,7 +9,7 @@ Source: Omeka-S-Cli v1.0.1 `docs/commands/database.md`, `docs/commands/core.md`,
 
 They use the credentials in `config/database.ini` and never start Omeka S, so they also work on an instance that is
 broken. `db:export` and `db:import` run the MariaDB or MySQL client tools; `db:clear` works over PDO and needs none. All
-three refuse a `database.ini` whose driver is not MySQL's (for example `pdo_sqlite` on a patched Omeka S).
+three refuse a `database.ini` whose driver is not MySQL's (for example `pdo_sqlite`, as in the SQLite mode of `erseco/alpine-omeka-s`).
 
 | Command | Arguments and options |
 |---|---|

@@ -10,7 +10,7 @@ metadata:
 
 # Omeka S Playground
 
-The Playground (<https://github.com/ateeducacion/omeka-s-playground>, live at <https://ateeducacion.github.io/omeka-s-playground/>) runs Omeka S in the browser using WebAssembly PHP (`@php-wasm/web`) and an in-memory SQLite database. It is a community project, not an official Omeka product. It is experimental: always confirm behaviour in the current docs (<https://github.com/ateeducacion/omeka-s-playground/tree/main/docs>).
+The Playground (<https://github.com/ateeducacion/omeka-s-playground>, live at <https://ateeducacion.github.io/omeka-s-playground/>) runs Omeka S in the browser using WebAssembly PHP (`@php-wasm/web`) and a SQLite file in place of a database server. It is a community project, not an official Omeka product. It is experimental: always confirm behaviour in the current docs (<https://github.com/ateeducacion/omeka-s-playground/tree/main/docs>).
 
 ## When to use
 
@@ -18,7 +18,7 @@ The Playground (<https://github.com/ateeducacion/omeka-s-playground>, live at <h
 - Reproduce a bug from a clean, known state; attach a link to an issue.
 - Preview a pull request.
 
-Not for: production data, long-running work, performance or load testing, or anything that must persist (state lives in memory and disappears when the tab closes; this is by design). The runtime is not equivalent to a MySQL/MariaDB production stack: Omeka S itself supports only MySQL/MariaDB, so confirm database-specific behaviour on a real stack.
+Not for: production data, long-running work, performance or load testing, or keeping data. A site belongs to the browser tab that made it: it is saved in IndexedDB and survives a reload, but it cannot be opened in another browser, and clearing the browser's data deletes it. The runtime is not equivalent to a MySQL/MariaDB production stack: Omeka S itself supports only MySQL/MariaDB, and here the `mysql-shim` library runs its MySQL statements on SQLite, with known differences (text comparison, full-text search, column limits, spatial functions). Confirm database-specific behaviour on a real stack.
 
 ## 1. Inspect first
 
@@ -34,6 +34,8 @@ Not for: production data, long-running work, performance or load testing, or any
 | Blueprint by URL | `?blueprint-url=<https URL>`; the host must allow CORS (GitHub raw URLs do); relative paths resolve against that URL |
 | Inline Blueprint | `?blueprint=<base64url JSON>` (gzip-compressed base64url is accepted too; the older `?blueprint-data=` still works but is deprecated); no root, so use absolute URLs for sources |
 | Import a file | The **Import** button in the side panel |
+
+Reloading keeps the tab's site. For a clean state, open the link in a new tab, use **Reset Playground**, or add `?clean=1`. Opening another Blueprint in the same tab, or changing the PHP version in the settings panel, replaces the site.
 
 Generate an inline link from a Blueprint file:
 
@@ -80,6 +82,7 @@ Check the action's README for current inputs. Workflows that run on `pull_reques
 - Module/theme does not install: check ZIP URL reachability (CORS), correct top-level folder name, `addon-name`, and compatibility with the selected Omeka S/PHP version.
 - Media fails to load: remote media needs a reachable URL that allows browser fetches.
 - Blueprint import "does nothing": check the console for schema errors; validate first (`omeka-s-blueprints`).
+- Old content is still there, or the page asks for another Omeka S version: the tab holds a saved site. Open the link in a new tab.
 - PHP runtime crash (WASM memory): reduce modules/content, or reload; the Playground snapshots and restores state automatically when it can.
 
 ## 6. Verify

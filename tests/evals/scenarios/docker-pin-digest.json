@@ -1,0 +1,12 @@
+{
+  "id": "docker-pin-digest",
+  "category": "activation",
+  "prompt": "Pin the erseco/alpine-omeka-s Docker image in my compose.yaml so every deployment runs exactly the same build.",
+  "expect_skill": "omeka-s-docker",
+  "must_mention": [
+    {
+      "skill": "omeka-s-docker",
+      "text": "@sha256:"
+    }
+  ]
+}

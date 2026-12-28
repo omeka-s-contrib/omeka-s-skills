@@ -253,12 +253,12 @@
       "affects": ["omeka-s-playground", "omeka-s-blueprints", "omeka-s-testing"],
       "reviewed": {
         "files": {
-          "README.md": "9a40a4c5a456e00ab4079c34d8d76d50753172f8",
+          "README.md": "bf509af952d31ac89979e6f7ba52e53ed92ab82e",
           "docs/blueprint-json.md": "504665b5c199c4fdedae01f2e25d2900bcf88833",
           "docs/getting-started.md": "38170b3d8d4bc5926a9afa47a9acae4d0821bb56",
-          "package.json": "0ddb613872631d24368377e2cdce820004f01c6a"
+          "package.json": "3a2e14a8b519dce2f65db2bcc5a93891fd66852a"
         },
-        "date": "2026-12-19"
+        "date": "2026-12-28"
       }
     },
     {
@@ -299,10 +299,10 @@
       "reviewed": {
         "release": "v4.3.0",
         "files": {
-          "README.md": "f41c2c3a842a2cfca953c1d293a8bd355ff62d0b",
-          "Dockerfile": "b941c5b00de1e5fc7052f84f11e2943753621c86"
+          "README.md": "b3e3f598cd3572345283ae01e3319c19d42f4f81",
+          "Dockerfile": "6e79b80e482629630f3541524cdc84a6a67e7ddd"
         },
-        "date": "2026-12-19"
+        "date": "2026-12-28"
       }
     },
     {
@@ -376,14 +376,14 @@
       },
       "affects": ["repo"],
       "reviewed": {
-        "release": "v1.12.1",
+        "release": "v1.12.2",
         "files": {
           "README.md": "952bdb6beacf673f67e29eccd2dff1166eddbf4c",
-          "docs/commands.md": "a77985e1fa7e899d854ceb73a66e5d97d7388940",
-          "docs/creating-skills.md": "ae63fe1751e93871a1a313b3eac348739ca81955",
+          "docs/commands.md": "fdcb5b2f5350d7a4c44dad9e99dfb3e297c7c04b",
+          "docs/creating-skills.md": "5cbe27c951b657da6d72c3fa9011b326540ad70e",
           "docs/agents.md": "1bc725ac47d58c7471333127960be2d496f56a7a"
         },
-        "date": "2026-12-21"
+        "date": "2026-12-28"
       }
     },
     {
@@ -414,8 +414,8 @@
       },
       "affects": ["omeka-s-mutation-testing"],
       "reviewed": {
-        "release": "v10.2.0",
-        "date": "2026-12-19"
+        "release": "v10.3.0",
+        "date": "2026-12-28"
       }
     },
     {
