@@ -30,14 +30,14 @@ Infection and StrykerJS are monitored at release time. Review the release diff f
 | [Omeka S Blueprints](https://omeka-s-contrib.github.io/omeka-s-blueprints/) | github-repo | releases, 3 file(s) | v0.2.0 (2026-12-10) | `omeka-s-blueprints`, `omeka-s-playground`, `omeka-s-linked-data`, `omeka-s-cli`, `omeka-s-docker` |
 | [Omeka S references (o-ref)](https://omeka-s-contrib.github.io/omeka-s-ref/) | github-repo | tags, 2 file(s) | - (2026-12-10) | `omeka-s-linked-data`, `omeka-s-blueprints` |
 | [Omeka S CLI extension interfaces](https://github.com/omeka-s-contrib/omeka-s-cli-extension) | github-repo | tags, 4 file(s) | v0.2.0 (2026-12-10) | `omeka-s-cli-extension`, `omeka-s-cli` |
-| [Omeka S Playground](https://github.com/ateeducacion/omeka-s-playground) | github-repo | 4 file(s) | - (2026-12-19) | `omeka-s-playground`, `omeka-s-blueprints`, `omeka-s-testing` |
+| [Omeka S Playground](https://github.com/ateeducacion/omeka-s-playground) | github-repo | 4 file(s) | - (2026-12-28) | `omeka-s-playground`, `omeka-s-blueprints`, `omeka-s-testing` |
 | [Omeka S Playground PR preview action](https://github.com/ateeducacion/action-omeka-s-playground-pr-preview) | github-repo | tags, 2 file(s) | v1.2.0 (2026-12-10) | `omeka-s-playground` |
-| [alpine-omeka-s (container image)](https://github.com/erseco/alpine-omeka-s) | github-repo | releases, 2 file(s) | v4.3.0 (2026-12-19) | `omeka-s-docker` |
+| [alpine-omeka-s (container image)](https://github.com/erseco/alpine-omeka-s) | github-repo | releases, 2 file(s) | v4.3.0 (2026-12-28) | `omeka-s-docker` |
 | [Omeka S ModuleTemplate](https://github.com/ateeducacion/omeka-s-ModuleTemplate) | github-repo | 6 file(s) | - (2026-12-19) | `omeka-s-module-development`, `omeka-s-testing`, `omeka-s-mutation-testing` |
 | [Agent Skills specification](https://agentskills.io/specification) | github-repo | `main` head, 3 file(s) | 83021e2 (2026-12-10) | `*` |
-| [Skills CLI (vercel-labs/skills)](https://github.com/vercel-labs/skills) | github-repo | releases, 4 file(s) | v1.12.1 (2026-12-21) | `repo` |
+| [Skills CLI (vercel-labs/skills)](https://github.com/vercel-labs/skills) | github-repo | releases, 4 file(s) | v1.12.2 (2026-12-28) | `repo` |
 | [Infection (PHP mutation testing)](https://infection.github.io/) | github-repo | releases | 0.35.16 (2026-12-19) | `omeka-s-mutation-testing` |
-| [StrykerJS (JavaScript mutation testing)](https://stryker-mutator.io/docs/stryker-js/introduction/) | github-repo | releases | v10.2.0 (2026-12-19) | `omeka-s-mutation-testing` |
+| [StrykerJS (JavaScript mutation testing)](https://stryker-mutator.io/docs/stryker-js/introduction/) | github-repo | releases | v10.3.0 (2026-12-28) | `omeka-s-mutation-testing` |
 | [Pest (PHP testing framework, built-in mutation testing)](https://pestphp.com/docs/mutation-testing) | github-repo | releases, 1 file(s) | v5.5.0 (2026-12-21) | `omeka-s-mutation-testing` |
 | [Pest documentation: mutation testing](https://pestphp.com/docs/mutation-testing) | github-repo | 1 file(s) | - (2026-12-19) | `omeka-s-mutation-testing` |
 

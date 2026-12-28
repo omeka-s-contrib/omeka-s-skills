@@ -13,7 +13,7 @@ Install only what the detected runner needs, from the project's own package mana
 | Vitest | `@stryker-mutator/vitest-runner` (peer `vitest >= 2.0.0`) | verified with Vitest 5.1.2 |
 | Jest | `@stryker-mutator/jest-runner` | verified with Jest 30.5.2 (CommonJS test) |
 | Mocha | `@stryker-mutator/mocha-runner` (peer `mocha >= 7.2 < 13`) | verified with Mocha 11.8.0 (runner 10.1.1) and Mocha 12.0.3 (runner 10.2.0). **Runner 10.1.1 fails with Mocha 12** (see below) |
-| TypeScript type checking | `@stryker-mutator/typescript-checker` | listed by Stryker, not run here |
+| TypeScript type checking | `@stryker-mutator/typescript-checker` | listed by Stryker, not run here. 10.3.0 adds support for the native compiler API of TypeScript 7.1 (documented in its release notes) |
 
 Mocha 12.0.3 with `@stryker-mutator/mocha-runner` 10.1.1 fails to load the plugin although 12 is inside the declared peer range (reproduced again on 2026-12-19):
 

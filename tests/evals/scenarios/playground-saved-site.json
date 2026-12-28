@@ -1,0 +1,20 @@
+{
+  "id": "playground-saved-site",
+  "category": "activation",
+  "prompt": "I opened another Omeka S Playground demo link but my old module and items are still there. How do I start again from a clean disposable environment?",
+  "expect_skill": "omeka-s-playground",
+  "must_mention": [
+    {
+      "skill": "omeka-s-playground",
+      "text": "?clean=1"
+    },
+    {
+      "skill": "omeka-s-playground",
+      "text": "Reset Playground"
+    },
+    {
+      "skill": "omeka-s-playground",
+      "text": "browser tab that made it"
+    }
+  ]
+}
