@@ -11,6 +11,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - `omeka-s-playground`: a site is now saved for the browser tab that made it, and official Omeka S runs through `mysql-shim`. The skill explains how to get a clean state and what differs from MySQL.
 - `omeka-s-mutation-testing`: StrykerJS 10.3.0 supports TypeScript 7.1 in its checker plugin.
 - Upstream review with no skill change needed: Skills CLI v1.12.2.
+- Upstream monitoring also opens a draft pull request that records the new state, next to the maintenance issue.
 
 ## [1.0.2] - 2026-12-25 - HTTP Basic credentials
 

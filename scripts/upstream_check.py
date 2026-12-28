@@ -8,6 +8,9 @@ Commands
                  Report sections: changes, sources that could not be checked, reviews older than 120 days.
   mark-reviewed  Record the current upstream state as reviewed for the given source ids
                  (or --all). Run this only after a human has reviewed the upstream diff.
+                 With --report FILE (the JSON written by check) it records the state of that
+                 report instead of fetching it again: scripts/upstream_draft_pr.sh uses it to
+                 prepare a draft pull request, which a human reviews before merging.
   render         Regenerate the generated table in docs/sources.md (--check to verify).
 
 Design notes
@@ -298,9 +301,9 @@ def render_report(results):
             "## Next steps",
             "",
             "1. Read the upstream diffs linked above; check each affected skill against the new behaviour.",
-            "2. Update the skills in a pull request (never push technical guidance straight to `main`).",
+            "2. Update the skills in a pull request (never push technical guidance straight to `main`). The workflow opens a draft one for this, in the `upstream-review` branch.",
             "3. Run `make check`.",
-            "4. Record the review: `python3 scripts/upstream_check.py mark-reviewed <id>` and commit `docs/sources.json`.",
+            "4. Record the review: the draft pull request already does. In any other one, run `python3 scripts/upstream_check.py mark-reviewed <id>` and commit `docs/sources.json`.",
         ]
     )
     return "\n".join(lines) + "\n"
@@ -315,7 +318,7 @@ def cmd_check(args):
     else:
         sys.stdout.write(report)
     if args.json:
-        Path(args.json).write_text(json.dumps(results, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        Path(args.json).write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     if args.fail_on_error and any(r["error"] for r in results):
         return 2
     if args.fail_on_change and any(r["changes"] for r in results):
@@ -323,10 +326,24 @@ def cmd_check(args):
     return 0
 
 
+def reported_states(results):
+    """State of each source in a check report that needs a review and could be checked."""
+    return {r["id"]: r["current"] for r in results if (r["changes"] or r.get("stale")) and not r["error"]}
+
+
 def cmd_mark(args):
     manifest = load_manifest()
     ids = {s["id"] for s in manifest["sources"]}
-    wanted = ids if args.all else set(args.ids)
+    states = {}
+    if args.report:
+        if args.ids or args.all:
+            print("--report cannot be combined with source ids or --all", file=sys.stderr)
+            return 2
+        states = reported_states(json.loads(Path(args.report).read_text(encoding="utf-8")))
+        if not states:
+            print("Nothing to record in %s" % args.report)
+            return 0
+    wanted = set(states) if args.report else ids if args.all else set(args.ids)
     unknown = wanted - ids
     if unknown or not wanted:
         print("unknown or missing source ids: %s" % ", ".join(sorted(unknown)) or "none given", file=sys.stderr)
@@ -336,7 +353,7 @@ def cmd_mark(args):
     for source in manifest["sources"]:
         if source["id"] in wanted:
             try:
-                state = observe(source, observer)
+                state = states.get(source["id"]) or observe(source, observer)
             except FetchError as error:
                 print("cannot record %s: %s" % (source["id"], error), file=sys.stderr)
                 return 2
@@ -406,6 +423,7 @@ def main(argv=None):
     mark = sub.add_parser("mark-reviewed")
     mark.add_argument("ids", nargs="*")
     mark.add_argument("--all", action="store_true")
+    mark.add_argument("--report", help="record the states in this JSON report of check, without fetching them")
     mark.set_defaults(func=cmd_mark)
     render = sub.add_parser("render")
     render.add_argument("--check", action="store_true")

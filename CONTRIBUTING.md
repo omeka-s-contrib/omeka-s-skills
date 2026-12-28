@@ -50,7 +50,7 @@ Prefer fewer, excellent skills to many shallow ones. Unfinished ideas go in [doc
 
 ## Maintaining skills
 
-- Upstream changes arrive as a maintenance issue from the scheduled workflow. Review the linked diffs, update affected skills in a pull request, then record the review with `python3 scripts/upstream_check.py mark-reviewed <id>`.
+- Upstream changes arrive as a maintenance issue from the scheduled workflow, with a draft pull request (branch `upstream-review`) that already records the new state. Review the linked diffs, commit the updates of the affected skills to that branch, and mark it as ready. In any other pull request, record the review with `python3 scripts/upstream_check.py mark-reviewed <id>`.
 - Never push technical guidance straight to `main`.
 - Releases follow semantic versioning; the public contract is in the README ("Versioning and stability"). Breaking it (renaming or removing a skill, changing a script's documented interface or the archive layout) needs a major version and a changelog note.
 
