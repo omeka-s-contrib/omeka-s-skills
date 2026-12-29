@@ -18,7 +18,7 @@ The Playground (<https://github.com/ateeducacion/omeka-s-playground>, live at <h
 - Reproduce a bug from a clean, known state; attach a link to an issue.
 - Preview a pull request.
 
-Not for: production data, long-running work, performance or load testing, or keeping data. A site belongs to the browser tab that made it: it is saved in IndexedDB and survives a reload, but it cannot be opened in another browser, and clearing the browser's data deletes it. The runtime is not equivalent to a MySQL/MariaDB production stack: Omeka S itself supports only MySQL/MariaDB, and here the `mysql-shim` library runs its MySQL statements on SQLite, with known differences (text comparison, full-text search, column limits, spatial functions). Confirm database-specific behaviour on a real stack.
+Not for: production data, long-running work, performance or load testing, or keeping data. A site belongs to the browser tab that made it: it is saved in IndexedDB and survives a reload, but it cannot be opened in another browser, and clearing the browser's data deletes it. The runtime is not equivalent to a MySQL/MariaDB production stack: Omeka S itself supports only MySQL/MariaDB, and here the MySQL SQLite Bridge library runs its MySQL statements on SQLite, with known differences (text comparison, full-text search, column limits, spatial functions). Confirm database-specific behaviour on a real stack.
 
 ## 1. Inspect first
 
