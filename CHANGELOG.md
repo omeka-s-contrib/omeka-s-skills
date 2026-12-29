@@ -6,9 +6,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
-- `omeka-s-docker`: the image's experimental SQLite mode now runs unpatched Omeka S through `mysql-shim`; SQLite sites of earlier images cannot be reused.
+- `omeka-s-docker`: the image's experimental SQLite mode now runs unpatched Omeka S through MySQL SQLite Bridge (`mysql-shim` before 0.3.0); SQLite sites of earlier images cannot be reused.
 - `omeka-s-docker`: a `vX.Y.Z` tag of the image can be rebuilt, so the skill now pins builds by digest; the Mapping module works in part in SQLite mode.
-- `omeka-s-playground`: a site is now saved for the browser tab that made it, and official Omeka S runs through `mysql-shim`. The skill explains how to get a clean state and what differs from MySQL.
+- `omeka-s-playground`: a site is now saved for the browser tab that made it, and official Omeka S runs through MySQL SQLite Bridge (`mysql-shim` before 0.3.0). The skill explains how to get a clean state and what differs from MySQL.
 - `omeka-s-mutation-testing`: StrykerJS 10.3.0 supports TypeScript 7.1 in its checker plugin.
 - Upstream review with no skill change needed: Skills CLI v1.12.2.
 - Upstream monitoring also opens a draft pull request that records the new state, next to the maintenance issue.
